@@ -351,6 +351,23 @@ try {
         Assert-EnrollTest ($code -ceq 'ENROLL_RUNNING')
         Assert-EnrollTest ([IO.File]::Exists((Join-Path $f.Options.InstallRoot 'legacy-sentinel')))
     }
+    Check-EnrollTest 'a legacy session starting during staging holds handover before moving the old root' {
+        Require-EnrollApi
+        $f=New-EnrollFixture;Prepare-OwnedPrototype $f
+        $settings=[IO.File]::ReadAllBytes($f.Options.SettingsPath)
+        $before=@{};foreach($name in (Get-CodexsEnrollmentNames)){$before[$name]=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $f.Options.ShimRoot $name)))}
+        $state=@{active=$false;scans=0};$active=Join-Path $f.Options.InstallRoot 'bin/codex.exe'
+        $f.Ops.RunningFiles={$state.scans++;if($state.active){return @($active)};return @()}.GetNewClosure()
+        $f.Ops.Checkpoint={param($Phase,$Journal) if($Phase -ceq 'prepared'){$state.active=$true}}.GetNewClosure()
+        $code=$null;try{Call-Enroll $f -Install|Out-Null}catch{$code=$_.Exception.Message}
+        Assert-EnrollTest ($code -ceq 'ENROLL_RUNNING') 'late legacy session must hold enrollment'
+        Assert-EnrollTest ($state.scans -eq 2)
+        Assert-EnrollTest ([IO.File]::ReadAllText((Join-Path $f.Options.InstallRoot 'legacy-sentinel')) -ceq 'synthetic old installation')
+        Assert-EnrollTest (@(Get-ChildItem -LiteralPath $f.Root -Directory -Filter '*.backup-*').Count -eq 0)
+        Assert-EnrollTest (-not [IO.File]::Exists((Get-CodexsEnrollmentJournalPath $f.Options)))
+        Assert-EnrollTest ([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.Options.SettingsPath)) -ceq [Convert]::ToBase64String($settings))
+        foreach($name in (Get-CodexsEnrollmentNames)){Assert-EnrollTest ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $f.Options.ShimRoot $name))) -ceq $before[$name])}
+    }
     Check-EnrollTest 'failure writing the second shim restores the complete old installation and shim pair' {
         Require-EnrollApi
         $f=New-EnrollFixture;Prepare-OwnedPrototype $f

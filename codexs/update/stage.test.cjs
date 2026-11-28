@@ -187,6 +187,63 @@ test('interrupted work leaves current usable and immutable contents untouched', 
   });
 });
 
+test('retryable post-extraction failures remove temporary copies before another attempt', async t => {
+  const f = await fixture(t);
+  const retained = path.join(f.root, 'versions', 'codexs-v1.0.0-codex0.166.0-r1', 'sentinel');
+  await fs.mkdir(path.dirname(retained), { recursive: true });
+  await fs.writeFile(retained, 'retained immutable release');
+  const before = await f.state();
+  f.ports.probeVersion = async () => { throw new UpdateError('STAGE_IO'); };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assert.equal((await f.check()).code, 'STAGE_IO');
+    assert.deepEqual(await fs.readdir(path.join(f.root, 'staging')), []);
+    f.advance();
+  }
+  const state = await f.state();
+  assert.deepEqual(state.current, before.current);
+  assert.deepEqual(state.highest, { sequence: 2, manifest_sha256: f.candidate.ref.manifest_sha256 });
+  assert.deepEqual(state.rejected, []);
+  assert.equal(state.ready, null);
+  assert.equal(state.failures, 2);
+  assert.equal(await fs.readFile(retained, 'utf8'), 'retained immutable release');
+  await f.unchanged();
+});
+
+test('successful staging removes its archive and inventory while preserving the installed release', async t => {
+  const f = await fixture(t);
+  const before = await f.state();
+  assert.deepEqual(await f.stage(), f.candidate.ref);
+  assert.deepEqual(await fs.readdir(path.join(f.root, 'staging')), []);
+  const installed = path.join(f.root, 'versions', f.candidate.ref.release_id);
+  assert.deepEqual(await fs.readFile(path.join(installed, 'bin/codex.exe')), f.candidate.files['bin/codex.exe']);
+  assert.deepEqual(await fs.readFile(path.join(installed, 'release.json')), f.candidate.manifestBytes);
+  assert.deepEqual(await fs.readFile(path.join(installed, 'release.sig')), f.candidate.signature);
+  assert.deepEqual(await f.state(), before);
+  await f.unchanged();
+});
+
+test('temporary cleanup refuses a substituted junction without masking the staging failure', async t => {
+  const f = await fixture(t);
+  const outside = path.join(path.dirname(f.root), 'outside-stage');
+  await fs.mkdir(outside);
+  const sentinel = path.join(outside, 'sentinel');
+  await fs.writeFile(sentinel, 'outside temporary work');
+  const extract = f.ports.extract;
+  let work;
+  f.ports.extract = async args => { work = args.allowedRoot; await extract(args); };
+  f.ports.smoke = async () => {
+    await fs.rename(work, work + '.preserved');
+    await fs.symlink(outside, work, 'junction');
+    throw new UpdateError('SMOKE_OUTPUT');
+  };
+  assert.equal((await f.check()).code, 'SMOKE_OUTPUT');
+  assert.equal((await fs.lstat(work)).isSymbolicLink(), true);
+  assert.equal(await fs.readFile(sentinel, 'utf8'), 'outside temporary work');
+  assert.deepEqual((await f.state()).rejected, [f.candidate.ref.release_id]);
+  assert.equal((await f.state()).ready, null);
+  await f.unchanged();
+});
+
 test('disk and settings incompatibility defer without migration', async t => {
   for (const [name, version, free, expected] of [
     ['low disk', 4, FLOOR - 1, 'LOW_DISK'], ['exact floor', 4, FLOOR, 'READY'],

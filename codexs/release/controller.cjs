@@ -183,7 +183,7 @@ async function runAcceptance(input,ports){
     }
     const children=await Promise.all((reuse?['formatter']:['feature','cleanup','formatter']).map(scope=>dispatch(scope)));
     const metadata=await completed(children),formatChild=children.at(-1),formatMeta=metadata.at(-1);
-    const refs=reuse?[resolveScope('quick',formatChild,formatMeta,input.controllerSha),...reuse]:[resolveScope('quick',children[0],metadata[0],input.controllerSha),resolveScope('feature',children[0],metadata[0],input.controllerSha),...['full','config','build'].map(scope=>resolveScope(scope,children[1],metadata[1],input.controllerSha))];
+    const refs=[resolveScope('quick',formatChild,formatMeta,input.controllerSha),...(reuse||[resolveScope('feature',children[0],metadata[0],input.controllerSha),...['full','config','build'].map(scope=>resolveScope(scope,children[1],metadata[1],input.controllerSha))])];
     refs.push(resolveScope('formatter',formatChild,formatMeta,input.controllerSha));
     const formatterArtifact=chooseArtifact(formatMeta.artifacts,'codexs-formatter-dist-'+formatChild.label+'-'+formatChild.runId+'-1',formatChild.runId,input.controllerSha);
     const candidate={sha:input.candidateSha,upstream_sha:input.upstreamSha,version:input.sourceVersion},formatter={sha:input.formatterSha,version:input.formatterVersion};

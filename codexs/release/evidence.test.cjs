@@ -95,6 +95,30 @@ for(const scope of ['full','config'])test('complete '+scope+' evidence refuses c
   const f=evidenceFixture();f.replaceFiles(scope,files=>{files['cargo.log']=files['cargo.log'].replace('0 filtered out','1 filtered out');});
   await assert.rejects(collectEvidence(f.input,f.github),{code:'EVIDENCE_OUTCOME'});
 });
+for(const scope of ['feature','full','config'])test('native evidence rejects an unapproved ignored '+scope+' case even with consistent totals',async()=>{
+  const f=evidenceFixture();
+  f.replaceFiles(scope,files=>{
+    const passed={feature:150,full:6004,config:403}[scope],ignored=scope==='full'?8:0;
+    files['cargo.log']=files['cargo.log'].replace(passed+' passed',(passed-1)+' passed').replace(ignored+' ignored',(ignored+1)+' ignored')+'test synthetic::unapproved_case ... ignored, synthetic reason\n';
+    files['outcome.txt']=files['outcome.txt'].replace('passed='+passed,'passed='+(passed-1)).replace('ignored='+ignored,'ignored='+(ignored+1));
+  });
+  await assert.rejects(collectPreBundleEvidence({...f.input,runs:f.input.runs.filter(ref=>ref.scope!=='bundle')},f.github),{code:'EVIDENCE_OUTCOME'});
+  await assert.rejects(collectEvidence(f.input,f.github),{code:'EVIDENCE_OUTCOME'});
+});
+
+test('native evidence rejects substituting an unapproved ignore without changing the approved total',async()=>{
+  const f=evidenceFixture();
+  f.replaceFiles('full',files=>{files['cargo.log']=files['cargo.log'].replace(/test [^\n]+ \.\.\. ignored[^\n]*/, 'test synthetic::replacement_case ... ignored, synthetic reason');});
+  await assert.rejects(collectPreBundleEvidence({...f.input,runs:f.input.runs.filter(ref=>ref.scope!=='bundle')},f.github),{code:'EVIDENCE_OUTCOME'});
+});
+for(const change of ['missing','duplicate'])test('native evidence rejects '+change+' ignored-case identities even when summary counts agree',async()=>{
+  const f=evidenceFixture();
+  f.replaceFiles('full',files=>{
+    if(change==='missing')files['cargo.log']=files['cargo.log'].replace(/^test .+ \.\.\. ignored[^\n]*\n/gm,'');
+    else files['cargo.log']=files['cargo.log'].replace('chatwidget::tests::status_and_layout::configured_pet_load_is_deferred_until_after_construction','app::tests::clear_ui_after_long_transcript_snapshots_fresh_header_only');
+  });
+  await assert.rejects(collectPreBundleEvidence({...f.input,runs:f.input.runs.filter(ref=>ref.scope!=='bundle')},f.github),{code:'EVIDENCE_OUTCOME'});
+});
 for(const scope of ['feature','full','config','build'])test('native evidence verifies the actual canonical invocation for '+scope,async()=>{
   const f=evidenceFixture();
   f.replaceFiles(scope,files=>{files['cargo.log']='scope='+scope+' source='+f.input.candidate.sha+' rust=1.95.0 jobs=1 release=true locked=true lto=off debug=0 tui_opt=1 native_command=synthetic/rustup.exe run 1.95.0 cargo test --release --locked -p codex-tui --lib partial_case\n'+files['cargo.log'];});

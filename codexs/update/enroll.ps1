@@ -400,6 +400,13 @@ function Invoke-CodexsEnrollmentUnlocked($Options,$Operations,[switch]$Install) 
         Assert-CodexsEnrollmentShims $Options ([pscustomobject]$old64)
         if($hadOld -and (Get-CodexsEnrollmentHash (Join-Path $root 'launch.json')) -cne $oldDigest){throw 'ENROLL_OWNER'}
         Invoke-CodexsEnrollmentCheckpoint $Operations 'prepared' $j
+        if($hadOld){
+            # Verification and staging can be lengthy; a legacy session may have
+            # started since the initial scan. Hold before moving its helper root.
+            foreach($file in (& $Operations.RunningFiles)){
+                if($file -is [string] -and $file.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'ENROLL_RUNNING'}
+            }
+        }
         if($hadOld){try{& $Operations.MoveDirectory $root $backup}finally{$movedOld=[IO.Directory]::Exists($backup)}}
         $j.phase='old-moved';Write-CodexsEnrollmentJournal $Options $j
         Invoke-CodexsEnrollmentCheckpoint $Operations 'old-moved' $j

@@ -122,32 +122,46 @@ async function stageRelease(input, ports) {
       return ref;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (!Number.isSafeInteger(ports.assetId) || ports.assetId <= 0) fail('DOWNLOAD_INPUT');
-    const work = resolveOwned(input.root, `staging/${randomUUID()}`);
-    await fs.mkdir(path.dirname(work), { recursive: true });
+    const staging = resolveOwned(input.root, 'staging'), id = randomUUID();
+    const work = resolveOwned(staging, id);
+    await fs.mkdir(staging, { recursive: true });
     await fs.mkdir(work);
-    const archive = resolveOwned(work, 'archive.zip'), inventoryFile = resolveOwned(work, 'inventory.json');
-    const payload = resolveOwned(work, 'payload');
-    await fs.writeFile(inventoryFile, encodeRelease(release.files), { flag: 'wx' });
-    await (ports.downloadAsset || downloadAsset)({ assetId: ports.assetId, ...release.archive, destination: archive });
-    if (await fileHash(archive, release.archive.bytes, 'DOWNLOAD_HASH') !== release.archive.sha256) fail('DOWNLOAD_HASH');
+    let failed = false;
     try {
-      if (typeof ports.extract !== 'function') fail('STAGE_EXTRACT_REQUIRED');
-      await ports.extract({ archive, destination: payload, inventory: inventoryFile, allowedRoot: work });
-      await verifyPayload(payload, release, ports);
-    } catch (error) {
-      const reason = bounded(error);
-      // I/O/transport is retryable. Only deterministic failures after the authenticated archive
-      // matched are eligible to suppress this release. Callers never infer trust from an ID alone.
-      reason.rejectRelease = deterministic(reason);
-      throw reason;
+      const archive = resolveOwned(work, 'archive.zip'), inventoryFile = resolveOwned(work, 'inventory.json');
+      const payload = resolveOwned(work, 'payload');
+      await fs.writeFile(inventoryFile, encodeRelease(release.files), { flag: 'wx' });
+      await (ports.downloadAsset || downloadAsset)({ assetId: ports.assetId, ...release.archive, destination: archive });
+      if (await fileHash(archive, release.archive.bytes, 'DOWNLOAD_HASH') !== release.archive.sha256) fail('DOWNLOAD_HASH');
+      try {
+        if (typeof ports.extract !== 'function') fail('STAGE_EXTRACT_REQUIRED');
+        await ports.extract({ archive, destination: payload, inventory: inventoryFile, allowedRoot: work });
+        await verifyPayload(payload, release, ports);
+      } catch (error) {
+        const reason = bounded(error);
+        // I/O/transport is retryable. Only deterministic failures after the authenticated archive
+        // matched are eligible to suppress this release. Callers never infer trust from an ID alone.
+        reason.rejectRelease = deterministic(reason);
+        throw reason;
+      }
+      await fs.writeFile(sidecar(payload, 'release.json'), input.manifestBytes, { flag: 'wx' });
+      await fs.writeFile(sidecar(payload, 'release.sig'), input.signature, { flag: 'wx' });
+      resolveOwned(input.root, `versions/${release.release_id}`);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      try { await fs.rename(payload, target); }
+      catch (error) { if (['EEXIST', 'ENOTEMPTY', 'EPERM'].includes(error.code)) fail('STAGE_CONFLICT'); throw error; }
+      return ref;
+    } catch (error) { failed = true; throw error; }
+    finally {
+      try {
+        const owned = resolveOwned(input.root, `staging/${id}`);
+        if (owned !== work || path.dirname(owned) !== staging) fail('PATH');
+        await fs.rm(owned, { recursive: true, force: true });
+      } catch (error) {
+        // Cleanup cannot replace the original failure or its authenticated rejection decision.
+        if (!failed) throw error;
+      }
     }
-    await fs.writeFile(sidecar(payload, 'release.json'), input.manifestBytes, { flag: 'wx' });
-    await fs.writeFile(sidecar(payload, 'release.sig'), input.signature, { flag: 'wx' });
-    resolveOwned(input.root, `versions/${release.release_id}`);
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    try { await fs.rename(payload, target); }
-    catch (error) { if (['EEXIST', 'ENOTEMPTY', 'EPERM'].includes(error.code)) fail('STAGE_CONFLICT'); throw error; }
-    return ref;
   } catch (error) { throw bounded(error); }
 }
 

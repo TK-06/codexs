@@ -136,6 +136,20 @@ function nativeOutcome(files, ref, candidate) {
     if(!integer(cargoPassed)||!integer(cargoIgnored))fail('EVIDENCE_OUTCOME');
   }
   if(cargoPassed!==Number(passed)||cargoIgnored!==Number(ignored))fail('EVIDENCE_OUTCOME');
+  // These are the eight Windows/manual cases in the accepted full baseline.
+  // Match identities as well as totals so swapping an ignore cannot hide a test.
+  const approved=scope==='full'?new Set([
+    'app::tests::clear_ui_after_long_transcript_snapshots_fresh_header_only',
+    'chatwidget::tests::status_and_layout::configured_pet_load_is_deferred_until_after_construction',
+    'history_cell::tests::session_header_indicates_yolo_mode',
+    'history_cell::tests::session_info_availability_nux_tooltip_snapshot',
+    'suite::resize_reflow::tmux_repeated_resizes_do_not_push_composer_down',
+    'suite::resize_reflow::tmux_scrolled_composer_resize_preserves_visible_draft_text',
+    'suite::resize_reflow::tmux_split_preserves_fresh_session_composer_row_after_resize_reflow',
+    'suite::resize_reflow::tmux_width_resize_restore_keeps_visible_content_anchored',
+  ]):new Set();
+  const ignoredNames=lines(cargo).flatMap(line=>{const match=line.match(/^test (\S+) \.\.\. ignored(?:, .*)?$/);return match?[match[1]]:[];});
+  if(ignoredNames.length!==cargoIgnored||new Set(ignoredNames).size!==ignoredNames.length||ignoredNames.some(name=>!approved.has(name)))fail('EVIDENCE_OUTCOME');
   return {suites:{[scope]:counts(Number(passed),Number(ignored))}};
 }
 

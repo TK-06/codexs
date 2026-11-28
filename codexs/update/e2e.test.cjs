@@ -23,10 +23,12 @@ async function until(read, label, timeout = 120000) {
   throw Error('E2E_DEADLINE: ' + label);
 }
 
-async function tracePhase(context, phase, action, now = () => performance.now()) {
+async function tracePhase(_context, phase, action, now = () => performance.now(), write = chunk => process.stdout.write(chunk)) {
   if (!/^[a-z0-9-]{1,64}$/.test(phase)) throw Error('E2E_PHASE_INPUT');
   const started = now();
-  const report = event => context.diagnostic('codexs e2e phase: ' + JSON.stringify({ schema: 1, phase, event, elapsed_ms: Math.max(0, Math.round(now() - started)) }));
+  // node:test buffers context.diagnostic() until the test finishes. Its stdout
+  // events reach the TAP stream while the phase is still running.
+  const report = event => write('codexs e2e phase: ' + JSON.stringify({ schema: 1, phase, event, elapsed_ms: Math.max(0, Math.round(now() - started)) }) + '\n');
   report('start');
   try {
     const result = await action();
@@ -73,7 +75,7 @@ function commandClock() {
 test('phase diagnostics report elapsed work while preserving the action result', async () => {
   assert.equal(typeof tracePhase, 'function', 'phase observation must exist for hosted timeout diagnosis');
   const messages = [], result = { synthetic: true }; let now = 10;
-  assert.equal(await tracePhase({ diagnostic: text => messages.push(text) }, 'fixture-prepare', async () => { now = 37; return result; }, () => now), result);
+  assert.equal(await tracePhase(null, 'fixture-prepare', async () => { now = 37; return result; }, () => now, text => messages.push(text)), result);
   assert.deepEqual(messages.map(text => JSON.parse(text.slice('codexs e2e phase: '.length))), [
     { schema: 1, phase: 'fixture-prepare', event: 'start', elapsed_ms: 0 },
     { schema: 1, phase: 'fixture-prepare', event: 'finish', elapsed_ms: 27 },
@@ -83,7 +85,7 @@ test('phase diagnostics report elapsed work while preserving the action result',
 test('phase diagnostics preserve failures without exposing their private contents', async () => {
   assert.equal(typeof tracePhase, 'function', 'phase observation must exist for hosted timeout diagnosis');
   const messages = [], failure = Error('synthetic-private-payload-path'); let now = 0;
-  await assert.rejects(tracePhase({ diagnostic: text => messages.push(text) }, 'worker-complete', async () => { now = 12; throw failure; }, () => now), error => error === failure);
+  await assert.rejects(tracePhase(null, 'worker-complete', async () => { now = 12; throw failure; }, () => now, text => messages.push(text)), error => error === failure);
   assert.deepEqual(messages.map(text => JSON.parse(text.slice('codexs e2e phase: '.length))).map(value => [value.phase, value.event, value.elapsed_ms]), [
     ['worker-complete', 'start', 0], ['worker-complete', 'failed', 12],
   ]);
@@ -92,9 +94,46 @@ test('phase diagnostics preserve failures without exposing their private content
 
 test('phase diagnostics reject unbounded labels before running their action', async () => {
   assert.equal(typeof tracePhase, 'function', 'phase observation must exist for hosted timeout diagnosis');
-  let ran = false;
-  await assert.rejects(tracePhase({ diagnostic() {} }, 'synthetic/private/path', async () => { ran = true; }), { message: 'E2E_PHASE_INPUT' });
+  let ran = false; const messages = [];
+  await assert.rejects(tracePhase(null, 'synthetic/private/path', async () => { ran = true; }, () => 0, text => messages.push(text)), { message: 'E2E_PHASE_INPUT' });
   assert.equal(ran, false);
+  assert.deepEqual(messages, []);
+});
+
+test('phase diagnostics expose a pending action through a real Node test reporter', { timeout: 15000 }, async t => {
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+  const program = tracePhase.toString() + '\n' +
+    "require('node:test').test('synthetic pending phase', t => tracePhase(t, 'synthetic-pending', () => new Promise(resolve => process.stdin.once('data', resolve))));";
+  const child = spawn(process.execPath, ['--test-reporter=tap', '-e', program], { env, windowsHide: true });
+  let output = '', stderr = '', closed = false, timer, reportStart;
+  const started = new Promise(resolve => { reportStart = resolve; timer = setTimeout(() => resolve(false), 5000); });
+  const records = () => [...output.matchAll(/codexs e2e phase: (\{[^\r\n]+\})/g)].map(match => JSON.parse(match[1]));
+  child.stdout.on('data', chunk => {
+    output += chunk;
+    if (records().some(record => record.phase === 'synthetic-pending' && record.event === 'start')) reportStart(true);
+  });
+  child.stderr.on('data', chunk => { stderr += chunk; });
+  child.stdin.on('error', () => {});
+  const exit = new Promise(resolve => {
+    child.once('error', () => { reportStart(false); resolve({ code: null, signal: null }); });
+    child.once('close', (code, signal) => { closed = true; reportStart(false); resolve({ code, signal }); });
+  });
+  t.after(async () => {
+    clearTimeout(timer); child.stdin.destroy();
+    if (!closed) child.kill();
+    await exit;
+  });
+  assert.equal(await started, true, 'phase start must be observable while the action awaits stdin release');
+  clearTimeout(timer);
+  assert.equal(records().some(record => record.event === 'finish'), false);
+  child.stdin.end('release\n');
+  assert.deepEqual(await exit, { code: 0, signal: null });
+  assert.equal(stderr, '');
+  const phases = records();
+  assert.deepEqual(phases.map(record => [record.schema, record.phase, record.event]), [
+    [1, 'synthetic-pending', 'start'], [1, 'synthetic-pending', 'finish'],
+  ]);
+  assert.ok(phases.every(record => Number.isSafeInteger(record.elapsed_ms) && record.elapsed_ms >= 0));
 });
 
 test('command watchdog allows coordinator completion after bounded launcher startup', async () => {

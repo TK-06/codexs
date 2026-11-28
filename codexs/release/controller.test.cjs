@@ -22,7 +22,7 @@ function acceptanceFixture() {
     async dispatch({scope,inputs}){
       events.push('dispatch:'+scope);dispatches.push({scope,inputs:structuredClone(inputs)});const run=ids[scope],meta=f.runs.get(run)||f.runs.get(110);
       f.runs.set(run,{...meta,id:run,status:'queued',conclusion:null});
-      const groups={feature:['quick','feature'],cleanup:['full','config','build'],formatter:input.nativeReuse?['quick','formatter']:['formatter'],bundle:['bundle'],evidence:[]};
+      const groups={feature:['feature'],cleanup:['full','config','build'],formatter:['quick','formatter'],bundle:['bundle'],evidence:[]};
       for(const selected of groups[scope])relabel(selected,run,inputs.validation_id);
       if(scope==='bundle'){
         const request=JSON.parse(inputs.evidence_request);f.sealBundleInputs(await collectPreBundleEvidence({candidate:{sha:input.candidateSha,upstream_sha:input.upstreamSha,version:input.sourceVersion},formatter:f.input.formatter,runs:request.runs},f.github));
@@ -49,6 +49,9 @@ test('task10 orchestration: starts independent runs together then gates bundle a
   assert.deepEqual(f.events.slice(0,3),['dispatch:feature','dispatch:cleanup','dispatch:formatter']);
   assert.deepEqual(f.dispatches.map(item=>item.scope),['feature','cleanup','formatter','bundle','evidence']);
   assert.equal(result.request.runs.length,7);assert.equal(result.final.run,170);assert.equal(result.final.controller_sha,f.input.controllerSha);assert.equal(result.final.artifact,172);
+  assert.equal(result.request.runs.find(ref=>ref.scope==='quick').run,150);
+  assert.equal(result.request.runs.find(ref=>ref.scope==='feature').run,110);
+  assert.equal(result.request.runs.find(ref=>ref.scope==='quick').validation_id,f.dispatches.find(call=>call.scope==='formatter').inputs.validation_id);
   for(const call of f.dispatches){const suffix={feature:'f',cleanup:'c',formatter:'m',bundle:'b',evidence:'e'}[call.scope];assert.equal(call.inputs.validation_id,'r'+createHash('sha256').update('900/1/'+call.scope).digest('hex').slice(0,24)+'-'+suffix);}
   assert.equal(f.events.indexOf('dispatch:bundle')>f.events.indexOf('sleep'),true);
 });

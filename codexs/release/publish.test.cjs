@@ -29,7 +29,7 @@ async function publisherFixture(t) {
   let nextAsset=201;
   const ports={controllerSha:base.overlay_sha,publicKey:keys.publicKey,
     async listReleases(){events.push('inventory');return structuredClone(state);},
-    async createDraft({tag,body}){events.push('create');const result={id:91,tag,body,draft:true,prerelease:false,assets:[]};state.releases.push(result);state.tags.push({tag,sha:base.overlay_sha});return structuredClone(result);},
+    async createDraft({tag,body}){events.push('create');const result={id:90+state.releases.length,tag,body,draft:true,prerelease:false,assets:[]};state.releases.push(result);state.tags.push({tag,sha:base.overlay_sha});return structuredClone(result);},
     async upload({releaseId,name,bytes,contentType}){events.push('upload:'+name);assert.ok(assetNames.includes(name));assert.ok(Buffer.isBuffer(bytes));assert.ok(typeof contentType==='string');const release=state.releases.find(item=>item.id===releaseId);assert.ok(release);assert.equal(release.assets.some(asset=>asset.name===name),false,'publisher overwrote an existing name');const result={id:nextAsset++,name,size:bytes.length};release.assets.push(result);assets.set(result.id,Buffer.from(bytes));return {...result};},
     async readAsset(source){
       if(source.kind==='local'){const resolved=path.resolve(source.path);if(path.dirname(resolved)!==root)throw Object.assign(Error('synthetic path rejection'),{code:'PUBLISH_ARCHIVE'});return fs.readFile(resolved);}
@@ -138,6 +138,30 @@ test('task10 publisher: identical published retry returns its identity without s
   const f=await publisherFixture(t);await api().publishStable(f.input,f.ports);const signed=f.signRequests.length;f.events.length=0;
   assert.deepEqual(await api().publishStable(f.input,f.ports),{tag:tag(9),sequence:9,releaseId:91});assert.equal(f.signRequests.length,signed);
   assert.equal(f.events.includes('create'),false);assert.equal(f.events.includes('stable'),false);assert.equal(f.events.some(value=>value.startsWith('upload:')),false);
+});
+
+test('task10 publisher: an interrupted older draft cannot supersede a newer published release on retry',async t=>{
+  const f=await publisherFixture(t),upload=f.ports.upload;
+  f.ports.upload=async()=>{throw Error('synthetic interrupted upload');};
+  await assert.rejects(api().publishStable(f.input,f.ports),{code:'PUBLISH_NETWORK'});
+  f.ports.upload=upload;
+  const newer=structuredClone(f.input);newer.evidence.runs[0].artifact+=1000;
+  assert.deepEqual(await api().publishStable(newer,f.ports),{tag:tag(10),sequence:10,releaseId:92});
+  const draft=structuredClone(f.state.releases.find(item=>item.id===91)),signed=f.signRequests.length;f.events.length=0;
+  await assert.rejects(api().publishStable(f.input,f.ports),{code:'PUBLISH_SEQUENCE'});
+  assert.deepEqual(f.state.releases.find(item=>item.id===91),draft);
+  assert.equal(f.signRequests.length,signed);
+  assert.equal(f.events.some(event=>event==='create'||event==='stable'||event.startsWith('upload:')),false);
+});
+
+test('task10 publisher: an older already published identity stays a read-only retry after a newer release',async t=>{
+  const f=await publisherFixture(t);await api().publishStable(f.input,f.ports);
+  const newer=structuredClone(f.input);newer.evidence.runs[0].artifact+=1000;
+  await api().publishStable(newer,f.ports);
+  const signed=f.signRequests.length;f.events.length=0;
+  assert.deepEqual(await api().publishStable(f.input,f.ports),{tag:tag(9),sequence:9,releaseId:91});
+  assert.equal(f.signRequests.length,signed);
+  assert.equal(f.events.some(event=>event==='create'||event==='stable'||event.startsWith('upload:')),false);
 });
 
 test('task10 publisher: duplicate published identities cannot select an arbitrary release',async t=>{

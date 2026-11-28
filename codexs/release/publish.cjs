@@ -121,6 +121,9 @@ async function publishStable(input,ports) {
       await checkAssets(release,local.assets,ports,{complete:true});
       return {tag:manifest.release_id,sequence,releaseId:release.id};
     }
+    // An idempotent published read is safe; promoting an older draft would
+    // move the public latest feed behind a sequence already reserved/published.
+    if(sequence<highest) fail('PUBLISH_SEQUENCE');
     if (!sameUpstream(await ports.latestUpstream(),base)) fail('PUBLISH_SUPERSEDED');
     const signature=await ports.sign(input.keyRef,Buffer.concat([PREFIX,manifestBytes]));
     try { if (!Buffer.isBuffer(signature) || signature.length!==64) fail('PUBLISH_KEY');verifyRelease(manifestBytes,signature,ports.publicKey,POLICY); } catch { fail('PUBLISH_KEY'); }

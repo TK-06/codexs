@@ -342,12 +342,22 @@ function evidenceFixture() {
     let files;
     if (native) {
       const [passed, ignored] = { feature:[150,0], full:[6004,8], config:[403,0], build:[0,0] }[scope];
+      const ignoredCases=scope==='full'?[
+        'app::tests::clear_ui_after_long_transcript_snapshots_fresh_header_only',
+        'chatwidget::tests::status_and_layout::configured_pet_load_is_deferred_until_after_construction',
+        'history_cell::tests::session_header_indicates_yolo_mode',
+        'history_cell::tests::session_info_availability_nux_tooltip_snapshot',
+        'suite::resize_reflow::tmux_repeated_resizes_do_not_push_composer_down',
+        'suite::resize_reflow::tmux_scrolled_composer_resize_preserves_visible_draft_text',
+        'suite::resize_reflow::tmux_split_preserves_fresh_session_composer_row_after_resize_reflow',
+        'suite::resize_reflow::tmux_width_resize_restore_keeps_visible_content_anchored',
+      ]:[];
       files = {
         'outcome.txt': `scope=${scope} source=${candidate.sha} native_exit=0 passed=${passed} failed=0 ignored=${ignored} total=${passed+ignored} guard_stop=none wrapper=\n`,
         'setup.log': `preflight_started scope=${scope}\nsource=${candidate.sha} scope=${scope} rust=rustc 1.95.0 target=synthetic-target\n`,
         'guard-state.json': JSON.stringify({ scope, source_sha: candidate.sha, workspace_version: candidate.version }),
         'native-exit.txt': '0\n',
-        'cargo.log': scope === 'build' ? '    Finished `release` profile [optimized] target(s) in 10.00s\ncli_version_exit=0 output=codex-cli 0.166.0\n' : `test result: ok. ${passed} passed; 0 failed; ${ignored} ignored; 0 measured; 0 filtered out; finished in 1.00s\n`,
+        'cargo.log': scope === 'build' ? '    Finished `release` profile [optimized] target(s) in 10.00s\ncli_version_exit=0 output=codex-cli 0.166.0\n' : ignoredCases.map(name=>'test '+name+' ... ignored, approved synthetic baseline case\n').join('')+`test result: ok. ${passed} passed; 0 failed; ${ignored} ignored; 0 measured; 0 filtered out; finished in 1.00s\n`,
       };
     } else {
       const names = scope === 'quick' ? ['quick','updater','installer'] : [scope];
