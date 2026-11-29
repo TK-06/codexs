@@ -15,7 +15,9 @@ const shell = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0
 const psText = text => Buffer.from(text, 'utf16le').toString('base64');
 const dataText = value => Buffer.from(JSON.stringify(value)).toString('base64');
 const psData = value => "([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + dataText(value) + "'))|ConvertFrom-Json)";
-const ps = (source, options = {}) => execute(shell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', psText("$ErrorActionPreference='Stop';" + source)], { windowsHide: true, timeout: 30000, maxBuffer: 131072, ...options });
+// Scenario-owned setup uses its existing test deadline/cancellation signal.
+// Short housekeeping commands retain their independent 30-second cap.
+const ps = (source, options = {}) => execute(shell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', psText("$ErrorActionPreference='Stop';" + source)], { windowsHide: true, timeout: options.signal ? 0 : 30000, maxBuffer: 131072, ...options });
 
 async function until(read, label, timeout = 120000) {
   const end = Date.now() + timeout;
@@ -134,6 +136,17 @@ test('phase diagnostics expose a pending action through a real Node test reporte
     [1, 'synthetic-pending', 'start'], [1, 'synthetic-pending', 'finish'],
   ]);
   assert.ok(phases.every(record => Number.isSafeInteger(record.elapsed_ms) && record.elapsed_ms >= 0));
+});
+
+test('enrollment command honors the owning scenario deadline beyond the generic command cap', { timeout: 45000 }, async t => {
+  const result = await ps('Start-Sleep -Milliseconds 31000;[Console]::Out.WriteLine("SYNTHETIC_ENROLLMENT_READY")', { signal: t.signal });
+  assert.match(result.stdout, /SYNTHETIC_ENROLLMENT_READY/);
+});
+
+test('enrollment setup observes scenario cancellation before installing', { timeout: 30000 }, async t => {
+  const controller = new AbortController(); controller.abort();
+  const context = { signal: controller.signal, after: action => t.after(action) };
+  await assert.rejects(makeFixture(context), { name: 'AbortError' });
 });
 
 test('command watchdog allows coordinator completion after bounded launcher startup', async () => {
@@ -316,15 +329,14 @@ async function syntheticPayload(root) {
 
 async function makeFixture(t) {
   const cleanup = [], sessions = [];
-  let fixture;
+  let fixture, runtimeReady = false;
   t.after(() => tracePhase(t, 'fixture-cleanup', async () => {
-    if (fixture) {
-      for (const child of sessions) child.stdin.end();
-      await fixture.stopOwned();
-    }
+    for (const child of sessions) child.stdin.end();
+    if (runtimeReady) await stopOwned();
     for (const action of cleanup.reverse()) await action();
   }));
   const f = await tracePhase(t, 'fixture-runtime', () => runtimeInstallation({ after: action => cleanup.push(action) }));
+  runtimeReady = true;
   const installed = path.join(f.root, 'installed'), shims = path.join(f.root, 'managed shims');
   const home = path.join(f.root, 'home'), cwd = path.join(f.root, 'unrelated caller');
   const log = path.join(f.root, 'transport.jsonl'), transport = path.join(f.root, 'transport.json'), preload = path.join(f.root, 'transport.cjs');
@@ -359,7 +371,7 @@ async function makeFixture(t) {
   const options = { AllowedRoot: f.root, InstallRoot: installed, AllowedShimRoot: f.root, ShimRoot: shims, PackageRoot: packageRoot,
     Bundle: a.archive, Manifest: path.join(a.directory, 'release.json'), Signature: path.join(a.directory, 'release.sig'),
     PublicKey: path.join(f.root, 'bootstrap/release-public-key.pem'), NodePath: process.execPath, SettingsPath: f.config.settings_path };
-  const enrollment = await tracePhase(t, 'fixture-enrollment', () => ps('$d=' + psData(options) + ';$o=@{};foreach($p in $d.PSObject.Properties){$o[$p.Name]=$p.Value};. ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $d.PackageRoot "enroll.ps1"))));$ops=Get-CodexsEnrollmentOperations;' + (!context ? '$ops.FreeBytes={param($p) return [long]17179869184};' : '') + '$r=Invoke-CodexsEnrollmentCore $o $ops -Install;if(-not $r.Installed){throw "E2E_ENROLLMENT"};[Console]::Out.WriteLine("ENROLLED")'));
+  const enrollment = await tracePhase(t, 'fixture-enrollment', () => ps('$d=' + psData(options) + ';$o=@{};foreach($p in $d.PSObject.Properties){$o[$p.Name]=$p.Value};. ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $d.PackageRoot "enroll.ps1"))));$ops=Get-CodexsEnrollmentOperations;' + (!context ? '$ops.FreeBytes={param($p) return [long]17179869184};' : '') + '$r=Invoke-CodexsEnrollmentCore $o $ops -Install;if(-not $r.Installed){throw "E2E_ENROLLMENT"};[Console]::Out.WriteLine("ENROLLED")', { signal: t.signal }));
   assert.match(enrollment.stdout, /ENROLLED/);
   let control = { synthetic: !context, log, manifest: path.join(b.directory, 'release.json'), signature: path.join(b.directory, 'release.sig'), archive: b.archive };
   async function configure(changes = {}) { control = { ...control, ...changes }; const temporary = transport + '.new'; await fs.writeFile(temporary, JSON.stringify(control)); await fs.rename(temporary, transport); }
