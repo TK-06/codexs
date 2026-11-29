@@ -121,7 +121,7 @@ for(const change of ['missing','duplicate'])test('native evidence rejects '+chan
 });
 for(const scope of ['feature','full','config','build'])test('native evidence verifies the actual canonical invocation for '+scope,async()=>{
   const f=evidenceFixture();
-  f.replaceFiles(scope,files=>{files['cargo.log']='scope='+scope+' source='+f.input.candidate.sha+' rust=1.95.0 jobs=1 release=true locked=true lto=off debug=0 tui_opt=1 native_command=synthetic/rustup.exe run 1.95.0 cargo test --release --locked -p codex-tui --lib partial_case\n'+files['cargo.log'];});
+  f.replaceFiles(scope,files=>{files['cargo.log']='scope='+scope+' source='+f.input.candidate.sha+' rust=1.99.1 jobs=1 release=true locked=true lto=off debug=0 tui_opt=1 native_command=synthetic/rustup.exe run 1.99.1 cargo test --release --locked -p codex-tui --lib partial_case\n'+files['cargo.log'];});
   await assert.rejects(collectEvidence(f.input,f.github),{code:'EVIDENCE_OUTCOME'});
 });
 
@@ -458,4 +458,47 @@ test('actual final evidence job binds completed bundle bytes and retains both di
   assert.ok(evidence.runs.some(ref=>ref.artifact===formatterArtifact),'final evidence must retain the formatter distribution artifact');
   assert.ok(evidence.runs.some(ref=>ref.artifact===bundleArtifact),'final evidence must retain the tested draft artifact');
   assert.equal(JSON.parse(await fs.readFile(path.join(output,'archive.json'),'utf8')).sha256,sha256);
+});
+
+test('current 0.172.0 evidence accepts Rust 1.99.1', async () => {
+  const f = evidenceFixture({ version: '0.172.0', upstreamSha: '3d86e43b075adeba2193ec5c22ac92f55afd82e6', rustToolchain: '1.99.1' });
+  const evidence = await collectEvidence(f.input, f.github);
+  assert.equal(evidence.build_exit, 0);
+  assert.equal(evidence.suites.feature.passed, 150);
+  assert.equal(evidence.suites.full.passed, 6004);
+  assert.equal(evidence.suites.config.passed, 403);
+});
+
+for (const scope of ['feature', 'full', 'config', 'build']) test('current 0.172.0 evidence rejects Rust 1.95.0 substitution: ' + scope, async () => {
+  const f = evidenceFixture({ version: '0.172.0', upstreamSha: '3d86e43b075adeba2193ec5c22ac92f55afd82e6', rustToolchain: '1.99.1' });
+  assert.equal((await collectEvidence(f.input, f.github)).build_exit, 0);
+  f.replaceFiles(scope, files => {
+    files['setup.log'] = files['setup.log'].replace('1.99.1', '1.95.0');
+    files['cargo.log'] = files['cargo.log'].replaceAll('1.99.1', '1.95.0');
+  });
+  await assert.rejects(collectEvidence(f.input, f.github), { code: 'EVIDENCE_OUTCOME' });
+});
+
+test('historical 0.166.0 evidence retains its source-bound Rust 1.95.0 validation', async () => {
+  const f = evidenceFixture({ version: '0.166.0', upstreamSha: '6ff1e1ca3b30fc8b914720681fcf5fe62e95f856', rustToolchain: '1.95.0' });
+  assert.equal(f.input.candidate.upstream_sha, '6ff1e1ca3b30fc8b914720681fcf5fe62e95f856');
+  const evidence = await collectEvidence(f.input, f.github);
+  assert.equal(evidence.build_exit, 0);
+  assert.equal(evidence.suites.full.ignored, 8);
+});
+
+test('historical Rust 1.95.0 evidence cannot authorize a different upstream source', async () => {
+  const f = evidenceFixture({ upstreamSha: 'e'.repeat(40), rustToolchain: '1.95.0' });
+  await assert.rejects(collectEvidence(f.input, f.github), { code: 'EVIDENCE_OUTCOME' });
+});
+
+for (const scope of ['feature', 'full', 'config', 'build']) test('compiler-version preflight cannot disagree with accepted cargo evidence: ' + scope, async () => {
+  const f = evidenceFixture({ version: '0.166.0', upstreamSha: '6ff1e1ca3b30fc8b914720681fcf5fe62e95f856', rustToolchain: '1.95.0' });
+  f.replaceFiles(scope, files => { files['setup.log'] = files['setup.log'].replace('rustc 1.95.0', 'rustc 1.99.1'); });
+  await assert.rejects(collectEvidence(f.input, f.github), { code: 'EVIDENCE_OUTCOME' });
+});
+
+test('current 0.172.0 evidence rejects a Rust 1.95.0-only receipt collection', async () => {
+  const f = evidenceFixture({ version: '0.172.0', upstreamSha: '3d86e43b075adeba2193ec5c22ac92f55afd82e6', rustToolchain: '1.95.0' });
+  await assert.rejects(collectEvidence(f.input, f.github), { code: 'EVIDENCE_OUTCOME' });
 });

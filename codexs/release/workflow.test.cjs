@@ -945,7 +945,7 @@ function rustup { [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'formatter
       if (missing !== null && missing !== 'legacy') { assert.notEqual(result.status, 0); assert.equal(fs.existsSync(record), false); return; }
       assert.equal(result.status, 0, result.stderr);
       const args = JSON.parse(fs.readFileSync(record, 'utf8')).map(String);
-      assert.deepEqual(args, ['run', '1.95.0', 'rustfmt', '--edition', '2024', '--check', ...files.filter(file => !(missing === 'legacy' && file.endsWith('_smoke.rs')))]);
+      assert.deepEqual(args, ['run', '1.99.1', 'rustfmt', '--edition', '2024', '--check', ...files.filter(file => !(missing === 'legacy' && file.endsWith('_smoke.rs')))]);
       if (missing === 'legacy') assert.match(result.stdout, /Legacy formatting: diagnostic source unavailable/);
     }, prelude);
     if (missing === null || missing === 'legacy') assert.equal(result.status, 0, result.stderr);
@@ -1133,4 +1133,81 @@ test('actual quick gates discover launcher suites and propagate every PowerShell
     if(path.dirname(directory)!==tempRoot||!path.basename(directory).startsWith('codexs-workflow-test-'))throw Error('Unsafe gate-fixture cleanup');
     fs.rmSync(directory,{recursive:true});
   }
+});
+
+test('current-candidate workflow consistently uses Rust 1.99.1', () => {
+  for (const name of ['Install pinned Rust formatter', 'Install pinned Rust']) {
+    const marker = '      - name: ' + name + '\n';
+    const begin = source.indexOf(marker);
+    assert.notEqual(begin, -1);
+    const end = source.indexOf('\n      - name:', begin + marker.length);
+    const install = source.slice(begin, end < 0 ? source.length : end);
+    assert.match(install, /uses: dtolnay\/rust-toolchain@263313d2989f864a2b8613f97277288638e7d8f8(?:\s|$)/);
+    assert.doesNotMatch(install, /^\s+toolchain:/m, 'version-specific action does not accept a toolchain input');
+  }
+  const caches = [...source.matchAll(/^\s+key: codexs-windows-cargo-([^\r\n]+)$/gm)].map(match => match[1]);
+  assert.equal(caches.length, 2);
+  assert.ok(caches.every(value => value.startsWith('1.99.1-')));
+  const runner = step('Run guarded native Cargo operation').body.match(/^\$runnerSource = @'\n(?<body>.*?)^'@/ms)?.groups.body;
+  assert.ok(runner);
+  const start = runner.indexOf('$cargoArgs = @('), end = runner.indexOf('$tuiOpt =', start);
+  assert.ok(start >= 0 && end > start);
+  const builder = runner.slice(start, end);
+  const ps = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+  for (const [scope, command] of [
+    ['feature', ['test', '--release', '--locked', '-p', 'codex-tui', '--config', 'profile.release.package.codex-tui.opt-level=1', '--timings', '--lib', 'status_line_command']],
+    ['full', ['test', '--release', '--locked', '-p', 'codex-tui', '--config', 'profile.release.package.codex-tui.opt-level=1', '--timings', '--no-fail-fast', '--', '--test-threads=1']],
+    ['baseline', ['test', '--release', '--locked', '-p', 'codex-tui', '--config', 'profile.release.package.codex-tui.opt-level=1', '--timings', '--no-fail-fast', '--', '--test-threads=1']],
+    ['config', ['test', '--release', '--locked', '-p', 'codex-config', '--timings', '--no-fail-fast']],
+    ['config-baseline', ['test', '--release', '--locked', '-p', 'codex-config', '--timings', '--no-fail-fast']],
+    ['build', ['build', '--release', '--locked', '-p', 'codex-cli', '--bin', 'codex', '--timings']],
+  ]) {
+    const script = "$ErrorActionPreference='Stop'\n$state=[pscustomobject]@{scope='" + scope + "'}\n" + builder + '\nConvertTo-Json -InputObject @($cargoArgs) -Compress';
+    const result = spawnSync(ps, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), ['run', '1.99.1', 'cargo', ...command]);
+  }
+});
+
+function sourceRustPreflight(sourcePin, compiler, compilerExit = 0) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'codexs-workflow-test-'));
+  try {
+    fs.writeFileSync(path.join(directory, 'rust-toolchain.toml'), '[toolchain]\nchannel = "' + sourcePin + '"\n');
+    const body = step('Verify source and select target drive').body;
+    const begin = body.indexOf('$toolchain ='), end = body.indexOf('$drives =', begin);
+    assert.ok(begin >= 0 && end > begin);
+    const script = "$ErrorActionPreference='Stop'\nfunction rustup { [IO.File]::WriteAllText((Join-Path $env:CODEXS_TEST_RUST_ROOT 'args.json'), (ConvertTo-Json -InputObject @($args) -Compress)); $global:LASTEXITCODE=" + compilerExit + "; Write-Output $env:CODEXS_TEST_RUST_VERSION }\n" + body.slice(begin, end) + "\nWrite-Output 'source-and-compiler-verified'";
+    const result = spawnSync(path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe'), ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], {
+      cwd: directory, windowsHide: true, encoding: 'utf8', timeout: 10000,
+      env: { ...process.env, CODEXS_TEST_RUST_ROOT: directory, CODEXS_TEST_RUST_VERSION: compiler },
+    });
+    const file = path.join(directory, 'args.json');
+    return { ...result, rustupArgs: fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null };
+  } finally {
+    if (path.dirname(directory) !== path.resolve(os.tmpdir()) || !path.basename(directory).startsWith('codexs-workflow-test-')) throw Error('Unsafe source Rust fixture cleanup');
+    fs.rmSync(directory, { recursive: true });
+  }
+}
+
+test('source preflight accepts only the selected 1.99.1 source and actual compiler', () => {
+  const result = sourceRustPreflight('1.99.1', 'rustc 1.99.1 (synthetic compiler)');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /source-and-compiler-verified/);
+  assert.deepEqual(result.rustupArgs, ['run', '1.99.1', 'rustc', '--version']);
+});
+
+test('source preflight rejects a 1.95.0 source pin before invoking the compiler', () => {
+  const result = sourceRustPreflight('1.95.0', 'rustc 1.99.1 (synthetic compiler)');
+  assert.notEqual(result.status, 0);
+  assert.equal(result.rustupArgs, null);
+});
+
+for (const [name, compiler, exit] of [
+  ['wrong compiler version', 'rustc 1.95.0 (synthetic compiler)', 0],
+  ['compiler failed', 'rustc 1.99.1 (synthetic compiler)', 7],
+]) test('source preflight rejects ' + name, () => {
+  const result = sourceRustPreflight('1.99.1', compiler, exit);
+  assert.notEqual(result.status, 0);
+  assert.deepEqual(result.rustupArgs, ['run', '1.99.1', 'rustc', '--version']);
+  assert.doesNotMatch(result.stdout, /source-and-compiler-verified/);
 });

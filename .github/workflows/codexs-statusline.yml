@@ -214,9 +214,8 @@ jobs:
           path: candidate-format
 
       - name: Install pinned Rust formatter
-        uses: dtolnay/rust-toolchain@e081816240890017053eacbb1bdf337761dc5582 # 1.95.0
+        uses: dtolnay/rust-toolchain@263313d2989f864a2b8613f97277288638e7d8f8 # 1.99.1
         with:
-          toolchain: 1.95.0
           components: rustfmt
 
       - name: Verify quick-check GitHub exit boundary
@@ -415,7 +414,7 @@ jobs:
           $native = StepScript 'Run guarded native Cargo operation'
           $runner = [regex]::Match($native, '(?ms)^\$runnerSource = @''\r?\n(?<source>.*?)^''@').Groups['source'].Value
           $triageArgs = @(
-              'run','1.95.0','cargo','test','--release','--locked','-p','codex-tui',
+              'run','1.99.1','cargo','test','--release','--locked','-p','codex-tui',
               '--config','profile.release.package.codex-tui.opt-level=1','--timings',
               '--lib','--','--exact','--test-threads=1',
               'app::tests::backend_banner_fallback_tests::backend_banner_fallback_uses_current_task_and_accepted_generation',
@@ -431,14 +430,14 @@ jobs:
               'app::turn_tips::tests::turn_tip_placements_and_completion_barrier'
           )
           foreach ($case in @(
-              @{scope='feature'; want=@('run','1.95.0','cargo','test','--release','--locked','-p','codex-tui','--config','profile.release.package.codex-tui.opt-level=1','--timings','--lib','status_line_command')},
-              @{scope='full'; want=@('run','1.95.0','cargo','test','--release','--locked','-p','codex-tui','--config','profile.release.package.codex-tui.opt-level=1','--timings','--no-fail-fast','--','--test-threads=1')},
-              @{scope='baseline'; want=@('run','1.95.0','cargo','test','--release','--locked','-p','codex-tui','--config','profile.release.package.codex-tui.opt-level=1','--timings','--no-fail-fast','--','--test-threads=1')},
+              @{scope='feature'; want=@('run','1.99.1','cargo','test','--release','--locked','-p','codex-tui','--config','profile.release.package.codex-tui.opt-level=1','--timings','--lib','status_line_command')},
+              @{scope='full'; want=@('run','1.99.1','cargo','test','--release','--locked','-p','codex-tui','--config','profile.release.package.codex-tui.opt-level=1','--timings','--no-fail-fast','--','--test-threads=1')},
+              @{scope='baseline'; want=@('run','1.99.1','cargo','test','--release','--locked','-p','codex-tui','--config','profile.release.package.codex-tui.opt-level=1','--timings','--no-fail-fast','--','--test-threads=1')},
               @{scope='triage-full'; want=$triageArgs},
               @{scope='triage-baseline'; want=$triageArgs},
-              @{scope='config'; want=@('run','1.95.0','cargo','test','--release','--locked','-p','codex-config','--timings','--no-fail-fast')},
-              @{scope='config-baseline'; want=@('run','1.95.0','cargo','test','--release','--locked','-p','codex-config','--timings','--no-fail-fast')},
-              @{scope='build'; want=@('run','1.95.0','cargo','build','--release','--locked','-p','codex-cli','--bin','codex','--timings')}
+              @{scope='config'; want=@('run','1.99.1','cargo','test','--release','--locked','-p','codex-config','--timings','--no-fail-fast')},
+              @{scope='config-baseline'; want=@('run','1.99.1','cargo','test','--release','--locked','-p','codex-config','--timings','--no-fail-fast')},
+              @{scope='build'; want=@('run','1.99.1','cargo','build','--release','--locked','-p','codex-cli','--bin','codex','--timings')}
           )) {
               foreach ($nativeExit in @(0,101)) {
                   Check "$($case.scope) passes intended Cargo args and preserves exit $nativeExit" {
@@ -511,7 +510,7 @@ jobs:
                       Equal (Test-Path -LiteralPath $env:CODEXS_PROBE_DIAGNOSTIC_ARGS) $case.run
                       if ($case.run) {
                           Equal @(Get-Content -LiteralPath $env:CODEXS_PROBE_DIAGNOSTIC_ARGS) @(
-                              'run','1.95.0','cargo','test','--release','--locked','-p','codex-tui',
+                              'run','1.99.1','cargo','test','--release','--locked','-p','codex-tui',
                               '--config','profile.release.package.codex-tui.opt-level=1','--lib',
                               'app::tests::background_exit_tests::exit_interrupts_before_requesting_shutdown',
                               '--','--exact','--test-threads=1','--nocapture'
@@ -815,7 +814,7 @@ jobs:
             $files = @($files | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
           }
           if (@($files).Count -eq 0) { throw 'No status-line source files found' }
-          & rustup run 1.95.0 rustfmt --edition 2024 --check @files
+          & rustup run 1.99.1 rustfmt --edition 2024 --check @files
           $nativeExit = $LASTEXITCODE
           if ($nativeExit -ne 0) { throw "Status-line formatting failed: $nativeExit" }
 
@@ -1399,9 +1398,7 @@ jobs:
           if ($freePhysical -le 0 -or $totalVirtual -le 0 -or $freeVirtual -lt 24GB) { throw 'Hosted runner requires readable memory counters and at least 24 GiB of free virtual memory before Cargo' }
 
       - name: Install pinned Rust
-        uses: dtolnay/rust-toolchain@e081816240890017053eacbb1bdf337761dc5582 # 1.95.0
-        with:
-          toolchain: 1.95.0
+        uses: dtolnay/rust-toolchain@263313d2989f864a2b8613f97277288638e7d8f8 # 1.99.1
 
       - name: Restore Cargo downloads only
         uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
@@ -1410,7 +1407,7 @@ jobs:
             ${{ env.CARGO_HOME }}/registry/index
             ${{ env.CARGO_HOME }}/registry/cache
             ${{ env.CARGO_HOME }}/git/db
-          key: codexs-windows-cargo-1.95.0-${{ hashFiles('codex-rs/Cargo.lock') }}
+          key: codexs-windows-cargo-1.99.1-${{ hashFiles('codex-rs/Cargo.lock') }}
 
       - name: Verify source and select target drive
         working-directory: codex-rs
@@ -1433,10 +1430,10 @@ jobs:
             if ($workspaceVersion -ceq '0.0.0') { throw 'Development workspace version is not release evidence' }
             $toolchain = Get-Content -LiteralPath rust-toolchain.toml -Raw
             $pinLines = @($toolchain -split '\r?\n' | Where-Object { $_ -cmatch '^\s*channel\s*=' })
-            if ($pinLines.Count -ne 1 -or $pinLines[0] -cnotmatch '^\s*channel\s*=\s*"1\.95\.0"\s*$') { throw 'Unexpected source Rust pin' }
-            $rustVersion = & rustup run 1.95.0 rustc --version
+            if ($pinLines.Count -ne 1 -or $pinLines[0] -cnotmatch '^\s*channel\s*=\s*"1\.99\.1"\s*$') { throw 'Unexpected source Rust pin' }
+            $rustVersion = & rustup run 1.99.1 rustc --version
             $rustExit = $LASTEXITCODE
-            if ($rustExit -ne 0 -or $rustVersion -notmatch '^rustc 1\.95\.0 ') { throw "Wrong Rust toolchain: $rustVersion (exit $rustExit)" }
+            if ($rustExit -ne 0 -or $rustVersion -notmatch '^rustc 1\.99\.1 ') { throw "Wrong Rust toolchain: $rustVersion (exit $rustExit)" }
             $drives = @([System.IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } | Sort-Object AvailableFreeSpace -Descending)
             if ($drives.Count -eq 0) { throw 'No readable fixed target drive' }
             $best = $drives[0]
@@ -1660,7 +1657,7 @@ jobs:
             [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
             $OutputEncoding = [Console]::OutputEncoding
             $rustup = (Get-Command rustup.exe -ErrorAction Stop).Source
-            $cargoArgs = @('run', '1.95.0', 'cargo')
+            $cargoArgs = @('run', '1.99.1', 'cargo')
             if ($state.scope -eq 'build') {
               $cargoArgs += @('build', '--release', '--locked', '-p', 'codex-cli', '--bin', 'codex', '--timings')
             } elseif ($state.scope -cin @('config','config-baseline')) {
@@ -1690,7 +1687,7 @@ jobs:
               else { $cargoArgs += @('--no-fail-fast','--','--test-threads=1') }
             }
             $tuiOpt = if ($state.scope -cin @('config','config-baseline')) { 'n/a' } else { '1' }
-            "scope=$($state.scope) source=$($state.source_sha) rust=1.95.0 jobs=1 release=true locked=true lto=off debug=0 tui_opt=$tuiOpt native_command=$rustup $($cargoArgs -join ' ')" | Out-File -LiteralPath $state.cargo_log -Encoding utf8
+            "scope=$($state.scope) source=$($state.source_sha) rust=1.99.1 jobs=1 release=true locked=true lto=off debug=0 tui_opt=$tuiOpt native_command=$rustup $($cargoArgs -join ' ')" | Out-File -LiteralPath $state.cargo_log -Encoding utf8
             $ErrorActionPreference = 'Continue'
             & $rustup @cargoArgs 2>&1 | ForEach-Object { $line = "$_"; Write-Host $line; $line | Out-File -LiteralPath $state.cargo_log -Encoding utf8 -Append }
             $nativeExit = $LASTEXITCODE
@@ -1705,7 +1702,7 @@ jobs:
               try {
                 $diagnosticLog = [IO.Path]::ChangeExtension($state.cargo_log, '.exit-readiness.log')
                 $diagnosticArgs = @(
-                  'run','1.95.0','cargo','test','--release','--locked','-p','codex-tui',
+                  'run','1.99.1','cargo','test','--release','--locked','-p','codex-tui',
                   '--config','profile.release.package.codex-tui.opt-level=1','--lib',
                   'app::tests::background_exit_tests::exit_interrupts_before_requesting_shutdown',
                   '--','--exact','--test-threads=1','--nocapture'
@@ -2179,7 +2176,7 @@ jobs:
             ${{ env.CARGO_HOME }}/registry/index
             ${{ env.CARGO_HOME }}/registry/cache
             ${{ env.CARGO_HOME }}/git/db
-          key: codexs-windows-cargo-1.95.0-${{ hashFiles('codex-rs/Cargo.lock') }}
+          key: codexs-windows-cargo-1.99.1-${{ hashFiles('codex-rs/Cargo.lock') }}
 
       - name: Upload validation logs
         if: always()

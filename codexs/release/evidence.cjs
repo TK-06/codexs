@@ -108,7 +108,10 @@ function nativeOutcome(files, ref, candidate) {
   const outcome=one(text(files,'outcome.txt'),/^scope=([a-z-]+) source=([a-f0-9]{40}) native_exit=(\d+) passed=(\d+) failed=(\d+) ignored=(\d+) total=(\d+) guard_stop=([^ ]+) wrapper=(.*)$/);
   const [,scope,sha,exit,passed,failed,ignored,total,stop,wrapper]=outcome;
   const state=json(files,'guard-state.json');
-  one(text(files,'setup.log'),new RegExp('^source='+candidate.sha+' scope='+ref.scope+' rust=.+ target=.+$'));
+  const legacy = candidate.version === '0.166.0' && candidate.upstream_sha === '6ff1e1ca3b30fc8b914720681fcf5fe62e95f856';
+  const toolchain = legacy ? '1.95.0' : '1.99.1';
+  const rustPattern = toolchain.replaceAll('.', '\\.');
+  one(text(files,'setup.log'),new RegExp('^source='+candidate.sha+' scope='+ref.scope+' rust=rustc '+rustPattern+'(?: \\([^\\r\\n]*\\))? target=.+$'));
   if(scope!==ref.scope||sha!==candidate.sha||exit!=='0'||failed!=='0'||stop!=='none'||wrapper||text(files,'native-exit.txt').trim()!=='0'||state.source_sha!==candidate.sha||state.scope!==ref.scope||state.workspace_version!==candidate.version||Number(total)!==Number(passed)+Number(failed)+Number(ignored))fail('EVIDENCE_OUTCOME');
   const cargo=text(files,'cargo.log',32*1024**2);
   const command={
@@ -119,7 +122,7 @@ function nativeOutcome(files, ref, candidate) {
   }[scope];
   const escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   if(lines(cargo).filter(line=>/^scope=.* native_command=/.test(line)).length!==1)fail('EVIDENCE_OUTCOME');
-  one(cargo,new RegExp('^scope='+scope+' source='+candidate.sha+' rust=1\\.95\\.0 jobs=1 release=true locked=true lto=off debug=0 tui_opt='+(scope==='config'?'n/a':'1')+' native_command=.+[\\\\/]rustup\\.(?:exe|EXE) '+escape('run 1.95.0 cargo '+command)+'$'));
+  one(cargo,new RegExp('^scope='+scope+' source='+candidate.sha+' rust='+rustPattern+' jobs=1 release=true locked=true lto=off debug=0 tui_opt='+(scope==='config'?'n/a':'1')+' native_command=.+[\\\\/]rustup\\.(?:exe|EXE) '+escape('run '+toolchain+' cargo '+command)+'$'));
   if(scope==='build') {
     if(passed!=='0'||ignored!=='0'||total!=='0')fail('EVIDENCE_OUTCOME');
     one(cargo,/^\s*Finished `release` profile \[optimized\] target\(s\) in .+$/);

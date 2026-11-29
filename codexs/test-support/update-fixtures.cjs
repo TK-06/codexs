@@ -305,9 +305,9 @@ function evidenceZip(files) {
 }
 module.exports.evidenceZip = evidenceZip;
 
-function evidenceFixture() {
+function evidenceFixture({ version = '0.166.0', upstreamSha = 'a'.repeat(40), rustToolchain = '1.99.1' } = {}) {
   const runs = new Map(), jobs = new Map(), artifacts = new Map(), bytes = new Map(), filesByScope = new Map(), jobLogs=new Map(), distributions=new Map();
-  const candidate = { sha: 'b'.repeat(40), upstream_sha: 'a'.repeat(40), version: '0.166.0', archive:{bytes:1234,sha256:'9'.repeat(64)} };
+  const candidate = { sha: 'b'.repeat(40), upstream_sha: upstreamSha, version, archive:{bytes:1234,sha256:'9'.repeat(64)} };
   const formatter = { sha: 'd'.repeat(40), version: '2.2.32' };
   const refs = [];
   const totals = { quick: [77,0], updater: [442,0], installer: [46,0], formatter: [3010,19], bundle: [12,0] };
@@ -354,10 +354,10 @@ function evidenceFixture() {
       ]:[];
       files = {
         'outcome.txt': `scope=${scope} source=${candidate.sha} native_exit=0 passed=${passed} failed=0 ignored=${ignored} total=${passed+ignored} guard_stop=none wrapper=\n`,
-        'setup.log': `preflight_started scope=${scope}\nsource=${candidate.sha} scope=${scope} rust=rustc 1.95.0 target=synthetic-target\n`,
+        'setup.log': `preflight_started scope=${scope}\nsource=${candidate.sha} scope=${scope} rust=rustc ${rustToolchain} target=synthetic-target\n`,
         'guard-state.json': JSON.stringify({ scope, source_sha: candidate.sha, workspace_version: candidate.version }),
         'native-exit.txt': '0\n',
-        'cargo.log': scope === 'build' ? '    Finished `release` profile [optimized] target(s) in 10.00s\ncli_version_exit=0 output=codex-cli 0.166.0\n' : ignoredCases.map(name=>'test '+name+' ... ignored, approved synthetic baseline case\n').join('')+`test result: ok. ${passed} passed; 0 failed; ${ignored} ignored; 0 measured; 0 filtered out; finished in 1.00s\n`,
+        'cargo.log': scope === 'build' ? '    Finished `release` profile [optimized] target(s) in 10.00s\ncli_version_exit=0 output=codex-cli '+version+'\n' : ignoredCases.map(name=>'test '+name+' ... ignored, approved synthetic baseline case\n').join('')+`test result: ok. ${passed} passed; 0 failed; ${ignored} ignored; 0 measured; 0 filtered out; finished in 1.00s\n`,
       };
     } else {
       const names = scope === 'quick' ? ['quick','updater','installer'] : [scope];
@@ -381,7 +381,7 @@ function evidenceFixture() {
         config:'test --release --locked -p codex-config --timings --no-fail-fast',
         build:'build --release --locked -p codex-cli --bin codex --timings',
       }[scope];
-      files['cargo.log']='scope='+scope+' source='+candidate.sha+' rust=1.95.0 jobs=1 release=true locked=true lto=off debug=0 tui_opt='+(scope==='config'?'n/a':'1')+' native_command=synthetic/rustup.exe run 1.95.0 cargo '+command+'\n'+files['cargo.log'];
+      files['cargo.log']='scope='+scope+' source='+candidate.sha+' rust='+rustToolchain+' jobs=1 release=true locked=true lto=off debug=0 tui_opt='+(scope==='config'?'n/a':'1')+' native_command=synthetic/rustup.exe run '+rustToolchain+' cargo '+command+'\n'+files['cargo.log'];
     }
     filesByScope.set(scope, files); update(scope);
   }
