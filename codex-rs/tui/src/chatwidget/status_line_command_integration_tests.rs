@@ -57,7 +57,14 @@ fn command(interval: u64) -> StatusLineCommandResolution {
 fn status_line_text(chat: &ChatWidget) -> Option<String> {
     let status = chat.bottom_pane.status_line_content()?;
     let native = status.as_native()?;
-    Some(native.line.spans.iter().map(|span| span.content.as_ref()).collect())
+    Some(
+        native
+            .line
+            .spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect(),
+    )
 }
 
 fn text(buffer: &Buffer) -> String {
@@ -1033,10 +1040,7 @@ async fn unicode_and_zero_width_are_safe() {
     h.chat.on_terminal_resize(0);
     h.chat.refresh_status_line();
     h.pump().await;
-    assert!(
-        status_line_text(&h.chat)
-            .is_none_or(|line| !line.contains('\u{1f469}'))
-    );
+    assert!(status_line_text(&h.chat).is_none_or(|line| !line.contains('\u{1f469}')));
     h.no_start().await;
 }
 
@@ -1690,7 +1694,6 @@ async fn status_line_command_version_fixture_preserves_payload_identity() {
     assert!(rendered.contains("v0.0.0"), "{rendered}");
 }
 
-
 #[tokio::test(start_paused = true)]
 async fn status_line_command_prevents_provider_reads_without_losing_saved_selection() {
     let mut h = Harness::new().await;
@@ -1705,8 +1708,10 @@ async fn status_line_command_prevents_provider_reads_without_losing_saved_select
     assert_eq!(h.chat.selected_statusline_provider(), Some(&provider));
     h.chat.reselect_statusline_provider(None);
     assert!(h.chat.statusline_read.is_some());
-    assert!(std::iter::from_fn(|| h.events.try_recv().ok())
-        .any(|event| matches!(event, AppEvent::StatuslineRead(_))));
+    assert!(
+        std::iter::from_fn(|| h.events.try_recv().ok())
+            .any(|event| matches!(event, AppEvent::StatuslineRead(_)))
+    );
     while h.events.try_recv().is_ok() {}
 
     h.configure(0);
@@ -1720,8 +1725,10 @@ async fn status_line_command_prevents_provider_reads_without_losing_saved_select
     assert!(!h.chat.provider_needs_snapshot());
     h.chat.reselect_statusline_provider(None);
     assert!(h.chat.statusline_read.is_none());
-    assert!(!std::iter::from_fn(|| h.events.try_recv().ok())
-        .any(|event| matches!(event, AppEvent::StatuslineRead(_))));
+    assert!(
+        !std::iter::from_fn(|| h.events.try_recv().ok())
+            .any(|event| matches!(event, AppEvent::StatuslineRead(_)))
+    );
     let first = h.start().await;
     h.complete(first, Ok(styled("synthetic command owns footer")))
         .await;
@@ -1755,8 +1762,10 @@ async fn status_line_command_disabled_preserves_official_provider_selection() {
         h.chat.reselect_statusline_provider(None);
         assert!(h.chat.statusline_read.is_some());
         assert!(h.chat.provider_needs_snapshot());
-        assert!(std::iter::from_fn(|| h.events.try_recv().ok())
-            .any(|event| matches!(event, AppEvent::StatuslineRead(_))));
+        assert!(
+            std::iter::from_fn(|| h.events.try_recv().ok())
+                .any(|event| matches!(event, AppEvent::StatuslineRead(_)))
+        );
         while h.events.try_recv().is_ok() {}
         h.no_start().await;
     }
