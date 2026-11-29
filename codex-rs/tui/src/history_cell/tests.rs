@@ -783,6 +783,7 @@ async fn session_info_uses_availability_nux_tooltip_override() {
         /*is_first_event*/ false,
         Some("Model just became available".to_string()),
         Some(PlanType::Free),
+        "0.0.0",
     );
 
     let rendered = render_transcript(&cell).join("\n");
@@ -801,6 +802,7 @@ async fn session_info_availability_nux_tooltip_snapshot() {
         /*is_first_event*/ false,
         Some("Model just became available".to_string()),
         Some(PlanType::Free),
+        "0.0.0",
     );
 
     let rendered = render_transcript(&cell).join("\n");
@@ -822,6 +824,7 @@ async fn session_info_preserves_styled_tooltip_links() {
                 .to_string(),
         ),
         Some(PlanType::Free),
+        "0.0.0",
     );
 
     let lines = cell.transcript_hyperlink_lines(/*width*/ 30);
@@ -874,6 +877,7 @@ async fn session_info_first_event_respects_tooltip_preference() {
             /*is_first_event*/ true,
             Some("Model just became available".to_string()),
             Some(PlanType::Free),
+            "0.0.0",
         );
 
         let rendered = render_transcript(&cell).join("\n");
@@ -896,6 +900,7 @@ async fn session_info_hides_tooltips_when_disabled() {
         /*is_first_event*/ false,
         Some("Model just became available".to_string()),
         Some(PlanType::Free),
+        "0.0.0",
     );
 
     let rendered = render_transcript(&cell).join("\n");
@@ -1414,8 +1419,11 @@ fn web_search_history_cell_snapshot() {
 
 #[test]
 fn standalone_unix_update_available_history_cell_snapshot() {
-    let cell =
-        UpdateAvailableHistoryCell::new("9.9.9".to_string(), Some(UpdateAction::StandaloneUnix));
+    let cell = UpdateAvailableHistoryCell::new_with_current_version(
+        "0.0.0",
+        "9.9.9".to_string(),
+        Some(UpdateAction::StandaloneUnix),
+    );
     let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
 
     insta::assert_snapshot!(rendered);
@@ -1423,8 +1431,11 @@ fn standalone_unix_update_available_history_cell_snapshot() {
 
 #[test]
 fn standalone_windows_update_available_history_cell_snapshot() {
-    let cell =
-        UpdateAvailableHistoryCell::new("9.9.9".to_string(), Some(UpdateAction::StandaloneWindows));
+    let cell = UpdateAvailableHistoryCell::new_with_current_version(
+        "0.0.0",
+        "9.9.9".to_string(),
+        Some(UpdateAction::StandaloneWindows),
+    );
     let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
 
     insta::assert_snapshot!(rendered);
@@ -1432,8 +1443,11 @@ fn standalone_windows_update_available_history_cell_snapshot() {
 
 #[test]
 fn pnpm_update_available_history_cell_snapshot() {
-    let cell =
-        UpdateAvailableHistoryCell::new("9.9.9".to_string(), Some(UpdateAction::PnpmGlobalLatest));
+    let cell = UpdateAvailableHistoryCell::new_with_current_version(
+        "0.0.0",
+        "9.9.9".to_string(),
+        Some(UpdateAction::PnpmGlobalLatest),
+    );
     let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
 
     insta::assert_snapshot!(rendered);
@@ -3274,4 +3288,20 @@ fn consolidation_walker_replaces_agent_message_cells() {
         transcript_cells[1].as_any().is::<AgentMarkdownCell>(),
         "second cell should be AgentMarkdownCell"
     );
+}
+
+#[test]
+fn status_line_command_release_notice_uses_package_version() {
+    let actual =
+        UpdateAvailableHistoryCell::new("9.9.9".to_string(), Some(UpdateAction::StandaloneWindows));
+    let rendered = render_lines(&actual.display_lines(110)).join("\n");
+    assert!(rendered.contains(env!("CARGO_PKG_VERSION")), "{rendered}");
+
+    let fixture = UpdateAvailableHistoryCell::new_with_current_version(
+        "7.8.9",
+        "9.9.9".to_string(),
+        Some(UpdateAction::StandaloneWindows),
+    );
+    let rendered = render_lines(&fixture.display_lines(110)).join("\n");
+    assert!(rendered.contains("7.8.9 -> 9.9.9"), "{rendered}");
 }

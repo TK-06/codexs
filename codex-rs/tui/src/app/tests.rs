@@ -892,6 +892,7 @@ fn set_test_initial_prompt(app: &mut App, initial_prompt: String) {
     let config = app.config.clone();
     let model = get_model_offline_for_tests(config.model.as_deref());
     app.chat_widget = ChatWidget::new_with_app_event(ChatWidgetInit {
+        client_version: "0.0.0",
         requires_openai_auth: true,
         local_settings: crate::local_settings::LocalSettings::from(&config),
         config,
@@ -4142,7 +4143,22 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
 
 #[tokio::test]
 async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()> {
-    let (mut app, mut app_event_rx, mut op_rx) = make_test_app_with_channels().await;
+    async fn bounded<T>(phase: &str, operation: impl std::future::Future<Output = T>) -> T {
+        use std::io::Write as _;
+
+        // Bypass libtest capture so a blocked step remains visible in the CI log.
+        let _ = writeln!(std::io::stderr(), "codexs_side_test phase={phase} started");
+        let result = time::timeout(std::time::Duration::from_secs(60), Box::pin(operation))
+            .await
+            .unwrap_or_else(|_| {
+                panic!("side-conversation fixture timed out after 60s during {phase}")
+            });
+        let _ = writeln!(std::io::stderr(), "codexs_side_test phase={phase} completed");
+        result
+    }
+
+
+    let (mut app, mut app_event_rx, mut op_rx) = bounded("make_test_app_with_channels", make_test_app_with_channels()).await;
     // Both pane footers should fit the same way on Unix and Windows.
     std::fs::write(
         &app.local_settings.user_config_path,
@@ -4159,6 +4175,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             model.uri()
         ),
     )?;
+    // Choose the fixture folder and trust explicitly so navigation needs no terminal input.
+    app.harness_overrides.cwd = Some(config.cwd.to_path_buf());
+    crate::legacy_core::config::set_project_trust_level(
+        config.codex_home.as_path(),
+        config.cwd.as_path(),
+        codex_protocol::config_types::TrustLevel::Trusted,
+    )
+    .map_err(std::io::Error::other)?;
     let parent_thread_id = ThreadId::from_string(
         &app_test_support::create_fake_rollout(
             config.codex_home.as_path(),
@@ -4181,7 +4205,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         )
         .expect("create other rollout"),
     )?;
-    let mut app_server = Box::pin(crate::start_embedded_app_server_for_picker(&config)).await?;
+    let mut app_server = Box::pin(bounded("crate--start_embedded_app_server_for_picker", crate::start_embedded_app_server_for_picker(&config))).await?;
     let started = app_server
         .resume_thread(
             &crate::local_settings::LocalSettings::from(&config),
@@ -4190,7 +4214,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             crate::app_server_session::ResumeModelSettings::RestoreFromThread,
         )
         .await?;
-    app.enqueue_primary_thread_session(started.session, started.turns)
+    bounded("app-enqueue_primary_thread_session", app.enqueue_primary_thread_session(started.session, started.turns))
         .await?;
     while app_event_rx.try_recv().is_ok() {}
     let mut tui = crate::tui::test_support::make_test_tui()?;
@@ -4204,13 +4228,13 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         approvals_reviewer: Some(ApprovalsReviewer::User),
         display_label: "Read Only".into(),
     };
-    app.select_permission_profile(&mut app_server, read_only.clone())
+    bounded("app-select_permission_profile", app.select_permission_profile(&mut app_server, read_only.clone()))
         .await;
 
     enable_side_retention(&mut app)?;
     app.local_settings.tui.animations = false;
     tui.set_owned_screen(/*owned*/ true)?;
-    let control = Box::pin(app.handle_start_side(
+    let control = bounded("start-side", app.handle_start_side(
         &mut tui,
         &mut app_server,
         parent_thread_id,
@@ -4289,14 +4313,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             .get(&side_thread_id),
         Some(&read_only.profile_id)
     );
-    app.select_permission_profile(
+    bounded("app-select_permission_profile", app.select_permission_profile(
         &mut app_server,
         PermissionProfileSelection {
             profile_id: ":danger-full-access".into(),
             display_label: "Full access".into(),
             ..read_only.clone()
         },
-    )
+    ))
     .await;
     let mut saw_thread_started = false;
     loop {
@@ -4313,7 +4337,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             break;
         }
     }
-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
         .await?;
     assert_eq!(
         app.config.permissions.permission_profile(),
@@ -4386,9 +4410,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             app.chat_widget.config_ref()
         ))
     );
-    app.select_agents_overview_thread(&mut tui, &mut app_server, other_thread_id)
+    bounded("app-select_agents_overview_thread", app.select_agents_overview_thread(&mut tui, &mut app_server, other_thread_id))
         .await?;
-    app.select_agents_overview_thread(&mut tui, &mut app_server, parent_thread_id)
+    bounded("app-select_agents_overview_thread", app.select_agents_overview_thread(&mut tui, &mut app_server, parent_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     app.app_event_tx.send(AppEvent::StartSide {
@@ -4406,10 +4430,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     read_side_history(&mut app, &mut tui, "child")?;
     app.chat_widget.insert_str("child draft");
     app.chat_widget.handle_key_event(KeyCode::Char('!').into());
-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
-    app.select_permission_profile(
+    bounded("app-select_permission_profile", app.select_permission_profile(
         &mut app_server,
         PermissionProfileSelection {
             profile_id: ":workspace".into(),
@@ -4417,21 +4441,21 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             approvals_reviewer: Some(ApprovalsReviewer::User),
             display_label: "Workspace".into(),
         },
-    )
+    ))
     .await;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     read_side_history(&mut app, &mut tui, "parent")?;
     app.chat_widget.insert_str("parent draft");
-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
-    let settings = next_thread_settings_updated(&mut app_server, parent_thread_id).await;
-    app.enqueue_thread_notification(
+    let settings = bounded("next_thread_settings_updated", next_thread_settings_updated(&mut app_server, parent_thread_id)).await;
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         parent_thread_id,
         ServerNotification::ThreadSettingsUpdated(settings),
-    )
+    ))
     .await?;
-    app.enqueue_thread_notification(
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         parent_thread_id,
         ServerNotification::ThreadProjectUpdated(
             codex_app_server_protocol::ThreadProjectUpdatedNotification {
@@ -4439,9 +4463,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                 project_id: Some("other-project".into()),
             },
         ),
-    )
+    ))
     .await?;
-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     app.refresh_owned_transcript(&mut tui)?;
@@ -4451,10 +4475,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         "{frame}"
     );
 
-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
-    app.enqueue_thread_notification(
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         parent_thread_id,
         agent_message_delta_notification(
             parent_thread_id,
@@ -4462,9 +4486,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             "reply",
             &"still working\n\n".repeat(40),
         ),
-    )
+    ))
     .await?;
-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     app.refresh_owned_transcript(&mut tui)?;
@@ -4622,7 +4646,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         keys!(prefix, main);
         assert!(!tui.has_deferred_thread_switch_clear());
         app.transcript_view.begin_search();
-        app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
+        bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
             .await?;
         drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
         side_frame(&mut app, &mut tui, size)?;
@@ -4877,17 +4901,17 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
 
     // A delta queued just before switching must appear once in the inactive pane.
     app.transcript_view.jump_to_latest();
-    app.enqueue_thread_notification(
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         side_thread_id,
         turn_started_notification(side_thread_id, "live"),
-    )
+    ))
     .await?;
-    app.enqueue_thread_notification(
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         side_thread_id,
         agent_message_delta_notification(side_thread_id, "live", "reply", "unfinished answer"),
-    )
+    ))
     .await?;
-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     let frame = side_frame(&mut app, &mut tui, size)?;
@@ -5127,12 +5151,12 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         turn_started_notification(parent, turn),
         agent_message_delta_notification(parent, turn, "reply", "Already visible "),
     ] {
-        app.enqueue_thread_notification(parent, event).await?;
+        bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(parent, event)).await?;
     }
     keys!(prefix, side);
     assert_eq!(app.current_displayed_thread_id(), Some(side_thread_id));
     let delta = agent_message_delta_notification(parent, turn, "reply", "while unfocused");
-    app.enqueue_thread_notification(parent, delta).await?;
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(parent, delta)).await?;
     let streaming = side_frame(&mut app, &mut tui, size)?;
     let item = ThreadItemPayload::AgentMessage {
         moderation: None,
@@ -5144,7 +5168,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         questions: None,
     };
     // The transport may drop ItemCompleted and the last delta; TurnCompleted still carries the answer.
-    app.enqueue_thread_notification(
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         parent,
         ServerNotification::TurnCompleted(TurnCompletedNotification {
             thread_id: parent.to_string(),
@@ -5154,7 +5178,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                 ..test_turn(turn, TurnStatus::Completed, vec![item])
             },
         }),
-    )
+    ))
     .await?;
     let completed = side_frame(&mut app, &mut tui, size)?;
     // Normalize the changing timer while preserving any shortcut hint.
@@ -5226,18 +5250,18 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             /*started_at_ms*/ 0,
         )),
     ] {
-        app.enqueue_thread_notification(parent, event).await?;
+        bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(parent, event)).await?;
     }
     keys!(prefix, side);
     let running = side_frame(&mut app, &mut tui, size)?;
     assert!(running.contains("Running echo sidebar-check"), "{running}");
-    app.enqueue_thread_notification(
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         parent,
         agent_message_delta_notification(parent, turn, "after-command", "Command finished."),
-    )
+    ))
     .await?;
     side_frame(&mut app, &mut tui, size)?;
-    app.enqueue_thread_notification(
+    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
         parent,
         ServerNotification::ItemCompleted(
             codex_app_server_protocol::ItemCompletedNotification::new(
@@ -5248,7 +5272,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                 /*completed_at_ms*/ 0,
             ),
         ),
-    )
+    ))
     .await?;
     let finished = side_frame(&mut app, &mut tui, size)?;
     let (_, after_command) = finished
@@ -5261,7 +5285,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         "{finished}"
     );
     // Check feedback after capturing the layout snapshots and before the clipboard toast appears.
-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     read_side_history(&mut app, &mut tui, "child")?;
@@ -5274,10 +5298,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             thread_id: "uploaded-thread".to_string(),
         }),
     });
-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
         .await?;
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     let frame = side_frame(&mut app, &mut tui, even)?;
@@ -5356,7 +5380,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         (sibling, "Fix cache"),
         (side_thread_id, "Later prompt"),
     ] {
-        app.enqueue_thread_notification(
+        bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
             thread,
             ServerNotification::ItemCompleted(
                 codex_app_server_protocol::ItemCompletedNotification::new(
@@ -5374,7 +5398,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                     /*completed_at_ms*/ 0,
                 ),
             ),
-        )
+        ))
         .await?;
     }
     let frame = side_frame(&mut app, &mut tui, even)?;
@@ -5734,7 +5758,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     }
     assert!(side_frame(&mut app, &mut tui, even)?.contains("discard unsent input"));
     keys!(KeyCode::Esc.into());
-    app.select_agent_thread(&mut tui, &mut app_server, sibling)
+    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, sibling))
         .await?;
     keys!(prefix, KeyCode::Char('w').into());
     side_frame(&mut app, &mut tui, even)?;
@@ -5747,7 +5771,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     }
     assert_eq!(app.current_displayed_thread_id(), Some(side_thread_id));
 
-    app_server.shutdown().await?;
+    bounded("app_server-shutdown", app_server.shutdown()).await?;
     Ok(())
 }
 
@@ -9004,6 +9028,7 @@ async fn render_clear_ui_header_after_long_transcript_for_snapshot() -> String {
             is_first,
             /*tooltip_override*/ None,
             /*auth_plan*/ None,
+            "0.0.0",
         )) as Arc<dyn HistoryCell>
     };
 
@@ -9192,6 +9217,7 @@ async fn make_test_app() -> Box<App> {
     let session_telemetry = test_session_telemetry(&config, model.as_str());
 
     Box::new(App {
+        client_version: "0.0.0",
         statusline_picker: None,
         statusline_metrics: Default::default(),
         provider_writes: HashMap::new(),
@@ -9339,6 +9365,7 @@ pub(super) async fn make_test_app_with_channels() -> (
 
     (
         Box::new(App {
+            client_version: "0.0.0",
             statusline_picker: None,
             statusline_metrics: Default::default(),
             provider_writes: HashMap::new(),
@@ -10398,6 +10425,9 @@ async fn resizing_empty_transcript_schedules_settled_size_recheck() {
     tui.screen_size_for_event(&TuiEvent::Resize(resized_size))
         .expect("resolve resize event");
     tui.terminal.resize(resized_size).expect("apply event size");
+    // The settled backend sample intentionally lags the resize event.
+    tui.terminal.set_screen_size_for_test(initial_size);
+    assert_eq!(tui.terminal.last_known_screen_size, resized_size);
     assert!(app.handle_draw_size_change(resized_size, initial_size, &frame_requester));
     tokio::time::sleep(crate::transcript_reflow::TRANSCRIPT_REFLOW_DEBOUNCE).await;
     assert_eq!(
@@ -11011,6 +11041,7 @@ async fn backtrack_selection_preserves_selected_prompt_and_requests_branch() {
             is_first,
             /*tooltip_override*/ None,
             /*auth_plan*/ None,
+            "0.0.0",
         )) as Arc<dyn HistoryCell>
     };
 
@@ -12300,6 +12331,7 @@ async fn replace_chat_widget_reseeds_collab_agent_metadata_for_replay() {
     );
 
     let replacement = ChatWidget::new_with_app_event(ChatWidgetInit {
+        client_version: "0.0.0",
         requires_openai_auth: true,
         local_settings: crate::local_settings::LocalSettings::from(&app.config),
         config: app.config.clone(),
@@ -13407,3 +13439,29 @@ mod navigation_reconnect;
 
 #[path = "tests/backend_event_tests.rs"]
 mod backend_event_tests;
+
+#[tokio::test]
+async fn status_line_command_production_metadata_survives_widget_replacement() {
+    let (mut app, mut events, _ops) = make_test_app_with_channels().await;
+    let mut tui = crate::tui::test_support::make_test_tui().expect("synthetic tui");
+    for version in [crate::version::CODEX_CLI_VERSION, "7.8.9"] {
+        app.client_version = version;
+        let init =
+            app.chatwidget_init_for_forked_or_resumed_thread(&mut tui, app.config.clone(), None);
+        app.chat_widget = ChatWidget::new_with_app_event(init);
+        while events.try_recv().is_ok() {}
+        app.chat_widget.add_status_output(false, None);
+        let mut rendered = String::new();
+        while let Ok(event) = events.try_recv() {
+            if let AppEvent::InsertHistoryCell(cell) = event {
+                for line in cell.display_lines(120) {
+                    for span in line.spans {
+                        rendered.push_str(&span.content);
+                    }
+                    rendered.push('\n');
+                }
+            }
+        }
+        assert!(rendered.contains(&format!("v{version}")), "{rendered}");
+    }
+}

@@ -74,6 +74,10 @@ impl ChatComposer {
         mut bounds: Size,
         options: ComposerRenderOptions<'_>,
     ) -> u16 {
+        // Command output keeps its existing single-row contract and clipping budget.
+        if self.command_width_enabled {
+            return u16::from(self.footer.status_line_enabled);
+        }
         let focus = options.status_line_focus();
         if focus == StatusLineFocus::Focused && self.active_status_transition().is_some() {
             bounds.height = bounds.height.min(1);
@@ -137,6 +141,10 @@ impl ChatComposer {
         if area.is_empty() {
             return;
         }
+        if self.command_width_enabled {
+            self.render_command_status_surface(area, buf, options);
+            return;
+        }
         let focus = options.status_line_focus();
         self.with_status_surface_content(focus, |status| {
             if focus == StatusLineFocus::Focused
@@ -154,6 +162,81 @@ impl ChatComposer {
             }
         });
     }
+
+    fn render_command_status_surface(
+        &self,
+        area: Rect,
+        buf: &mut Buffer,
+        options: ComposerRenderOptions<'_>,
+    ) {
+        let mut props = self.footer_props();
+        let show_cycle_hint = !props.is_task_running
+            && !self.blocks_direct_input
+            && self.draft.input_enabled
+            && !self.popup_active()
+            && matches!(
+                props.mode,
+                FooterMode::ComposerEmpty | FooterMode::ComposerHasDraft
+            )
+            && options.footer.is_none_or(|footer| !footer.is_interactive);
+        // Persistent context is independent of help, queue, search, and quit modes.
+        props.mode = FooterMode::ComposerHasDraft;
+        props.is_task_running = false;
+        let line = passive_footer_status_line(&props)
+            .and_then(|status| status.as_native().cloned());
+        let full = self.mode_indicator_line(show_cycle_hint);
+        let left_width = line
+            .as_ref()
+            .map_or(/*default*/ 0, |line| line.width() as u16);
+        let full_width = full
+            .as_ref()
+            .map_or(/*default*/ 0, |line| line.width() as u16);
+        let right = if full_width <= inset_footer_hint_area(area).width
+            && can_show_left_with_context(area, left_width, full_width)
+        {
+            full
+        } else {
+            self.mode_indicator_line(/*show_cycle_hint*/ false)
+        };
+        let right_width = right
+            .as_ref()
+            .map_or(/*default*/ 0, |line| line.width() as u16);
+        let width = max_left_width_for_right(area, right_width)
+            .unwrap_or_else(|| inset_footer_hint_area(area).width);
+        // Measure the maximum command capacity of the same compact-mode layout
+        // used when a longer line no longer fits with the full cycle hint.
+        let compact_width = self
+            .mode_indicator_line(false)
+            .map_or(0, |line| line.width() as u16);
+        let command_width = max_left_width_for_right(area, compact_width)
+            .unwrap_or_else(|| inset_footer_hint_area(area).width);
+        self.record_command_width(area.width, command_width, &props);
+        let transition = self
+            .effort_status_line_transition
+            .as_ref()
+            .filter(|transition| !transition.is_finished());
+        let line = if let Some(transition) = transition {
+            transition.render_line(line, width)
+        } else {
+            line
+        };
+        if let Some(line) = line {
+            render_footer_line(
+                area,
+                buf,
+                truncate_line_with_ellipsis_if_overflow(line.line, usize::from(width)),
+            );
+        }
+        if let Some(right) = right {
+            render_context_right(area, buf, &right);
+        }
+        if transition.is_some()
+            && let Some(frame_requester) = &self.frame_requester
+        {
+            frame_requester.schedule_frame_in(EFFORT_STATUS_LINE_FRAME_TICK);
+        }
+    }
+
 }
 
 impl ComposerRenderOptions<'_> {

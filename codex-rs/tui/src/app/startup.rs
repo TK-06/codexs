@@ -655,6 +655,7 @@ impl App {
                     }
                 };
                 let init = crate::chatwidget::ChatWidgetInit {
+                    client_version: crate::version::CODEX_CLI_VERSION,
                     local_settings: local_settings.clone(),
                     config: config.clone(),
                     frame_requester: tui.frame_requester(),
@@ -808,6 +809,7 @@ impl App {
                     }
                 };
                 let init = crate::chatwidget::ChatWidgetInit {
+                    client_version: crate::version::CODEX_CLI_VERSION,
                     local_settings: local_settings.clone(),
                     config: config.clone(),
                     frame_requester: tui.frame_requester(),
@@ -920,6 +922,7 @@ impl App {
                     }
                 }
                 let init = crate::chatwidget::ChatWidgetInit {
+                    client_version: crate::version::CODEX_CLI_VERSION,
                     local_settings: local_settings.clone(),
                     config: config.clone(),
                     frame_requester: tui.frame_requester(),
@@ -1022,6 +1025,7 @@ See the Codex keymap documentation for supported actions and examples."
             statusline_picker: None,
             statusline_metrics,
             provider_writes,
+            client_version: crate::version::CODEX_CLI_VERSION,
             feature_write_lock: Arc::default(),
             config_notification_test_generation: 0,
             config_notification_test_pending: None,

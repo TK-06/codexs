@@ -184,8 +184,13 @@ impl ChatWidget {
         if self.refresh_provider_footer() {
             return;
         }
-        let enabled = !selections.status_line_items.is_empty();
+        let enabled = !selections.status_line_items.is_empty()
+            || self.local_settings.status_line_command.config.is_some();
         self.bottom_pane.set_status_line_enabled(enabled);
+        if let Some(line) = self.refit_status_line_command() {
+            self.set_status_line(Some(line.into()));
+            return;
+        }
         if !enabled {
             self.set_status_line(/*status_line*/ None);
             return;
@@ -271,6 +276,12 @@ impl ChatWidget {
         }
     }
 
+    /// Apply a result without recursively requesting another command launch.
+    pub(super) fn refresh_status_line_command_display(&mut self) {
+        let selections = self.status_surface_selections();
+        self.refresh_status_line_from_selections(&selections);
+    }
+
     /// Recomputes both status surfaces from one shared config snapshot.
     ///
     /// This is the common refresh entrypoint for the footer status line and the
@@ -286,6 +297,7 @@ impl ChatWidget {
         self.sync_status_surface_shared_state(&selections);
         self.refresh_status_line_from_selections(&selections);
         self.refresh_terminal_title_from_selections(&selections);
+        self.refresh_status_line_command();
     }
 
     /// Recomputes and emits the terminal title from config and runtime state.
