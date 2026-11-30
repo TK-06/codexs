@@ -942,11 +942,11 @@ impl ChatComposer {
             return;
         }
         // Let the existing footer builder account for the agent and shortcut
-        // suffixes, using an empty command as the left-hand content.
+        // suffixes. A nonempty probe includes separators that an empty line omits.
         let mut suffix_props = props.clone();
-        suffix_props.status_line_value = Some(Line::default().into());
+        suffix_props.status_line_value = Some(Line::from("X").into());
         let suffix = passive_footer_status_line(&suffix_props)
-            .and_then(|status| status.as_native().map(|line| line.width()))
+            .and_then(|status| status.as_native().map(|line| line.width().saturating_sub(1)))
             .unwrap_or(0);
         let measured = Some((viewport, usize::from(width).saturating_sub(suffix)));
         if self.command_width.replace(measured) != measured

@@ -4,6 +4,7 @@
 //! behavior easier to review without paging through the rest of `chatwidget.rs`.
 
 use super::*;
+use crate::bottom_pane::StatusLine;
 use crate::bottom_pane::status_line_from_segments;
 use crate::branch_summary;
 use crate::chatwidget::limit_label_for_window;
@@ -188,7 +189,7 @@ impl ChatWidget {
             || self.local_settings.status_line_command.config.is_some();
         self.bottom_pane.set_status_line_enabled(enabled);
         if let Some(line) = self.refit_status_line_command() {
-            self.set_status_line(Some(line.into()));
+            self.set_status_line(Some(StatusLine::from_command(line)));
             return;
         }
         if !enabled {

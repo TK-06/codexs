@@ -121,12 +121,13 @@ fn draw_options(
 
 /// Independent black-box oracle: with the command disabled, fill the existing
 /// built-in status setter until the actual renderer no longer fits the complete
-/// prefix and suffix. No command request, width API, or layout arithmetic enters
-/// the answer. Probing all lengths also covers the full-to-compact mode switch.
+/// prefix and required suffix on the same row. No command request, width API,
+/// or layout arithmetic enters the answer.
 fn footer_budget(
     chat: &mut ChatWidget,
     width: u16,
     options: crate::bottom_pane::ComposerRenderOptions<'_>,
+    required_suffix: &str,
 ) -> usize {
     assert!(chat.local_settings.status_line_command.config.is_none());
     chat.bottom_pane.set_status_line_enabled(true);
@@ -141,7 +142,9 @@ fn footer_budget(
         for row in marker_rows {
             let visible = row.iter().filter(|cell| cell.symbol() == "Z").count();
             let truncated = row.iter().any(|cell| cell.symbol().contains('\u{2026}'));
-            if visible == columns && !truncated {
+            let painted: String = row.iter().map(|cell| cell.symbol()).collect();
+            let complete = format!("{}{required_suffix}", "Z".repeat(columns));
+            if visible == columns && !truncated && painted.trim() == complete {
                 maximum = maximum.max(columns);
             }
         }
@@ -917,7 +920,7 @@ async fn width_uses_inline_footer_budget() {
             warning_count,
             ..Default::default()
         };
-        let expected_budget = footer_budget(&mut h.chat, 40, options);
+        let expected_budget = footer_budget(&mut h.chat, 40, options, "");
         assert!(expected_budget > 0);
         budgets.push(expected_budget);
         h.configure(0);
@@ -943,11 +946,21 @@ async fn width_uses_inline_footer_budget() {
         assert!(!text(&buffer).contains('\u{2026}'));
         if warning_count > 0 {
             assert!(text(&buffer).contains('3'));
+            let warning_row = buffer
+                .content
+                .chunks(usize::from(buffer.area.width))
+                .find(|row| row.iter().any(|cell| cell.symbol() == "3"))
+                .expect("warning count remains visible");
+            assert!(
+                warning_row.iter().all(|cell| cell.symbol() != "Z"),
+                "warnings retain their own hint row without clipping command output"
+            );
         }
     }
-    assert!(
-        budgets[1] < budgets[0],
-        "real warning reservation must reduce the command budget"
+    assert_eq!(
+        budgets,
+        [38, 38],
+        "the separate warning row does not consume status-line columns"
     );
 }
 
@@ -961,7 +974,8 @@ async fn width_uses_persistent_footer_budget() {
             separate_status_line: true,
             ..Default::default()
         };
-        let expected_budget = footer_budget(&mut h.chat, 48, options);
+        let suffix = label.map_or(String::new(), |label| format!(" · {label}"));
+        let expected_budget = footer_budget(&mut h.chat, 48, options, &suffix);
         assert!(expected_budget > 0);
         budgets.push(expected_budget);
         h.configure(0);
@@ -987,8 +1001,19 @@ async fn width_uses_persistent_footer_budget() {
         assert!(!text(&buffer).contains('\u{2026}'));
         if let Some(label) = label {
             assert!(text(&buffer).contains(label));
+            assert!(
+                buffer
+                    .content
+                    .chunks(usize::from(buffer.area.width))
+                    .any(|row| {
+                        let painted: String = row.iter().map(|cell| cell.symbol()).collect();
+                        painted.trim() == format!("{}{suffix}", "Z".repeat(expected_budget))
+                    }),
+                "the complete command and agent label must fit on the same row"
+            );
         }
     }
+    assert_eq!(budgets, [46, 37], "reserve the label and its separator");
     assert!(
         budgets[1] < budgets[0],
         "real agent suffix must reduce command budget"
@@ -998,7 +1023,7 @@ async fn width_uses_persistent_footer_budget() {
 #[tokio::test(start_paused = true)]
 async fn resize_refits_pending_result_and_refreshes() {
     let mut oracle = Harness::new().await;
-    let resized_budget = footer_budget(&mut oracle.chat, 24, Default::default());
+    let resized_budget = footer_budget(&mut oracle.chat, 24, Default::default(), "");
     assert!(resized_budget > 0);
     let mut h = Harness::new().await;
     h.configure(0);
