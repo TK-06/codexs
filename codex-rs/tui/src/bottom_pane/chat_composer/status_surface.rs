@@ -3,7 +3,9 @@
 //! Shortcut help grows above the input, preserving status and close rows below it even when clipped.
 
 use super::*;
+use crate::bottom_pane::footer::max_left_width_for_right;
 use crate::bottom_pane::footer::status_line_right_indicator_line;
+use crate::line_truncation::truncate_line_with_ellipsis_if_overflow;
 use ratatui::layout::Size;
 
 impl ChatComposer {

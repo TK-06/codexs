@@ -7,7 +7,6 @@ use crate::app::startup::startup_config_cwd;
 use crate::app::startup::startup_model;
 use crate::app::startup::statusline_enabled;
 use crate::app::startup_bootstrap::bootstrap_server_owned_start;
-use color_eyre::eyre::WrapErr as _;
 use pretty_assertions::assert_eq;
 
 fn remote_target() -> AppServerTarget {

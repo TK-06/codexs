@@ -4234,13 +4234,16 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     enable_side_retention(&mut app)?;
     app.local_settings.tui.animations = false;
     tui.set_owned_screen(/*owned*/ true)?;
-    let control = bounded("start-side", app.handle_start_side(
-        &mut tui,
-        &mut app_server,
-        parent_thread_id,
-        Some("Side question".into()),
-        crate::app_event::SideStartMode::Reuse,
-    ))
+    let control = bounded(
+        "start-side",
+        Box::pin(app.handle_start_side(
+            &mut tui,
+            &mut app_server,
+            parent_thread_id,
+            Some("Side question".into()),
+            crate::app_event::SideStartMode::Reuse,
+        )),
+    )
     .await?;
 
     // The config refresh reloads workspace preferences from the fixture home.

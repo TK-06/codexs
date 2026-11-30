@@ -296,7 +296,7 @@ impl ChatWidget {
         for warning in resolution.warnings {
             if !self.status_line_command.config_warned.contains(&warning) {
                 self.status_line_command.config_warned.push(warning);
-                self.add_to_history(crate::history_cell::new_usage_warning_event(format!(
+                self.add_to_history(crate::history_cell::new_visible_warning_event(format!(
                     "Status line command configuration: {warning:?}."
                 )));
                 self.request_redraw();
@@ -416,7 +416,7 @@ impl ChatWidget {
         if let Some(kind) = effect.warning
             && self.status_line_command.warned.insert(kind)
         {
-            self.add_to_history(crate::history_cell::new_usage_warning_event(format!(
+            self.add_to_history(crate::history_cell::new_visible_warning_event(format!(
                 "Status line command failed: {kind:?}."
             )));
             self.request_redraw();
@@ -542,7 +542,12 @@ impl ChatWidget {
             }
             .to_owned(),
             approval_mode: self.config.permissions.approval_policy.value().to_string(),
-            sandbox: self.config.legacy_sandbox_policy().to_string(),
+            sandbox: self
+                .config
+                .permissions
+                .effective_permission_profile()
+                .legacy_sandbox_policy_label(self.config.cwd.as_path())
+                .to_owned(),
             thread_name: self.thread_name.clone(),
             compactions: i64::try_from(self.status_line_command.compactions.len())
                 .unwrap_or(i64::MAX),

@@ -13,6 +13,7 @@ use codex_app_server_protocol::TurnStartedNotification;
 use ratatui::buffer::Buffer;
 use ratatui::style::Color;
 use ratatui::style::Modifier;
+use ratatui::text::Span;
 use serde_json::json;
 use tokio::sync::mpsc;
 use tokio::sync::oneshot;
@@ -52,19 +53,6 @@ fn command(interval: u64) -> StatusLineCommandResolution {
         }),
         warnings: Vec::new(),
     }
-}
-
-fn status_line_text(chat: &ChatWidget) -> Option<String> {
-    let status = chat.bottom_pane.status_line_content()?;
-    let native = status.as_native()?;
-    Some(
-        native
-            .line
-            .spans
-            .iter()
-            .map(|span| span.content.as_ref())
-            .collect(),
-    )
 }
 
 fn text(buffer: &Buffer) -> String {
@@ -324,7 +312,7 @@ impl Harness {
     }
 
     fn line(&self) -> String {
-        status_line_text(&self.chat).unwrap_or_default()
+        self.chat.status_line_text().unwrap_or_default()
     }
 
     fn warnings(&self) -> usize {
@@ -397,6 +385,7 @@ fn tokens(chat: &mut ChatWidget, input: i64, output: i64) {
     let usage = TokenUsage {
         input_tokens: input,
         cached_input_tokens: input / 2,
+        cache_write_input_tokens: 0,
         output_tokens: output,
         reasoning_output_tokens: output / 2,
         total_tokens: input + output,
@@ -518,7 +507,7 @@ async fn command_works_with_empty_builtin_items() {
     assert!(text(&draw(&h.chat, 80)).contains("command only"));
     h.chat.set_status_line_command_config(Default::default());
     h.pump().await;
-    assert_eq!(status_line_text(&h.chat), None);
+    assert_eq!(h.chat.status_line_text(), None);
 }
 
 #[tokio::test(start_paused = true)]
@@ -1040,7 +1029,7 @@ async fn unicode_and_zero_width_are_safe() {
     h.chat.on_terminal_resize(0);
     h.chat.refresh_status_line();
     h.pump().await;
-    assert!(status_line_text(&h.chat).is_none_or(|line| !line.contains('\u{1f469}')));
+    assert!(h.chat.status_line_text().is_none_or(|line| !line.contains('\u{1f469}')));
     h.no_start().await;
 }
 
@@ -1768,5 +1757,82 @@ async fn status_line_command_disabled_preserves_official_provider_selection() {
         );
         while h.events.try_recv().is_ok() {}
         h.no_start().await;
+    }
+}
+
+
+#[tokio::test(start_paused = true)]
+async fn status_line_command_captured_footer_stays_single_row_after_resize() {
+    let mut h = Harness::new().await;
+    h.configure(0);
+    let first = h.start().await;
+    let line = "metric 11 metric 22 metric 33 metric 44";
+    h.complete(first, Ok(styled(line))).await;
+    assert!(h.line().len() > 20);
+
+    let (_stream, display) = h.chat.take_side_display(80);
+    let captured = display.status_line.expect("captured command footer");
+    let retained = captured.clone();
+    let original = Rect::new(0, 0, 80, 4);
+    assert_eq!(retained.height(original.as_size()), 1);
+    for width in [10, 16, 8] {
+        for focus in [
+            crate::bottom_pane::StatusLineFocus::Focused,
+            crate::bottom_pane::StatusLineFocus::Unfocused,
+        ] {
+            let area = Rect::new(0, 0, width, 4);
+            assert_eq!(
+                retained.height(area.as_size()),
+                1,
+                "a retained command must stay on one row after narrowing to {width}"
+            );
+            let mut buffer = Buffer::empty(area);
+            retained.render(area, &mut buffer, focus);
+            let columns = usize::from(width);
+            let mut rows = buffer.content.chunks(columns);
+            let first = rows.next().expect("status row");
+            assert!(first.iter().any(|cell| cell.symbol() != " "));
+            assert!(rows.flatten().all(|cell| cell.symbol() == " "));
+        }
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn status_line_command_disabled_preserves_captured_wrapping() {
+    let mut h = Harness::new().await;
+    let provider: crate::ui_tree::UiTree = json!({
+        "type": "link",
+        "props": { "href": "https://example.invalid/footer" },
+        "children": ["first\nsecond\nthird"]
+    })
+    .to_string()
+    .parse()
+    .expect("synthetic provider footer");
+    for (name, content) in [
+        (
+            "native",
+            crate::bottom_pane::StatusLine::from(Line::from("one two three four")),
+        ),
+        ("provider", provider.into()),
+    ] {
+        h.chat.set_status_line(Some(content));
+        let (_stream, display) = h.chat.take_side_display(80);
+        let retained = display.status_line.expect("captured upstream footer");
+        let area = Rect::new(0, 0, 10, 4);
+        assert!(
+            retained.height(area.as_size()) > 1,
+            "{name} retains upstream multirow measurement without a command"
+        );
+        let mut buffer = Buffer::empty(area);
+        retained.render(
+            area,
+            &mut buffer,
+            crate::bottom_pane::StatusLineFocus::Unfocused,
+        );
+        let rest = &buffer.content[10..];
+        assert!(
+            rest.iter().any(|cell| cell.symbol() != " "),
+            "{name} retains upstream multirow rendering without a command"
+        );
     }
 }
