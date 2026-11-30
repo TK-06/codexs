@@ -1029,7 +1029,11 @@ async fn unicode_and_zero_width_are_safe() {
     h.chat.on_terminal_resize(0);
     h.chat.refresh_status_line();
     h.pump().await;
-    assert!(h.chat.status_line_text().is_none_or(|line| !line.contains('\u{1f469}')));
+    assert!(
+        h.chat
+            .status_line_text()
+            .is_none_or(|line| !line.contains('\u{1f469}'))
+    );
     h.no_start().await;
 }
 
@@ -1759,7 +1763,6 @@ async fn status_line_command_disabled_preserves_official_provider_selection() {
         h.no_start().await;
     }
 }
-
 
 #[tokio::test(start_paused = true)]
 async fn status_line_command_captured_footer_stays_single_row_after_resize() {
