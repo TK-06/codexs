@@ -215,6 +215,37 @@ function nativeJobEnabled(outputs) {
   return outputs[compare[1]]===compare[2];
 }
 
+function jobTimeoutMinutes(name, matrix = {}) {
+  const job = source.match(new RegExp('^  ' + name + ':\\n([\\s\\S]*?)(?=^  [a-z_]+:|$(?![\\s\\S]))', 'm'));
+  assert.ok(job, 'missing job: ' + name);
+  const value = job[1].match(/^    timeout-minutes: (.+)$/m)?.[1];
+  assert.ok(value, 'missing timeout: ' + name);
+  const expression = value.startsWith('${{') ? value.slice(3, -2).trim() : value;
+  // This expression uses GitHub's documented contains/fromJSON and &&/||
+  // subset; evaluate the actual configured expression for each allowed scope.
+  return new Function('contains', 'fromJSON', 'matrix', 'return (' + expression + ');')(
+    (values, item) => values.some(value => String(value).toLowerCase() === String(item).toLowerCase()),
+    JSON.parse,
+    matrix,
+  );
+}
+
+test('native full-suite time budgets reserve a bounded test window after compilation', () => {
+  for (const [scope, minutes] of [
+    ['full', 240], ['baseline', 240],
+    ['feature', 180], ['build', 180], ['config', 180], ['config-baseline', 180],
+    ['triage-full', 180], ['triage-baseline', 180],
+  ]) {
+    assert.equal(jobTimeoutMinutes('windows', { scope }), minutes, scope);
+  }
+  for (const [name, minutes] of [
+    ['plan', 5], ['quick_checks', 30], ['formatter_acceptance', 20],
+    ['bundle_acceptance', 30], ['release_evidence', 10],
+  ]) {
+    assert.equal(jobTimeoutMinutes(name), minutes, name);
+  }
+});
+
 test('formatter bundle and evidence stages resolve immutable inputs without enabling a Cargo job',()=>{
   for(const scope of ['formatter','bundle','evidence']){
     const request={runs:[{}],formatter_artifact:1,...(scope==='evidence'?{bundle_artifact:2}:{})};

@@ -1318,7 +1318,7 @@ jobs:
       max-parallel: 3
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: windows-2022
-    timeout-minutes: 180
+    timeout-minutes: ${{ contains(fromJSON('["full","baseline"]'), matrix.scope) && 240 || 180 }}
     defaults:
       run:
         shell: powershell
