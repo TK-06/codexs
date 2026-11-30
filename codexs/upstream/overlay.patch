@@ -1,5 +1,5 @@
 diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
-index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd414df0d2 100644
+index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c041141ef 100644
 --- a/codex-rs/Cargo.lock
 +++ b/codex-rs/Cargo.lock
 @@ -287,7 +287,7 @@ checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
@@ -7,1177 +7,1205 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "app_test_support"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -1888,7 +1888,7 @@ dependencies = [
+@@ -1900,7 +1900,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-core",
-@@ -1900,7 +1900,7 @@ dependencies = [
+@@ -1912,7 +1912,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-graph-store"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
   "codex-state",
-@@ -1915,7 +1915,7 @@ dependencies = [
+@@ -1927,7 +1927,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-identity"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -1935,7 +1935,7 @@ dependencies = [
+@@ -1947,7 +1947,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-message-board-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -1958,7 +1958,7 @@ dependencies = [
+@@ -1970,7 +1970,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-message-board-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
-  "codex-extension-api",
-  "codex-message-board",
-@@ -1972,7 +1972,7 @@ dependencies = [
+  "codex-agent-message-board-client",
+  "codex-config",
+@@ -1989,7 +1989,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-message-board-host"
+-version = "0.0.0"
++version = "0.172.0"
+ dependencies = [
+  "chrono",
+  "codex-agent-message-board-client",
+@@ -2006,7 +2006,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-roles"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-config",
   "codex-file-system",
-@@ -1985,7 +1985,7 @@ dependencies = [
+@@ -2019,7 +2019,7 @@ dependencies = [
  
  [[package]]
  name = "codex-analytics"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-app-server-protocol",
-  "codex-git-utils",
-@@ -2008,7 +2008,7 @@ dependencies = [
+  "codex-features",
+@@ -2047,7 +2047,7 @@ dependencies = [
  
  [[package]]
  name = "codex-ansi-escape"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "ansi-to-tui",
   "pretty_assertions",
-@@ -2019,7 +2019,7 @@ dependencies = [
+@@ -2058,7 +2058,7 @@ dependencies = [
  
  [[package]]
  name = "codex-api"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "assert_matches",
-@@ -2057,7 +2057,7 @@ dependencies = [
+@@ -2098,7 +2098,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2174,7 +2174,7 @@ dependencies = [
+@@ -2220,7 +2220,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
+  "codex-api",
   "codex-app-server",
-  "codex-app-server-protocol",
-@@ -2202,7 +2202,7 @@ dependencies = [
+@@ -2257,7 +2257,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-daemon"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "blake3",
-@@ -2232,7 +2232,7 @@ dependencies = [
+@@ -2287,7 +2287,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-protocol"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-app-server-protocol-noop-macros",
-@@ -2266,11 +2266,11 @@ dependencies = [
+@@ -2322,11 +2322,11 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-protocol-noop-macros"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  
  [[package]]
  name = "codex-app-server-test-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2292,7 +2292,7 @@ dependencies = [
+@@ -2349,7 +2349,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-transport"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
+  "anyhow",
   "axum",
-  "base64 0.22.1",
-@@ -2335,7 +2335,7 @@ dependencies = [
+@@ -2397,7 +2397,7 @@ dependencies = [
  
  [[package]]
  name = "codex-apply-patch"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -2355,7 +2355,7 @@ dependencies = [
+@@ -2417,7 +2417,7 @@ dependencies = [
  
  [[package]]
  name = "codex-arg0"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-apply-patch",
-@@ -2378,7 +2378,7 @@ dependencies = [
+@@ -2440,7 +2440,7 @@ dependencies = [
  
  [[package]]
  name = "codex-async-utils"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
   "rand 0.9.3",
-@@ -2388,7 +2388,7 @@ dependencies = [
+@@ -2450,7 +2450,7 @@ dependencies = [
  
  [[package]]
  name = "codex-attachment-store"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
   "serde",
-@@ -2398,7 +2398,7 @@ dependencies = [
+@@ -2460,7 +2460,7 @@ dependencies = [
  
  [[package]]
  name = "codex-aws-auth"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "aws-config",
   "aws-credential-types",
-@@ -2424,7 +2424,7 @@ dependencies = [
+@@ -2486,7 +2486,7 @@ dependencies = [
  
  [[package]]
  name = "codex-backend-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
-  "codex-api",
-@@ -2444,7 +2444,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -2513,7 +2513,7 @@ dependencies = [
  
  [[package]]
  name = "codex-backend-openapi-models"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "serde",
   "serde_json",
-@@ -2453,7 +2453,7 @@ dependencies = [
+@@ -2522,7 +2522,7 @@ dependencies = [
  
  [[package]]
  name = "codex-build-info"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-install-context",
   "pretty_assertions",
-@@ -2466,7 +2466,7 @@ dependencies = [
+@@ -2535,7 +2535,7 @@ dependencies = [
  
  [[package]]
  name = "codex-bwrap"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "cc",
   "libc",
-@@ -2475,7 +2475,7 @@ dependencies = [
+@@ -2544,7 +2544,7 @@ dependencies = [
  
  [[package]]
  name = "codex-chatgpt"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
-  "clap",
-@@ -2497,7 +2497,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -2572,7 +2572,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cli"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2601,7 +2601,7 @@ dependencies = [
+@@ -2677,7 +2677,7 @@ dependencies = [
  
  [[package]]
  name = "codex-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-http-client",
   "eventsource-stream",
-@@ -2615,7 +2615,7 @@ dependencies = [
+@@ -2691,7 +2691,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "async-stream",
-@@ -2639,7 +2639,7 @@ dependencies = [
+@@ -2717,7 +2717,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-config"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "chrono",
-@@ -2667,7 +2667,7 @@ dependencies = [
+@@ -2747,7 +2747,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-tasks"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
-  "chrono",
-@@ -2700,7 +2700,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -2789,7 +2789,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-tasks-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -2715,7 +2715,7 @@ dependencies = [
+@@ -2804,7 +2804,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-tasks-mock-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "chrono",
   "codex-cloud-tasks-client",
-@@ -2724,7 +2724,7 @@ dependencies = [
+@@ -2813,7 +2813,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-code-mode-protocol",
   "codex-http-client",
-@@ -2748,7 +2748,7 @@ dependencies = [
+@@ -2837,7 +2837,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode-host"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -2779,7 +2779,7 @@ dependencies = [
+@@ -2869,7 +2869,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode-protocol"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
   "glob",
-@@ -2797,7 +2797,7 @@ dependencies = [
+@@ -2887,7 +2887,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode-runtime"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "codex-code-mode-protocol",
-@@ -2816,11 +2816,11 @@ dependencies = [
+@@ -2909,11 +2909,11 @@ dependencies = [
  
  [[package]]
  name = "codex-collaboration-mode-templates"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  
  [[package]]
  name = "codex-config"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2874,7 +2874,7 @@ dependencies = [
+@@ -2967,7 +2967,7 @@ dependencies = [
  
  [[package]]
  name = "codex-config-schema"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2883,7 +2883,7 @@ dependencies = [
+@@ -2976,7 +2976,7 @@ dependencies = [
  
  [[package]]
  name = "codex-connectors"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -2905,7 +2905,7 @@ dependencies = [
+@@ -2998,7 +2998,7 @@ dependencies = [
  
  [[package]]
  name = "codex-connectors-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-connectors",
   "codex-core-plugins",
-@@ -2919,7 +2919,7 @@ dependencies = [
+@@ -3012,7 +3012,7 @@ dependencies = [
  
  [[package]]
  name = "codex-context-fragments"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
   "codex-protocol-test-support",
-@@ -2930,7 +2930,7 @@ dependencies = [
+@@ -3023,7 +3023,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3080,7 +3080,7 @@ dependencies = [
+@@ -3178,7 +3178,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-api"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-analytics",
   "codex-app-server-protocol",
-@@ -3103,7 +3103,7 @@ dependencies = [
+@@ -3202,7 +3202,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-plugin-common"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-utils-absolute-path",
   "semver",
-@@ -3114,7 +3114,7 @@ dependencies = [
+@@ -3213,7 +3213,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-plugins"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
-  "chrono",
-@@ -3171,7 +3171,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -3274,7 +3274,7 @@ dependencies = [
  
  [[package]]
  name = "codex-diagnostics"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -3179,7 +3179,7 @@ dependencies = [
+@@ -3282,7 +3282,7 @@ dependencies = [
  
  [[package]]
  name = "codex-direct-tool-timing"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-utils-critical-path",
   "pretty_assertions",
-@@ -3190,7 +3190,7 @@ dependencies = [
+@@ -3293,7 +3293,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -3243,7 +3243,7 @@ dependencies = [
+@@ -3347,7 +3347,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3316,7 +3316,7 @@ dependencies = [
+@@ -3419,7 +3419,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-cli"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "assert_matches",
-@@ -3356,7 +3356,7 @@ dependencies = [
+@@ -3463,7 +3463,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-protocol"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "codex-file-system",
-@@ -3374,7 +3374,7 @@ dependencies = [
+@@ -3481,7 +3481,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-test-support"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-exec-server",
-@@ -3389,7 +3389,7 @@ dependencies = [
+@@ -3496,7 +3496,7 @@ dependencies = [
  
  [[package]]
  name = "codex-execpolicy"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
-  "clap",
-@@ -3407,7 +3407,7 @@ dependencies = [
+  "caseless",
+@@ -3516,7 +3516,7 @@ dependencies = [
  
  [[package]]
  name = "codex-experimental-api-macros"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "proc-macro2",
   "quote",
-@@ -3416,7 +3416,7 @@ dependencies = [
+@@ -3525,7 +3525,7 @@ dependencies = [
  
  [[package]]
  name = "codex-extension-api"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-api",
   "codex-config",
-@@ -3439,7 +3439,7 @@ dependencies = [
+@@ -3548,7 +3548,7 @@ dependencies = [
  
  [[package]]
  name = "codex-extension-items"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-utils-absolute-path",
   "pretty_assertions",
-@@ -3451,7 +3451,7 @@ dependencies = [
+@@ -3560,7 +3560,7 @@ dependencies = [
  
  [[package]]
  name = "codex-external-agent-migration"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "chrono",
   "codex-analytics",
-@@ -3482,7 +3482,7 @@ dependencies = [
+@@ -3591,7 +3591,7 @@ dependencies = [
  
  [[package]]
  name = "codex-features"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-network-proxy",
   "codex-protocol",
-@@ -3496,7 +3496,7 @@ dependencies = [
+@@ -3605,7 +3605,7 @@ dependencies = [
  
  [[package]]
  name = "codex-feedback"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -3524,7 +3524,7 @@ dependencies = [
+@@ -3633,7 +3633,7 @@ dependencies = [
  
  [[package]]
  name = "codex-file-search"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -3540,7 +3540,7 @@ dependencies = [
+@@ -3649,7 +3649,7 @@ dependencies = [
  
  [[package]]
  name = "codex-file-system"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "bytes",
   "codex-protocol",
-@@ -3554,7 +3554,7 @@ dependencies = [
+@@ -3663,7 +3663,7 @@ dependencies = [
  
  [[package]]
  name = "codex-file-watcher"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "notify",
   "pretty_assertions",
-@@ -3565,7 +3565,7 @@ dependencies = [
+@@ -3674,7 +3674,7 @@ dependencies = [
  
  [[package]]
  name = "codex-git-attribution"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-backend-client",
   "codex-extension-api",
-@@ -3578,7 +3578,7 @@ dependencies = [
+@@ -3690,7 +3690,7 @@ dependencies = [
  
  [[package]]
  name = "codex-git-utils"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3606,7 +3606,7 @@ dependencies = [
+@@ -3718,7 +3718,7 @@ dependencies = [
  
  [[package]]
  name = "codex-goal-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3631,7 +3631,7 @@ dependencies = [
+@@ -3743,7 +3743,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-context"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-context-fragments",
   "codex-history",
-@@ -3645,7 +3645,7 @@ dependencies = [
+@@ -3757,7 +3757,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-reviewer"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-analytics",
-@@ -3681,7 +3681,7 @@ dependencies = [
+@@ -3794,7 +3794,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-v2"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
-  "codex-analytics",
-@@ -3720,7 +3720,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -3837,7 +3837,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-v3"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
-  "codex-message-board",
-  "codex-protocol",
-@@ -3729,7 +3729,7 @@ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -3878,7 +3878,7 @@ dependencies = [
  
  [[package]]
  name = "codex-history"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-protocol",
-@@ -3741,7 +3741,7 @@ dependencies = [
+@@ -3893,7 +3893,7 @@ dependencies = [
  
  [[package]]
  name = "codex-history-notes-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-analytics",
   "codex-client",
-@@ -3767,7 +3767,7 @@ dependencies = [
+@@ -3921,7 +3921,7 @@ dependencies = [
  
  [[package]]
  name = "codex-home"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-extension-api",
   "codex-utils-absolute-path",
-@@ -3779,7 +3779,7 @@ dependencies = [
+@@ -3933,7 +3933,7 @@ dependencies = [
  
  [[package]]
  name = "codex-hooks"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "async-channel",
-@@ -3808,7 +3808,7 @@ dependencies = [
+@@ -3963,7 +3963,7 @@ dependencies = [
  
  [[package]]
  name = "codex-http-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "bytes",
   "codex-utils-cargo-bin",
-@@ -3848,7 +3848,7 @@ dependencies = [
+@@ -4003,7 +4003,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-http-headers-helper"
+-version = "0.0.0"
++version = "0.172.0"
+ dependencies = [
+  "anyhow",
+  "codex-utils-process",
+@@ -4016,7 +4016,7 @@ dependencies = [
  
  [[package]]
  name = "codex-image-generation-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -3880,7 +3880,7 @@ dependencies = [
+@@ -4048,7 +4048,7 @@ dependencies = [
  
  [[package]]
  name = "codex-install-context"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-utils-absolute-path",
   "codex-utils-home-dir",
-@@ -3893,7 +3893,7 @@ dependencies = [
+@@ -4061,7 +4061,7 @@ dependencies = [
  
  [[package]]
  name = "codex-keyring-store"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "keyring",
   "pretty_assertions",
-@@ -3904,7 +3904,7 @@ dependencies = [
+@@ -4072,7 +4072,7 @@ dependencies = [
  
  [[package]]
  name = "codex-linux-sandbox"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
+  "async-lock",
   "clap",
-  "codex-core",
-@@ -3933,7 +3933,7 @@ dependencies = [
+@@ -4108,7 +4108,7 @@ dependencies = [
  
  [[package]]
  name = "codex-lmstudio"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-core",
   "codex-http-client",
-@@ -3947,7 +3947,7 @@ dependencies = [
+@@ -4122,7 +4122,7 @@ dependencies = [
  
  [[package]]
  name = "codex-login"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -3993,7 +3993,7 @@ dependencies = [
+@@ -4171,7 +4171,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mcp"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -4037,7 +4037,7 @@ dependencies = [
+@@ -4222,7 +4222,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mcp-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4070,7 +4070,7 @@ dependencies = [
+@@ -4255,7 +4255,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-core",
   "codex-extension-api",
-@@ -4092,7 +4092,7 @@ dependencies = [
+@@ -4277,7 +4277,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-read"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -4102,7 +4102,7 @@ dependencies = [
+@@ -4287,7 +4287,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-write"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
-  "chrono",
-@@ -4139,7 +4139,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -4326,7 +4326,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mermaid"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "insta",
   "pretty_assertions",
-@@ -4148,7 +4148,7 @@ dependencies = [
+@@ -4335,7 +4335,7 @@ dependencies = [
  
  [[package]]
  name = "codex-message-board"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "caseless",
-@@ -4171,7 +4171,7 @@ dependencies = [
+@@ -4360,7 +4360,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-message-board-mcp"
+-version = "0.0.0"
++version = "0.172.0"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -4388,7 +4388,7 @@ dependencies = [
  
  [[package]]
  name = "codex-message-history"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-config",
   "memchr",
-@@ -4185,7 +4185,7 @@ dependencies = [
+@@ -4402,7 +4402,7 @@ dependencies = [
  
  [[package]]
  name = "codex-model-provider"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
+  "anyhow",
   "base64 0.22.1",
-  "chrono",
-@@ -4224,7 +4224,7 @@ dependencies = [
+@@ -4442,7 +4442,7 @@ dependencies = [
  
  [[package]]
  name = "codex-model-provider-info"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-client",
   "codex-http-client",
-@@ -4242,7 +4242,7 @@ dependencies = [
+@@ -4460,7 +4460,7 @@ dependencies = [
  
  [[package]]
  name = "codex-models-manager"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "chrono",
   "codex-http-client",
-@@ -4261,7 +4261,7 @@ dependencies = [
+@@ -4479,7 +4479,7 @@ dependencies = [
  
  [[package]]
  name = "codex-multi-env-copy-file"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-config",
-@@ -4287,7 +4287,7 @@ dependencies = [
+@@ -4505,7 +4505,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mxc-sandbox"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-network-proxy",
-@@ -4308,7 +4308,7 @@ dependencies = [
+@@ -4525,7 +4525,7 @@ dependencies = [
  
  [[package]]
  name = "codex-network-proxy"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "aws-credential-types",
-@@ -4359,7 +4359,7 @@ dependencies = [
+@@ -4576,7 +4576,7 @@ dependencies = [
  
  [[package]]
  name = "codex-ollama"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "assert_matches",
   "async-stream",
-@@ -4379,7 +4379,7 @@ dependencies = [
+@@ -4596,7 +4596,7 @@ dependencies = [
  
  [[package]]
  name = "codex-otel"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "bytes",
   "chrono",
-@@ -4418,7 +4418,7 @@ dependencies = [
+@@ -4636,7 +4636,7 @@ dependencies = [
  
  [[package]]
  name = "codex-otel-trace-websocket"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4429,7 +4429,7 @@ dependencies = [
+@@ -4647,7 +4647,7 @@ dependencies = [
  
  [[package]]
  name = "codex-plugin"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-config",
   "codex-core-plugin-common",
-@@ -4444,7 +4444,7 @@ dependencies = [
+@@ -4662,7 +4662,7 @@ dependencies = [
  
  [[package]]
  name = "codex-plugin-host"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-utils-cargo-bin",
   "codex-utils-process",
-@@ -4461,7 +4461,7 @@ dependencies = [
+@@ -4679,7 +4679,7 @@ dependencies = [
  
  [[package]]
  name = "codex-process-hardening"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -4469,7 +4469,7 @@ dependencies = [
+@@ -4687,7 +4687,7 @@ dependencies = [
  
  [[package]]
  name = "codex-prompts"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-collaboration-mode-templates",
-@@ -4487,7 +4487,7 @@ dependencies = [
+@@ -4706,7 +4706,7 @@ dependencies = [
  
  [[package]]
  name = "codex-protocol"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "chardetng",
-@@ -4533,14 +4533,14 @@ dependencies = [
+@@ -4753,7 +4753,7 @@ dependencies = [
  
  [[package]]
  name = "codex-protocol-test-support"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
- ]
+  "uuid",
+@@ -4761,7 +4761,7 @@ dependencies = [
  
  [[package]]
  name = "codex-queue-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-core",
-@@ -4561,7 +4561,7 @@ dependencies = [
+@@ -4783,7 +4783,7 @@ dependencies = [
  
  [[package]]
  name = "codex-realtime-webrtc"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-build-info",
-@@ -4580,7 +4580,7 @@ dependencies = [
+@@ -4802,7 +4802,7 @@ dependencies = [
  
  [[package]]
  name = "codex-response-debug-context"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -4591,7 +4591,7 @@ dependencies = [
+@@ -4813,7 +4813,7 @@ dependencies = [
  
  [[package]]
  name = "codex-responses-api-proxy"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -4615,7 +4615,7 @@ dependencies = [
+@@ -4837,7 +4837,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rmcp-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4666,7 +4666,7 @@ dependencies = [
+@@ -4890,7 +4890,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rollout"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -4699,7 +4699,7 @@ dependencies = [
+@@ -4924,7 +4924,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rollout-trace"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-code-mode",
-@@ -4716,7 +4716,7 @@ dependencies = [
+@@ -4942,7 +4942,7 @@ dependencies = [
  
  [[package]]
  name = "codex-runtime-agent-instance"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
-  "codex-agent-identity",
-@@ -4742,7 +4742,7 @@ dependencies = [
+  "bytes",
+@@ -4971,7 +4971,7 @@ dependencies = [
  
  [[package]]
  name = "codex-sandboxing"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-mxc-sandbox",
-@@ -4770,7 +4770,7 @@ dependencies = [
+@@ -4998,7 +4998,7 @@ dependencies = [
  
  [[package]]
  name = "codex-secrets"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "age",
   "anyhow",
-@@ -4791,7 +4791,7 @@ dependencies = [
+@@ -5019,7 +5019,7 @@ dependencies = [
  
  [[package]]
  name = "codex-shell-command"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4814,7 +4814,7 @@ dependencies = [
+@@ -5042,7 +5042,7 @@ dependencies = [
  
  [[package]]
  name = "codex-skills"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -4831,7 +4831,7 @@ dependencies = [
+@@ -5059,7 +5059,7 @@ dependencies = [
  
  [[package]]
  name = "codex-skills-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "assert_matches",
   "blake3",
-@@ -4871,7 +4871,7 @@ dependencies = [
+@@ -5099,7 +5099,7 @@ dependencies = [
  
  [[package]]
  name = "codex-state"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -4900,7 +4900,7 @@ dependencies = [
- 
- [[package]]
- name = "codex-stdio-to-uds"
--version = "0.0.0"
-+version = "0.166.0"
- dependencies = [
-  "anyhow",
-  "codex-uds",
-@@ -4912,7 +4912,7 @@ dependencies = [
+@@ -5130,7 +5130,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tcp-tunnel"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -4933,7 +4933,7 @@ dependencies = [
+@@ -5154,7 +5154,7 @@ dependencies = [
  
  [[package]]
  name = "codex-terminal-detection"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
   "tracing",
-@@ -4941,7 +4941,7 @@ dependencies = [
+@@ -5162,7 +5162,7 @@ dependencies = [
  
  [[package]]
  name = "codex-test-binary-support"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-arg0",
   "tempfile",
-@@ -4949,7 +4949,7 @@ dependencies = [
+@@ -5170,7 +5170,7 @@ dependencies = [
  
  [[package]]
  name = "codex-thread-manager-sample"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -4960,7 +4960,7 @@ dependencies = [
+@@ -5181,7 +5181,7 @@ dependencies = [
  
  [[package]]
  name = "codex-thread-store"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
+  "caseless",
   "chrono",
-  "codex-app-server-protocol",
-@@ -4991,7 +4991,7 @@ dependencies = [
+@@ -5214,7 +5214,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tools"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "bitflags 2.13.1",
   "codex-attachment-store",
-@@ -5017,7 +5017,7 @@ dependencies = [
+@@ -5240,7 +5240,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tui"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -5145,7 +5145,7 @@ dependencies = [
+@@ -5378,7 +5378,7 @@ dependencies = [
  
  [[package]]
  name = "codex-uds"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "async-io",
   "libc",
-@@ -5159,7 +5159,7 @@ dependencies = [
+@@ -5392,7 +5392,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-user-input"
+-version = "0.0.0"
++version = "0.172.0"
+ dependencies = [
+  "anyhow",
+  "codex-protocol",
+@@ -5406,7 +5406,7 @@ dependencies = [
  
  [[package]]
  name = "codex-user-verification"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "block2",
-@@ -5180,7 +5180,7 @@ dependencies = [
+@@ -5427,7 +5427,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-absolute-path"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "dirs",
   "dunce",
-@@ -5194,14 +5194,14 @@ dependencies = [
+@@ -5441,14 +5441,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-approval-presets"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
  ]
@@ -1185,43 +1213,43 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "codex-utils-audio"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "codex-protocol",
-@@ -5215,7 +5215,7 @@ dependencies = [
+@@ -5462,7 +5462,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cache"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "lru",
   "sha1 0.10.6",
-@@ -5224,7 +5224,7 @@ dependencies = [
+@@ -5471,7 +5471,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cargo-bin"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "assert_cmd",
   "runfiles",
-@@ -5233,7 +5233,7 @@ dependencies = [
+@@ -5480,7 +5480,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cli"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "clap",
   "codex-protocol",
-@@ -5245,22 +5245,22 @@ dependencies = [
+@@ -5492,22 +5492,22 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-critical-path"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1229,26 +1257,26 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "codex-utils-elapsed"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  
  [[package]]
  name = "codex-utils-fuzzy-match"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  
  [[package]]
  name = "codex-utils-git-discovery"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-git-utils",
   "codex-utils-absolute-path",
-@@ -5273,14 +5273,14 @@ dependencies = [
+@@ -5520,14 +5520,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-head-tail-buffer"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1256,115 +1284,124 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "codex-utils-home-dir"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-utils-absolute-path",
   "dirs",
-@@ -5290,7 +5290,7 @@ dependencies = [
+@@ -5537,7 +5537,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-image"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "codex-utils-cache",
-@@ -5304,7 +5304,7 @@ dependencies = [
+@@ -5552,7 +5552,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-json-to-toml"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
   "serde_json",
-@@ -5313,7 +5313,7 @@ dependencies = [
+@@ -5561,7 +5561,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-model-facing-id"
+-version = "0.0.0"
++version = "0.172.0"
+ dependencies = [
+  "blake3",
+  "pretty_assertions",
+@@ -5574,7 +5574,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-oss"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-core",
   "codex-lmstudio",
-@@ -5323,7 +5323,7 @@ dependencies = [
+@@ -5584,7 +5584,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-output-truncation"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
   "codex-utils-string",
-@@ -5333,7 +5333,7 @@ dependencies = [
+@@ -5594,7 +5594,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-path"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-utils-absolute-path",
   "dunce",
-@@ -5344,7 +5344,7 @@ dependencies = [
+@@ -5605,7 +5605,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-path-uri"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "base64 0.22.1",
   "codex-utils-absolute-path",
-@@ -5360,7 +5360,7 @@ dependencies = [
+@@ -5621,7 +5621,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-plugins"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-exec-server",
   "codex-exec-server-protocol",
-@@ -5374,7 +5374,7 @@ dependencies = [
+@@ -5635,7 +5635,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-process"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
   "tokio",
-@@ -5382,7 +5382,7 @@ dependencies = [
+@@ -5643,7 +5643,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-pty"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-utils-cargo-bin",
-@@ -5401,7 +5401,7 @@ dependencies = [
+@@ -5663,7 +5663,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-readiness"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "assert_matches",
   "thiserror 2.0.18",
-@@ -5411,7 +5411,7 @@ dependencies = [
+@@ -5673,7 +5673,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-redacted-string"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "schemars 0.8.22",
   "serde",
-@@ -5419,14 +5419,14 @@ dependencies = [
+@@ -5681,14 +5681,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-rustls-provider"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "rustls",
  ]
@@ -1372,25 +1409,25 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "codex-utils-sandbox-summary"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-protocol",
   "codex-utils-absolute-path",
-@@ -5436,7 +5436,7 @@ dependencies = [
+@@ -5698,7 +5698,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-sleep-inhibitor"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "core-foundation 0.9.4",
   "libc",
-@@ -5446,14 +5446,14 @@ dependencies = [
+@@ -5708,14 +5708,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-stream-parser"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1398,16 +1435,16 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "codex-utils-string"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
   "regex-lite",
-@@ -5463,14 +5463,14 @@ dependencies = [
+@@ -5725,14 +5725,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-template"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1415,70 +1452,70 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "codex-v8-poc"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "pretty_assertions",
   "v8",
-@@ -5478,7 +5478,7 @@ dependencies = [
+@@ -5740,7 +5740,7 @@ dependencies = [
  
  [[package]]
  name = "codex-voice-host"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-install-context",
-@@ -5505,7 +5505,7 @@ dependencies = [
+@@ -5767,7 +5767,7 @@ dependencies = [
  
  [[package]]
  name = "codex-web-search-extension"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-api",
   "codex-core",
-@@ -5527,7 +5527,7 @@ dependencies = [
+@@ -5791,7 +5791,7 @@ dependencies = [
  
  [[package]]
  name = "codex-websocket-auth"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5546,7 +5546,7 @@ dependencies = [
+@@ -5810,7 +5810,7 @@ dependencies = [
  
  [[package]]
  name = "codex-websocket-client"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "codex-http-client",
   "codex-utils-rustls-provider",
-@@ -5562,7 +5562,7 @@ dependencies = [
+@@ -5826,7 +5826,7 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5592,7 +5592,7 @@ dependencies = [
+@@ -5857,7 +5857,7 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox-service"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-cloud-config",
-@@ -5610,14 +5610,14 @@ dependencies = [
+@@ -5875,14 +5875,14 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox-test-support"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "dirs",
  ]
@@ -1486,33 +1523,33 @@ index 1d27abbfa412b8efcbf495a32ce040225c44a186..a34786d549bb69c3435507ab46a560fd
  [[package]]
  name = "codex-workload-identity"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
+  "base64 0.22.1",
   "codex-http-client",
-  "pretty_assertions",
-@@ -5632,7 +5632,7 @@ dependencies = [
+@@ -5904,7 +5904,7 @@ dependencies = [
  
  [[package]]
  name = "codex-worktree"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "codex-git-utils",
-@@ -5885,7 +5885,7 @@ dependencies = [
+@@ -6179,7 +6179,7 @@ dependencies = [
  
  [[package]]
  name = "core_test_support"
 -version = "0.0.0"
-+version = "0.166.0"
++version = "0.172.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
 diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
-index 8a578c38a7d3d6dae042b4ef623b7ba96122d6f0..c675ca7af685d46f07889c346256aef1c0ef3fa3 100644
+index 0e01eab976c245d00608e2dbd71eb239e28dfe4a..94146e410bc681ea22ce577ccb0bfd438107471b 100644
 --- a/codex-rs/cli/src/main.rs
 +++ b/codex-rs/cli/src/main.rs
-@@ -1037,6 +1037,15 @@ fn stage_str(stage: Stage) -> &'static str {
+@@ -1044,6 +1044,15 @@ fn stage_str(stage: Stage) -> &'static str {
  }
  
  fn main() -> anyhow::Result<()> {
@@ -1528,7 +1565,7 @@ index 8a578c38a7d3d6dae042b4ef623b7ba96122d6f0..c675ca7af685d46f07889c346256aef1
      codex_build_info::initialize!();
      let remote_control_disabled = codex_app_server::take_remote_control_disabled_env();
      arg0_dispatch_or_else(move |arg0_paths: Arg0DispatchPaths| async move {
-@@ -1046,6 +1055,35 @@ fn main() -> anyhow::Result<()> {
+@@ -1066,6 +1075,35 @@ fn main() -> anyhow::Result<()> {
      })
  }
  
@@ -1561,7 +1598,7 @@ index 8a578c38a7d3d6dae042b4ef623b7ba96122d6f0..c675ca7af685d46f07889c346256aef1
 +    Ok(())
 +}
 +
- async fn cli_main(
+ async fn dispatch_cli(
      arg0_paths: Arg0DispatchPaths,
      remote_control_disabled: bool,
 diff --git a/codex-rs/config/src/project_trust.rs b/codex-rs/config/src/project_trust.rs
@@ -1638,10 +1675,10 @@ index f935b0e6dd4d4098b20fdf3a76ec54ba17a1216f..156934a52f85d15112d792f8a1287ca4
 +    assert_eq!(config.get_active_project(&cwd, None), None);
 +}
 diff --git a/codex-rs/tui/Cargo.toml b/codex-rs/tui/Cargo.toml
-index 47968b86946d94be3b72d3dc2f817ec18cf82f55..3626d270c29c08f773cba9582decb6222c8def3d 100644
+index 79ae4afa11eb95d6cc859721b63bd80989d2f37e..5982b50720d9fd2c0c76cfa55b9ebea99daec441 100644
 --- a/codex-rs/tui/Cargo.toml
 +++ b/codex-rs/tui/Cargo.toml
-@@ -116,6 +116,7 @@ tokio = { workspace = true, features = [
+@@ -120,6 +120,7 @@ tokio = { workspace = true, features = [
      "process",
      "rt-multi-thread",
      "signal",
@@ -1649,27 +1686,27 @@ index 47968b86946d94be3b72d3dc2f817ec18cf82f55..3626d270c29c08f773cba9582decb622
      "test-util",
      "time",
  ] }
-@@ -159,6 +160,7 @@ windows-sys = { workspace = true, features = [
+@@ -168,6 +169,7 @@ windows-sys = { workspace = true, features = [
      "Win32_System_Diagnostics_ToolHelp",
      "Win32_System_RemoteDesktop",
      "Win32_System_IO",
 +    "Win32_System_JobObjects",
      "Win32_System_Pipes",
      "Win32_System_Threading",
-     "Win32_UI_WindowsAndMessaging",
+     "Win32_UI_Shell",
 diff --git a/codex-rs/tui/src/app.rs b/codex-rs/tui/src/app.rs
-index fbc109028f90d89d03a0467e11f6fafa9fc27c77..b89db51701ff37c9519eac8914ae89a456147fa1 100644
+index 766afaa4fc09f4dbe854d5a36651053ef49ba1a2..2ecc0273407801d80c53e4e88520db7d8b538f4a 100644
 --- a/codex-rs/tui/src/app.rs
 +++ b/codex-rs/tui/src/app.rs
-@@ -537,6 +537,7 @@ struct InitialHistoryReplayBuffer {
- }
- 
- pub(crate) struct App {
+@@ -557,6 +557,7 @@ pub(crate) struct App {
+     statusline_picker: Option<statusline_picker::StatuslinePicker>,
+     statusline_metrics: crate::statusline_metrics::StatuslineMetrics,
+     provider_writes: HashMap<crate::backend_id::BackendId, crate::model_catalog::ProviderWrite>,
 +    client_version: &'static str,
      feature_write_lock: Arc<tokio::sync::Mutex<()>>,
      config_notification_test_generation: u64,
      config_notification_test_pending: Option<u64>,
-@@ -837,6 +838,7 @@ impl App {
+@@ -843,6 +844,7 @@ impl App {
          initial_user_message: Option<crate::chatwidget::UserMessage>,
      ) -> crate::chatwidget::ChatWidgetInit {
          crate::chatwidget::ChatWidgetInit {
@@ -1678,10 +1715,10 @@ index fbc109028f90d89d03a0467e11f6fafa9fc27c77..b89db51701ff37c9519eac8914ae89a4
              config: cfg,
              frame_requester: tui.frame_requester(),
 diff --git a/codex-rs/tui/src/app/agent_center/rows.rs b/codex-rs/tui/src/app/agent_center/rows.rs
-index 07aaff3ebfd839caad71de2218972caad2e0dca2..e588f29bc0f529d9a0b649185831f6137f966bb0 100644
+index f3d0e36e6183c25f8843467e9ed9a8de432d8dd1..b63ce16a737f7b291b0ff07d12fed0cf2c975579 100644
 --- a/codex-rs/tui/src/app/agent_center/rows.rs
 +++ b/codex-rs/tui/src/app/agent_center/rows.rs
-@@ -84,7 +84,11 @@ impl AgentsOverviewView {
+@@ -86,7 +86,11 @@ impl AgentsOverviewView {
                  .right_aligned()
                  .render(updated, buf);
          }
@@ -1694,12 +1731,12 @@ index 07aaff3ebfd839caad71de2218972caad2e0dca2..e588f29bc0f529d9a0b649185831f613
          state.page_height = height;
          let mut start = state.scroll.min(entries.len().saturating_sub(height));
 diff --git a/codex-rs/tui/src/app/agents_overview_tests.rs b/codex-rs/tui/src/app/agents_overview_tests.rs
-index 9ad879d931f75375fa105025b95380962f41005e..0fcea85961fbd0b0aafea28fec2d7923acd0d168 100644
+index 67487100e03bccbc656c9a312a4c42206e72f8d9..f570060538006ba71876286d2bb3b3deabfc80ad 100644
 --- a/codex-rs/tui/src/app/agents_overview_tests.rs
 +++ b/codex-rs/tui/src/app/agents_overview_tests.rs
-@@ -163,6 +163,61 @@ use ratatui::style::Style;
- static OVERVIEW_TIMESTAMP: std::sync::LazyLock<i64> =
-     std::sync::LazyLock::new(|| chrono::Utc::now().timestamp() - 120);
+@@ -610,6 +610,61 @@ async fn overview_hides_show_more_when_only_paginated_backend_disconnects() {
+     assert!(app.agents_overview.active_refresh.is_none());
+ }
  
 +std::thread_local! {
 +    static SNAPSHOT_RENDER_REFERENCE: std::cell::Cell<Option<chrono::DateTime<chrono::Utc>>> =
@@ -1729,7 +1766,7 @@ index 9ad879d931f75375fa105025b95380962f41005e..0fcea85961fbd0b0aafea28fec2d7923
 +
 +#[tokio::test]
 +async fn overview_snapshot_clock_is_scoped_to_each_render() {
-+    let mut app = make_test_app().await;
++    let mut app = make_test_app_with_chat().await;
 +    let mut thread = overview_thread(
 +        ThreadId::new(),
 +        /*parent_thread_id*/ None,
@@ -1759,26 +1796,26 @@ index 9ad879d931f75375fa105025b95380962f41005e..0fcea85961fbd0b0aafea28fec2d7923
  #[tokio::test]
  async fn overview_right_opens_current_or_highlighted_task() {
      let mut app = make_test_app().await;
-@@ -1146,6 +1201,8 @@ async fn agents_overview_reasoning_uses_existing_events_and_expires_with_attachm
+@@ -1697,6 +1752,8 @@ async fn agents_overview_reasoning_uses_existing_events_and_expires_with_attachm
  #[tokio::test]
  async fn worktrees_overview_groups_by_project_or_directory() {
-     let mut app = make_test_app().await;
+     let mut app = make_test_app_with_chat().await;
 +    let reference =
 +        chrono::DateTime::from_timestamp(1_700_000_120, 0).expect("synthetic reference time");
      let root = tempfile::tempdir().unwrap();
      let primary = root.path().join("primary");
      let linked = root.path().join("linked");
-@@ -1191,6 +1248,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
+@@ -1742,6 +1799,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
              ThreadStatus::Idle,
          );
-         thread.cwd = AbsolutePathBuf::from_absolute_path(cwd).unwrap();
+         thread.cwd = AbsolutePathBuf::from_absolute_path(cwd).unwrap().into();
 +        thread.created_at = 1_700_000_000;
 +        thread.updated_at = 1_700_000_000;
 +        thread.recency_at = Some(1_700_000_000);
          thread
      })
      .collect::<Vec<_>>();
-@@ -1213,7 +1273,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
+@@ -1764,7 +1824,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
      let width = 160;
      let view = app.agents_overview_view(threads, /*selected_thread_id*/ None);
      app.chat_widget.show_bottom_pane_view(Box::new(view));
@@ -1789,7 +1826,7 @@ index 9ad879d931f75375fa105025b95380962f41005e..0fcea85961fbd0b0aafea28fec2d7923
      let project_root = primary.join("");
      let project_headings = [
          (&project_root, "/tmp/worktree-root/primary"),
-@@ -1247,7 +1309,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
+@@ -1798,7 +1860,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
      }
      let project_grouping = project_grouping.replace('\\', "/");
      app.agents_overview.view_state.lock().unwrap().grouping = AgentsOverviewGrouping::Directory;
@@ -1801,10 +1838,10 @@ index 9ad879d931f75375fa105025b95380962f41005e..0fcea85961fbd0b0aafea28fec2d7923
          assert!(
              directory_popup.contains(&format!("{heading}  2")),
 diff --git a/codex-rs/tui/src/app/config_persistence.rs b/codex-rs/tui/src/app/config_persistence.rs
-index 8a04d724522490941798f369222e3ef7980605a5..f327a7173b9937986ccf8a567e3a8b7b83a57d3e 100644
+index 1e13c977db117f8dcd9e34157a09c971abf543fe..d3d583304c906951fcb5ac56d01601969da99623 100644
 --- a/codex-rs/tui/src/app/config_persistence.rs
 +++ b/codex-rs/tui/src/app/config_persistence.rs
-@@ -484,6 +484,8 @@ impl App {
+@@ -497,6 +497,8 @@ impl App {
              .await?;
          self.apply_runtime_policy_overrides(&mut config, RuntimePolicyOverrideScope::All)?;
          self.local_settings = self.local_settings.reloaded(&config);
@@ -1814,10 +1851,10 @@ index 8a04d724522490941798f369222e3ef7980605a5..f327a7173b9937986ccf8a567e3a8b7b
          // Copy preferences read directly by the live widget. Other preferences have runtime
          // caches and are adopted when the widget is replaced.
 diff --git a/codex-rs/tui/src/app/daemon_menu.rs b/codex-rs/tui/src/app/daemon_menu.rs
-index ada9e88080288debba15945286061c6b14c56103..7a9eef3c4611a12390db345fdd6c538f31feff41 100644
+index 66026d744000ef6fac9fe7b625b80c4d2c497c11..a56d0afc931def843d96a67bd3e52ce15d0af81d 100644
 --- a/codex-rs/tui/src/app/daemon_menu.rs
 +++ b/codex-rs/tui/src/app/daemon_menu.rs
-@@ -157,6 +157,14 @@ impl App {
+@@ -165,6 +165,14 @@ impl App {
      }
  
      pub(super) fn confirm_daemon_update(&mut self, source: DaemonUpdateSource) {
@@ -1832,7 +1869,7 @@ index ada9e88080288debba15945286061c6b14c56103..7a9eef3c4611a12390db345fdd6c538f
          let Some(executable) = &self.daemon_cli_executable else {
              return;
          };
-@@ -166,9 +174,11 @@ impl App {
+@@ -177,9 +185,11 @@ impl App {
          let mut explanation = match source {
              DaemonUpdateSource::PublicStable => "Install the latest public stable release. Restore production updates; keep your automatic-update setting.".to_string(),
              DaemonUpdateSource::ThisCli => {
@@ -1848,7 +1885,7 @@ index ada9e88080288debba15945286061c6b14c56103..7a9eef3c4611a12390db345fdd6c538f
              }
          };
 diff --git a/codex-rs/tui/src/app/daemon_menu_tests.rs b/codex-rs/tui/src/app/daemon_menu_tests.rs
-index 0498495092a94fe97b683f199f01501e9bde21f5..96875ba3b1981d2cce9931f6ceac4865236c421d 100644
+index 473d52b66361a91a3b454a218ea35003f2420368..b9f2eb3b4f6c3edc5e5a48f89f2dc31e62c68d9c 100644
 --- a/codex-rs/tui/src/app/daemon_menu_tests.rs
 +++ b/codex-rs/tui/src/app/daemon_menu_tests.rs
 @@ -122,7 +122,7 @@ async fn daemon_menu_is_read_only_and_confirmation_can_cancel_or_handoff() {
@@ -1899,10 +1936,10 @@ index a1a9a66c1cc653cd7227110b5866dada70f8110a..4cb03c331df9fb1284c3fdee5ccf4ef0
      app.transcript_cells
          .push(Arc::new(history_cell::StartupWarningsCell::mcp(
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
-index 550965d65ebb02b1d4f8bf0af92649037cb64446..2f31fd88bf5aea2ede36d37862d5d3b2539d4689 100644
+index 1f85a4ed0c4c66025a4246aed2698d61fa4c7002..c001fb3b1e12bed22a283afafe1b1289c86f4e0c 100644
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
-@@ -57,6 +57,8 @@ impl App {
+@@ -62,6 +62,8 @@ impl App {
              && !matches!(
                  &event,
                  AppEvent::OpenDaemonMenu
@@ -1910,8 +1947,8 @@ index 550965d65ebb02b1d4f8bf0af92649037cb64446..2f31fd88bf5aea2ede36d37862d5d3b2
 +                    | AppEvent::StatusLineCommandTick { .. }
                      | AppEvent::OpenWarnings
                      | AppEvent::StatusLineSetup { .. }
-                     | AppEvent::StatusLineSetupCancelled
-@@ -1067,6 +1069,7 @@ impl App {
+                     | AppEvent::OpenStatuslinePicker(_)
+@@ -1413,6 +1415,7 @@ impl App {
                  }
              },
              AppEvent::FatalExitRequest(message) => {
@@ -1919,7 +1956,7 @@ index 550965d65ebb02b1d4f8bf0af92649037cb64446..2f31fd88bf5aea2ede36d37862d5d3b2
                  return Ok(AppRunControl::Exit(ExitReason::Fatal(message)));
              }
              AppEvent::ImagesPrepared(id) => {
-@@ -2923,7 +2926,10 @@ impl App {
+@@ -3447,7 +3450,10 @@ impl App {
                          self.open_agents_overview(app_server);
                      }
                      AppRunControl::Continue => {}
@@ -1931,7 +1968,7 @@ index 550965d65ebb02b1d4f8bf0af92649037cb64446..2f31fd88bf5aea2ede36d37862d5d3b2
                  }
              }
              AppEvent::ForkAgentsOverviewThread { thread_id } => {
-@@ -3388,6 +3394,23 @@ impl App {
+@@ -4032,6 +4038,23 @@ impl App {
                      }
                  }
              }
@@ -1955,7 +1992,7 @@ index 550965d65ebb02b1d4f8bf0af92649037cb64446..2f31fd88bf5aea2ede36d37862d5d3b2
              AppEvent::StatusLineBranchUpdated { cwd, branch } => {
                  self.chat_widget.set_status_line_branch(cwd, branch);
                  self.refresh_status_line();
-@@ -3789,11 +3812,19 @@ impl App {
+@@ -4440,11 +4463,19 @@ impl App {
          }
      }
  
@@ -1972,30 +2009,14 @@ index 550965d65ebb02b1d4f8bf0af92649037cb64446..2f31fd88bf5aea2ede36d37862d5d3b2
          mode: ExitMode,
      ) -> AppRunControl {
 +        self.shutdown_status_line_commands().await;
-         for (request_id, (_, task)) in self.dynamic_tool_tasks.drain() {
-             task.abort();
-             let response = crate::dynamic_tools::failure_response(
-@@ -3895,6 +3926,7 @@ impl App {
-         .await;
-         Ok(match result {
-             Ok(()) if !self.app_server_target.supports_command_center() => {
-+                self.shutdown_status_line_commands().await;
-                 AppRunControl::Exit(ExitReason::Archived(thread_id))
-             }
-             Ok(()) => {
-@@ -3963,6 +3995,7 @@ impl App {
-         .await;
-         Ok(match result {
-             Ok(()) if !self.app_server_target.supports_command_center() => {
-+                self.shutdown_status_line_commands().await;
-                 AppRunControl::Exit(ExitReason::ThreadRemoved)
-             }
-             Ok(()) => {
+         for (request_id, (source, task)) in self.dynamic_tool_tasks.drain() {
+             if ThreadId::from_string(&source)
+                 .is_ok_and(|id| self.agents_overview.pending_archives.contains_key(&id))
 diff --git a/codex-rs/tui/src/app/startup.rs b/codex-rs/tui/src/app/startup.rs
-index f1e83e5a5fc6c5aeb6490314de65a4c1ad3fe686..caa6d18a3cb62e7e13ef3ade1c92e2d99d4b1daa 100644
+index d1fb8e0ac127de5740b80182aca6e3b847d8d52f..5bf21ae1f33c43684e18f67094b60155dad544ba 100644
 --- a/codex-rs/tui/src/app/startup.rs
 +++ b/codex-rs/tui/src/app/startup.rs
-@@ -609,6 +609,7 @@ impl App {
+@@ -655,6 +655,7 @@ impl App {
                      }
                  };
                  let init = crate::chatwidget::ChatWidgetInit {
@@ -2003,7 +2024,7 @@ index f1e83e5a5fc6c5aeb6490314de65a4c1ad3fe686..caa6d18a3cb62e7e13ef3ade1c92e2d9
                      local_settings: local_settings.clone(),
                      config: config.clone(),
                      frame_requester: tui.frame_requester(),
-@@ -759,6 +760,7 @@ impl App {
+@@ -808,6 +809,7 @@ impl App {
                      }
                  };
                  let init = crate::chatwidget::ChatWidgetInit {
@@ -2011,7 +2032,7 @@ index f1e83e5a5fc6c5aeb6490314de65a4c1ad3fe686..caa6d18a3cb62e7e13ef3ade1c92e2d9
                      local_settings: local_settings.clone(),
                      config: config.clone(),
                      frame_requester: tui.frame_requester(),
-@@ -872,6 +874,7 @@ impl App {
+@@ -920,6 +922,7 @@ impl App {
                      }
                  }
                  let init = crate::chatwidget::ChatWidgetInit {
@@ -2019,31 +2040,31 @@ index f1e83e5a5fc6c5aeb6490314de65a4c1ad3fe686..caa6d18a3cb62e7e13ef3ade1c92e2d9
                      local_settings: local_settings.clone(),
                      config: config.clone(),
                      frame_requester: tui.frame_requester(),
-@@ -965,6 +968,7 @@ See the Codex keymap documentation for supported actions and examples."
-         let agents_overview =
-             agents_overview::AgentsOverviewState::new(local_settings.tui.agents_overview_grouping);
-         let mut app = Self {
+@@ -1022,6 +1025,7 @@ See the Codex keymap documentation for supported actions and examples."
+             statusline_picker: None,
+             statusline_metrics,
+             provider_writes,
 +            client_version: crate::version::CODEX_CLI_VERSION,
              feature_write_lock: Arc::default(),
              config_notification_test_generation: 0,
              config_notification_test_pending: None,
 diff --git a/codex-rs/tui/src/app/test_support.rs b/codex-rs/tui/src/app/test_support.rs
-index a0efb33101b4f3b5a31d15e10815cbf8064cb890..3aee1056cb93c27d30950adb87ed25c82aecaaa5 100644
+index d3800685539ca1abddd9f0e7132ea45f0821ab5a..189d57f5fbf6254f02921c6dad35b19a551d2465 100644
 --- a/codex-rs/tui/src/app/test_support.rs
 +++ b/codex-rs/tui/src/app/test_support.rs
-@@ -21,6 +21,7 @@ pub(crate) async fn make_test_app() -> Box<App> {
-     let session_telemetry = test_session_telemetry(&config, model.as_str());
- 
-     Box::new(App {
+@@ -46,6 +46,7 @@ pub(crate) async fn make_test_app() -> Box<App> {
+         statusline_picker: None,
+         statusline_metrics: Default::default(),
+         provider_writes: HashMap::new(),
 +        client_version: "0.0.0",
          feature_write_lock: Arc::default(),
          config_notification_test_generation: 0,
          config_notification_test_pending: None,
 diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
-index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18ba4602a24 100644
+index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2a4704355 100644
 --- a/codex-rs/tui/src/app/tests.rs
 +++ b/codex-rs/tui/src/app/tests.rs
-@@ -878,6 +878,7 @@ fn set_test_initial_prompt(app: &mut App, initial_prompt: String) {
+@@ -892,6 +892,7 @@ fn set_test_initial_prompt(app: &mut App, initial_prompt: String) {
      let config = app.config.clone();
      let model = get_model_offline_for_tests(config.model.as_deref());
      app.chat_widget = ChatWidget::new_with_app_event(ChatWidgetInit {
@@ -2051,11 +2072,11 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
          requires_openai_auth: true,
          local_settings: crate::local_settings::LocalSettings::from(&config),
          config,
-@@ -3120,8 +3121,31 @@ async fn refresh_agent_picker_thread_liveness_prunes_closed_metadata_only_thread
+@@ -4142,7 +4143,22 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
  
  #[tokio::test]
  async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()> {
--    let (mut app, mut app_event_rx, _op_rx) = make_test_app_with_channels().await;
+-    let (mut app, mut app_event_rx, mut op_rx) = make_test_app_with_channels().await;
 +    async fn bounded<T>(phase: &str, operation: impl std::future::Future<Output = T>) -> T {
 +        use std::io::Write as _;
 +
@@ -2070,9 +2091,15 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
 +        result
 +    }
 +
-+    let (mut app, mut app_event_rx, _op_rx) =
-+        bounded("create-app", make_test_app_with_channels()).await;
-     let config = app.chat_widget.config_ref().clone();
++
++    let (mut app, mut app_event_rx, mut op_rx) = bounded("make_test_app_with_channels", make_test_app_with_channels()).await;
+     // Both pane footers should fit the same way on Unix and Windows.
+     std::fs::write(
+         &app.local_settings.user_config_path,
+@@ -4159,6 +4175,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+             model.uri()
+         ),
+     )?;
 +    // Choose the fixture folder and trust explicitly so navigation needs no terminal input.
 +    app.harness_overrides.cwd = Some(config.cwd.to_path_buf());
 +    crate::legacy_core::config::set_project_trust_level(
@@ -2084,191 +2111,327 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
      let parent_thread_id = ThreadId::from_string(
          &app_test_support::create_fake_rollout(
              config.codex_home.as_path(),
-@@ -3144,40 +3168,55 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4181,7 +4205,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          )
          .expect("create other rollout"),
      )?;
 -    let mut app_server = Box::pin(crate::start_embedded_app_server_for_picker(&config)).await?;
--    let started = app_server
--        .resume_thread(
-+    let mut app_server = bounded(
-+        "start-embedded-server",
-+        crate::start_embedded_app_server_for_picker(&config),
-+    )
-+    .await?;
-+    let started = bounded(
-+        "resume-parent",
-+        app_server.resume_thread(
++    let mut app_server = Box::pin(bounded("crate--start_embedded_app_server_for_picker", crate::start_embedded_app_server_for_picker(&config))).await?;
+     let started = app_server
+         .resume_thread(
              &crate::local_settings::LocalSettings::from(&config),
-             config,
-             parent_thread_id,
+@@ -4190,7 +4214,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              crate::app_server_session::ResumeModelSettings::RestoreFromThread,
--        )
--        .await?;
+         )
+         .await?;
 -    app.enqueue_primary_thread_session(started.session, started.turns)
--        .await?;
-+        ),
-+    )
-+    .await?;
-+    bounded(
-+        "enqueue-parent-session",
-+        app.enqueue_primary_thread_session(started.session, started.turns),
-+    )
-+    .await?;
++    bounded("app-enqueue_primary_thread_session", app.enqueue_primary_thread_session(started.session, started.turns))
+         .await?;
      while app_event_rx.try_recv().is_ok() {}
      let mut tui = crate::tui::test_support::make_test_tui()?;
+@@ -4204,19 +4228,22 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+         approvals_reviewer: Some(ApprovalsReviewer::User),
+         display_label: "Read Only".into(),
+     };
+-    app.select_permission_profile(&mut app_server, read_only.clone())
++    bounded("app-select_permission_profile", app.select_permission_profile(&mut app_server, read_only.clone()))
+         .await;
  
-     app.runtime_permission_profile_override = Some(RuntimePermissionProfileOverride::from_config(
-         app.chat_widget.config_ref(),
-     ));
--    app.select_permission_profile(
--        &mut app_server,
--        PermissionProfileSelection {
--            profile_id: ":read-only".into(),
--            approval_policy: Some(AskForApproval::OnRequest),
--            approvals_reviewer: Some(ApprovalsReviewer::User),
--            display_label: "Read Only".into(),
--        },
-+    bounded(
-+        "select-read-only",
-+        app.select_permission_profile(
-+            &mut app_server,
-+            PermissionProfileSelection {
-+                profile_id: ":read-only".into(),
-+                approval_policy: Some(AskForApproval::OnRequest),
-+                approvals_reviewer: Some(ApprovalsReviewer::User),
-+                display_label: "Read Only".into(),
-+            },
-+        ),
-     )
-     .await;
- 
+     enable_side_retention(&mut app)?;
+     app.local_settings.tui.animations = false;
+     tui.set_owned_screen(/*owned*/ true)?;
 -    let control = Box::pin(app.handle_start_side(
 -        &mut tui,
 -        &mut app_server,
 -        parent_thread_id,
--        /*user_message*/ None,
+-        Some("Side question".into()),
+-        crate::app_event::SideStartMode::Reuse,
 -    ))
 +    let control = bounded(
 +        "start-side",
-+        app.handle_start_side(
++        Box::pin(app.handle_start_side(
 +            &mut tui,
 +            &mut app_server,
 +            parent_thread_id,
-+            /*user_message*/ None,
-+        ),
++            Some("Side question".into()),
++            crate::app_event::SideStartMode::Reuse,
++        )),
 +    )
      .await?;
  
-     let side_thread_id = app
-@@ -3224,41 +3263,69 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+     // The config refresh reloads workspace preferences from the fixture home.
+@@ -4289,14 +4316,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+             .get(&side_thread_id),
+         Some(&read_only.profile_id)
+     );
+-    app.select_permission_profile(
++    bounded("app-select_permission_profile", app.select_permission_profile(
+         &mut app_server,
+         PermissionProfileSelection {
+             profile_id: ":danger-full-access".into(),
+             display_label: "Full access".into(),
+             ..read_only.clone()
+         },
+-    )
++    ))
+     .await;
+     let mut saw_thread_started = false;
+     loop {
+@@ -4313,7 +4340,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+             break;
+         }
+     }
+-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
+         .await?;
+     assert_eq!(
+         app.config.permissions.permission_profile(),
+@@ -4386,9 +4413,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              app.chat_widget.config_ref()
          ))
      );
 -    app.select_agents_overview_thread(&mut tui, &mut app_server, other_thread_id)
--        .await?;
++    bounded("app-select_agents_overview_thread", app.select_agents_overview_thread(&mut tui, &mut app_server, other_thread_id))
+         .await?;
 -    app.select_agents_overview_thread(&mut tui, &mut app_server, parent_thread_id)
--        .await?;
--    Box::pin(app.handle_start_side(
--        &mut tui,
--        &mut app_server,
--        parent_thread_id,
--        /*user_message*/ None,
--    ))
-+    bounded(
-+        "select-other-thread",
-+        app.select_agents_overview_thread(&mut tui, &mut app_server, other_thread_id),
-+    )
-+    .await?;
-+    bounded(
-+        "return-to-parent",
-+        app.select_agents_overview_thread(&mut tui, &mut app_server, parent_thread_id),
-+    )
-+    .await?;
-+    bounded(
-+        "reuse-side",
-+        app.handle_start_side(
-+            &mut tui,
-+            &mut app_server,
-+            parent_thread_id,
-+            /*user_message*/ None,
-+        ),
-+    )
-     .await?;
-     assert_eq!(app.active_thread_id, Some(side_thread_id));
-     assert_eq!(app.side_threads.len(), 1);
++    bounded("app-select_agents_overview_thread", app.select_agents_overview_thread(&mut tui, &mut app_server, parent_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+     app.app_event_tx.send(AppEvent::StartSide {
+@@ -4406,10 +4433,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+     read_side_history(&mut app, &mut tui, "child")?;
+     app.chat_widget.insert_str("child draft");
+     app.chat_widget.handle_key_event(KeyCode::Char('!').into());
 -    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
--        .await?;
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
 -    app.select_permission_profile(
--        &mut app_server,
--        PermissionProfileSelection {
--            profile_id: ":workspace".into(),
--            approval_policy: Some(AskForApproval::OnRequest),
--            approvals_reviewer: Some(ApprovalsReviewer::User),
--            display_label: "Workspace".into(),
--        },
-+    bounded(
-+        "select-parent-for-permissions",
-+        app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id),
-+    )
-+    .await?;
-+    bounded(
-+        "select-workspace-permissions",
-+        app.select_permission_profile(
-+            &mut app_server,
-+            PermissionProfileSelection {
-+                profile_id: ":workspace".into(),
-+                approval_policy: Some(AskForApproval::OnRequest),
-+                approvals_reviewer: Some(ApprovalsReviewer::User),
-+                display_label: "Workspace".into(),
-+            },
-+        ),
-     )
++    bounded("app-select_permission_profile", app.select_permission_profile(
+         &mut app_server,
+         PermissionProfileSelection {
+             profile_id: ":workspace".into(),
+@@ -4417,21 +4444,21 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+             approvals_reviewer: Some(ApprovalsReviewer::User),
+             display_label: "Workspace".into(),
+         },
+-    )
++    ))
      .await;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+     read_side_history(&mut app, &mut tui, "parent")?;
+     app.chat_widget.insert_str("parent draft");
 -    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
--        .await?;
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
 -    let settings = next_thread_settings_updated(&mut app_server, parent_thread_id).await;
 -    app.enqueue_thread_notification(
--        parent_thread_id,
--        ServerNotification::ThreadSettingsUpdated(settings),
-+    bounded(
-+        "select-side-for-notification",
-+        app.select_agent_thread(&mut tui, &mut app_server, side_thread_id),
-+    )
-+    .await?;
-+    let settings = bounded(
-+        "wait-parent-settings",
-+        next_thread_settings_updated(&mut app_server, parent_thread_id),
-+    )
-+    .await;
-+    bounded(
-+        "enqueue-parent-settings",
-+        app.enqueue_thread_notification(
-+            parent_thread_id,
-+            ServerNotification::ThreadSettingsUpdated(settings),
-+        ),
-+    )
-+    .await?;
-+    bounded(
-+        "return-to-parent-after-settings",
-+        app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id),
-     )
++    let settings = bounded("next_thread_settings_updated", next_thread_settings_updated(&mut app_server, parent_thread_id)).await;
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         parent_thread_id,
+         ServerNotification::ThreadSettingsUpdated(settings),
+-    )
++    ))
+     .await?;
+-    app.enqueue_thread_notification(
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         parent_thread_id,
+         ServerNotification::ThreadProjectUpdated(
+             codex_app_server_protocol::ThreadProjectUpdatedNotification {
+@@ -4439,9 +4466,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+                 project_id: Some("other-project".into()),
+             },
+         ),
+-    )
++    ))
      .await?;
 -    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
--        .await?;
-     assert_eq!(
-         app.config
-             .permissions
-@@ -3274,7 +3341,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
-         ))
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+     app.refresh_owned_transcript(&mut tui)?;
+@@ -4451,10 +4478,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+         "{frame}"
      );
  
+-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+-    app.enqueue_thread_notification(
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         parent_thread_id,
+         agent_message_delta_notification(
+             parent_thread_id,
+@@ -4462,9 +4489,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+             "reply",
+             &"still working\n\n".repeat(40),
+         ),
+-    )
++    ))
+     .await?;
+-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+     app.refresh_owned_transcript(&mut tui)?;
+@@ -4622,7 +4649,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+         keys!(prefix, main);
+         assert!(!tui.has_deferred_thread_switch_clear());
+         app.transcript_view.begin_search();
+-        app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
++        bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
+             .await?;
+         drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+         side_frame(&mut app, &mut tui, size)?;
+@@ -4877,17 +4904,17 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+ 
+     // A delta queued just before switching must appear once in the inactive pane.
+     app.transcript_view.jump_to_latest();
+-    app.enqueue_thread_notification(
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         side_thread_id,
+         turn_started_notification(side_thread_id, "live"),
+-    )
++    ))
+     .await?;
+-    app.enqueue_thread_notification(
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         side_thread_id,
+         agent_message_delta_notification(side_thread_id, "live", "reply", "unfinished answer"),
+-    )
++    ))
+     .await?;
+-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+     let frame = side_frame(&mut app, &mut tui, size)?;
+@@ -5127,12 +5154,12 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+         turn_started_notification(parent, turn),
+         agent_message_delta_notification(parent, turn, "reply", "Already visible "),
+     ] {
+-        app.enqueue_thread_notification(parent, event).await?;
++        bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(parent, event)).await?;
+     }
+     keys!(prefix, side);
+     assert_eq!(app.current_displayed_thread_id(), Some(side_thread_id));
+     let delta = agent_message_delta_notification(parent, turn, "reply", "while unfocused");
+-    app.enqueue_thread_notification(parent, delta).await?;
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(parent, delta)).await?;
+     let streaming = side_frame(&mut app, &mut tui, size)?;
+     let item = ThreadItemPayload::AgentMessage {
+         moderation: None,
+@@ -5144,7 +5171,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+         questions: None,
+     };
+     // The transport may drop ItemCompleted and the last delta; TurnCompleted still carries the answer.
+-    app.enqueue_thread_notification(
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         parent,
+         ServerNotification::TurnCompleted(TurnCompletedNotification {
+             thread_id: parent.to_string(),
+@@ -5154,7 +5181,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+                 ..test_turn(turn, TurnStatus::Completed, vec![item])
+             },
+         }),
+-    )
++    ))
+     .await?;
+     let completed = side_frame(&mut app, &mut tui, size)?;
+     // Normalize the changing timer while preserving any shortcut hint.
+@@ -5226,18 +5253,18 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+             /*started_at_ms*/ 0,
+         )),
+     ] {
+-        app.enqueue_thread_notification(parent, event).await?;
++        bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(parent, event)).await?;
+     }
+     keys!(prefix, side);
+     let running = side_frame(&mut app, &mut tui, size)?;
+     assert!(running.contains("Running echo sidebar-check"), "{running}");
+-    app.enqueue_thread_notification(
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         parent,
+         agent_message_delta_notification(parent, turn, "after-command", "Command finished."),
+-    )
++    ))
+     .await?;
+     side_frame(&mut app, &mut tui, size)?;
+-    app.enqueue_thread_notification(
++    bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+         parent,
+         ServerNotification::ItemCompleted(
+             codex_app_server_protocol::ItemCompletedNotification::new(
+@@ -5248,7 +5275,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+                 /*completed_at_ms*/ 0,
+             ),
+         ),
+-    )
++    ))
+     .await?;
+     let finished = side_frame(&mut app, &mut tui, size)?;
+     let (_, after_command) = finished
+@@ -5261,7 +5288,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+         "{finished}"
+     );
+     // Check feedback after capturing the layout snapshots and before the clipboard toast appears.
+-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+     read_side_history(&mut app, &mut tui, "child")?;
+@@ -5274,10 +5301,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+             thread_id: "uploaded-thread".to_string(),
+         }),
+     });
+-    app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, parent_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+-    app.select_agent_thread(&mut tui, &mut app_server, side_thread_id)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, side_thread_id))
+         .await?;
+     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
+     let frame = side_frame(&mut app, &mut tui, even)?;
+@@ -5356,7 +5383,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+         (sibling, "Fix cache"),
+         (side_thread_id, "Later prompt"),
+     ] {
+-        app.enqueue_thread_notification(
++        bounded("app-enqueue_thread_notification", app.enqueue_thread_notification(
+             thread,
+             ServerNotification::ItemCompleted(
+                 codex_app_server_protocol::ItemCompletedNotification::new(
+@@ -5374,7 +5401,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+                     /*completed_at_ms*/ 0,
+                 ),
+             ),
+-        )
++        ))
+         .await?;
+     }
+     let frame = side_frame(&mut app, &mut tui, even)?;
+@@ -5734,7 +5761,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+     }
+     assert!(side_frame(&mut app, &mut tui, even)?.contains("discard unsent input"));
+     keys!(KeyCode::Esc.into());
+-    app.select_agent_thread(&mut tui, &mut app_server, sibling)
++    bounded("app-select_agent_thread", app.select_agent_thread(&mut tui, &mut app_server, sibling))
+         .await?;
+     keys!(prefix, KeyCode::Char('w').into());
+     side_frame(&mut app, &mut tui, even)?;
+@@ -5747,7 +5774,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+     }
+     assert_eq!(app.current_displayed_thread_id(), Some(side_thread_id));
+ 
 -    app_server.shutdown().await?;
-+    bounded("shutdown-server", app_server.shutdown()).await?;
++    bounded("app_server-shutdown", app_server.shutdown()).await?;
      Ok(())
  }
  
-@@ -6277,6 +6344,7 @@ async fn render_clear_ui_header_after_long_transcript_for_snapshot() -> String {
+@@ -9004,6 +9031,7 @@ async fn render_clear_ui_header_after_long_transcript_for_snapshot() -> String {
              is_first,
              /*tooltip_override*/ None,
              /*auth_plan*/ None,
@@ -2276,23 +2439,23 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
          )) as Arc<dyn HistoryCell>
      };
  
-@@ -6408,6 +6476,7 @@ async fn make_test_app() -> Box<App> {
+@@ -9192,6 +9220,7 @@ async fn make_test_app() -> Box<App> {
      let session_telemetry = test_session_telemetry(&config, model.as_str());
  
      Box::new(App {
 +        client_version: "0.0.0",
-         feature_write_lock: Arc::default(),
-         config_notification_test_generation: 0,
-         config_notification_test_pending: None,
-@@ -6534,6 +6603,7 @@ pub(super) async fn make_test_app_with_channels() -> (
+         statusline_picker: None,
+         statusline_metrics: Default::default(),
+         provider_writes: HashMap::new(),
+@@ -9339,6 +9368,7 @@ pub(super) async fn make_test_app_with_channels() -> (
  
      (
          Box::new(App {
 +            client_version: "0.0.0",
-             feature_write_lock: Arc::default(),
-             config_notification_test_generation: 0,
-             config_notification_test_pending: None,
-@@ -7505,6 +7575,9 @@ async fn resizing_empty_transcript_schedules_settled_size_recheck() {
+             statusline_picker: None,
+             statusline_metrics: Default::default(),
+             provider_writes: HashMap::new(),
+@@ -10398,6 +10428,9 @@ async fn resizing_empty_transcript_schedules_settled_size_recheck() {
      tui.screen_size_for_event(&TuiEvent::Resize(resized_size))
          .expect("resolve resize event");
      tui.terminal.resize(resized_size).expect("apply event size");
@@ -2302,7 +2465,7 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
      assert!(app.handle_draw_size_change(resized_size, initial_size, &frame_requester));
      tokio::time::sleep(crate::transcript_reflow::TRANSCRIPT_REFLOW_DEBOUNCE).await;
      assert_eq!(
-@@ -8005,6 +8078,7 @@ async fn backtrack_selection_preserves_selected_prompt_and_requests_branch() {
+@@ -11011,6 +11044,7 @@ async fn backtrack_selection_preserves_selected_prompt_and_requests_branch() {
              is_first,
              /*tooltip_override*/ None,
              /*auth_plan*/ None,
@@ -2310,7 +2473,7 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
          )) as Arc<dyn HistoryCell>
      };
  
-@@ -9245,6 +9319,7 @@ async fn replace_chat_widget_reseeds_collab_agent_metadata_for_replay() {
+@@ -12300,6 +12334,7 @@ async fn replace_chat_widget_reseeds_collab_agent_metadata_for_replay() {
      );
  
      let replacement = ChatWidget::new_with_app_event(ChatWidgetInit {
@@ -2318,7 +2481,7 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
          requires_openai_auth: true,
          local_settings: crate::local_settings::LocalSettings::from(&app.config),
          config: app.config.clone(),
-@@ -10345,3 +10420,29 @@ mod navigation_reconnect;
+@@ -13407,3 +13442,29 @@ mod navigation_reconnect;
  
  #[path = "tests/backend_event_tests.rs"]
  mod backend_event_tests;
@@ -2349,18 +2512,18 @@ index a2d219157e81a9e140b07ad5d505a4bbc030b96e..0e65d91ffb725b4a3ab93db5ca31e18b
 +    }
 +}
 diff --git a/codex-rs/tui/src/app/tests/active_reconnect_tests.rs b/codex-rs/tui/src/app/tests/active_reconnect_tests.rs
-index d77c233ba7bc5f60e5922ec17ef2dff2ea461389..1fb3749cc8ec4d21df54b39ff7cbce0f4a60cc55 100644
+index a56a3badc7d5806759ba140ae7c6194633c8fdae..7c9a629081ac98d4bb7388fe7e247ef91ca745f1 100644
 --- a/codex-rs/tui/src/app/tests/active_reconnect_tests.rs
 +++ b/codex-rs/tui/src/app/tests/active_reconnect_tests.rs
-@@ -677,6 +677,7 @@ async fn reconnect_exhaustion_and_unknown_initial_thread_stay_offline() -> Resul
+@@ -676,6 +676,7 @@ async fn reconnect_exhaustion_and_unknown_initial_thread_stay_offline() -> Resul
  async fn reconnect_allows_slow_hydration_but_bounds_a_stalled_server() -> Result<()> {
-     for delay in [15, 150] {
+     for (delay, archived) in [(15, false), (15, true), (150, false)] {
          let (mut app, mut events, _) = make_test_app_with_channels().await;
 +        app.local_settings.tui.show_server_version_notice = true;
          app.config.model = Some("gpt-test".into());
          let listener = TcpListener::bind("127.0.0.1:0").await?;
          let endpoint = crate::RemoteAppServerEndpoint::WebSocket {
-@@ -728,14 +729,8 @@ async fn reconnect_allows_slow_hydration_but_bounds_a_stalled_server() -> Result
+@@ -736,14 +737,8 @@ async fn reconnect_allows_slow_hydration_but_bounds_a_stalled_server() -> Result
              app.begin_reconnect();
              let mut session = crate::start_embedded_app_server_for_picker(&app.config).await?;
              let mut tui = crate::tui::test_support::make_test_tui()?;
@@ -2378,7 +2541,7 @@ index d77c233ba7bc5f60e5922ec17ef2dff2ea461389..1fb3749cc8ec4d21df54b39ff7cbce0f
              app.handle_tui_event(
                  &mut tui,
 diff --git a/codex-rs/tui/src/app/tests/background_exit_tests.rs b/codex-rs/tui/src/app/tests/background_exit_tests.rs
-index 8acf351f4f98f2431d628b8862717735fcb6d125..ef4a7bfd056af3e0cdfb4da02a18f725a9d137cf 100644
+index 736c42cedde27ae430ef4a963fce8c357c4a33be..80dba4aa6d9005e4a09bcad98d8b31f2fec1dbf0 100644
 --- a/codex-rs/tui/src/app/tests/background_exit_tests.rs
 +++ b/codex-rs/tui/src/app/tests/background_exit_tests.rs
 @@ -1,4 +1,5 @@
@@ -2387,7 +2550,7 @@ index 8acf351f4f98f2431d628b8862717735fcb6d125..ef4a7bfd056af3e0cdfb4da02a18f725
  use pretty_assertions::assert_eq;
  
  #[tokio::test]
-@@ -444,9 +445,14 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -490,9 +491,14 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
      // the directory also releases it if the test fails before reaching the exit.
      let running = tempdir()?;
      let running_path = running.path().to_string_lossy();
@@ -2403,7 +2566,7 @@ index 8acf351f4f98f2431d628b8862717735fcb6d125..ef4a7bfd056af3e0cdfb4da02a18f725
              running_path.replace('\'', "''"),
          )
      } else {
-@@ -456,7 +462,11 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -502,7 +508,11 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
          )
      };
      app_server.thread_shell_command(thread_id, command).await?;
@@ -2416,7 +2579,7 @@ index 8acf351f4f98f2431d628b8862717735fcb6d125..ef4a7bfd056af3e0cdfb4da02a18f725
          let mut turn_id = None;
          let mut output = String::new();
          loop {
-@@ -464,6 +474,7 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -510,6 +520,7 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                  .next_event()
                  .await
                  .expect("app-server event stream should remain open");
@@ -2424,7 +2587,7 @@ index 8acf351f4f98f2431d628b8862717735fcb6d125..ef4a7bfd056af3e0cdfb4da02a18f725
              if let codex_app_server_client::AppServerEvent::ServerNotification(notification) =
                  event.event
              {
-@@ -471,13 +482,24 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -517,13 +528,24 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                      ServerNotification::TurnStarted(notification)
                          if notification.thread_id == thread_id.to_string() =>
                      {
@@ -2449,7 +2612,7 @@ index 8acf351f4f98f2431d628b8862717735fcb6d125..ef4a7bfd056af3e0cdfb4da02a18f725
                      ServerNotification::TurnCompleted(notification)
                          if notification.thread_id == thread_id.to_string() =>
                      {
-@@ -493,8 +515,16 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -539,8 +561,16 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
              }
          }
      })
@@ -2469,10 +2632,10 @@ index 8acf351f4f98f2431d628b8862717735fcb6d125..ef4a7bfd056af3e0cdfb4da02a18f725
          thread_id,
          ThreadEventChannel::new_with_session(
 diff --git a/codex-rs/tui/src/app/tests/safety_buffering.rs b/codex-rs/tui/src/app/tests/safety_buffering.rs
-index 8fe1861c74591ed99a4121a73f7f6ebf677d9b12..e196ca529430936f2723ea685b48472fc76affeb 100644
+index ac682acc326e28c49759d8b3f57fe6e950fd7516..c0cefe03382213653b0d2f9d120d1af9f5cf5c00 100644
 --- a/codex-rs/tui/src/app/tests/safety_buffering.rs
 +++ b/codex-rs/tui/src/app/tests/safety_buffering.rs
-@@ -547,7 +547,9 @@ stream_max_retries = 0
+@@ -672,7 +672,9 @@ stream_max_retries = 0
          None
      );
  
@@ -2484,10 +2647,10 @@ index 8fe1861c74591ed99a4121a73f7f6ebf677d9b12..e196ca529430936f2723ea685b48472f
          std::iter::from_fn(|| app_event_rx.try_recv().ok())
              .all(|event| !matches!(event, AppEvent::CodexOp(AppCommand::UserTurn { .. })))
 diff --git a/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs b/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs
-index f7812089cb68682763e0b44d175d7876367bdafa..981934d5bc81caf8d8474135a662953bdfd87dee 100644
+index 1621cdaa47f1bf7458b047bdb4f8b716891ba628..dd96b87047bdbbabc081d79b64e5587c21e0725e 100644
 --- a/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs
 +++ b/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs
-@@ -477,6 +477,29 @@ pub(super) async fn start_recording_realtime_speech_app_server(
+@@ -1628,6 +1628,29 @@ pub(super) async fn start_recording_realtime_speech_app_server(
  }
  
  pub(super) async fn start_recording_app_server_with_realtime_speech(
@@ -2517,7 +2680,7 @@ index f7812089cb68682763e0b44d175d7876367bdafa..981934d5bc81caf8d8474135a662953b
      config: &Config,
      history_capabilities: HistoryCapabilities,
      mut blocked_thread_list: Option<(ThreadId, oneshot::Sender<()>, oneshot::Receiver<()>)>,
-@@ -484,6 +507,7 @@ pub(super) async fn start_recording_app_server_with_realtime_speech(
+@@ -1635,6 +1658,7 @@ pub(super) async fn start_recording_app_server_with_realtime_speech(
      thread_params_mode: crate::app_server_session::ThreadParamsMode,
      realtime_behavior: RealtimeRequestBehavior,
      loader_overrides: LoaderOverrides,
@@ -2525,7 +2688,7 @@ index f7812089cb68682763e0b44d175d7876367bdafa..981934d5bc81caf8d8474135a662953b
  ) -> Result<RecordingAppServer> {
      let state_db =
          crate::init_state_db_for_app_server_target(config, &crate::AppServerTarget::Embedded)
-@@ -515,6 +539,14 @@ pub(super) async fn start_recording_app_server_with_realtime_speech(
+@@ -1666,6 +1690,14 @@ pub(super) async fn start_recording_app_server_with_realtime_speech(
          let mut reject_thread_list = history_capabilities == HistoryCapabilities::ThreadListFails;
          loop {
              let frame = tokio::select! {
@@ -2540,7 +2703,7 @@ index f7812089cb68682763e0b44d175d7876367bdafa..981934d5bc81caf8d8474135a662953b
                  frame = websocket.next() => frame,
                  event = embedded.next_event() => {
                      let Some(event) = event else { break };
-@@ -3194,6 +3226,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
+@@ -4720,6 +4752,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
              /*is_first_event*/ false,
              Some("This is a test announcement".to_string()),
              /*auth_plan*/ None,
@@ -2548,7 +2711,7 @@ index f7812089cb68682763e0b44d175d7876367bdafa..981934d5bc81caf8d8474135a662953b
          )),
      );
      app.enqueue_primary_thread_session(started.session, started.turns)
-@@ -4539,6 +4572,14 @@ async fn changing_directory_preserves_project_trust_permissions_history_and_hook
+@@ -6103,6 +6136,14 @@ async fn change_directory_scenario() -> Result<()> {
              app.enqueue_thread_notification(closed, thread_closed_notification(closed))
                  .await?;
          }
@@ -2564,37 +2727,10 @@ index f7812089cb68682763e0b44d175d7876367bdafa..981934d5bc81caf8d8474135a662953b
          app.change_working_directory(&mut tui, &mut server, failed.clone().abs())
              .await;
 diff --git a/codex-rs/tui/src/app/tests/startup_defaults_tests.rs b/codex-rs/tui/src/app/tests/startup_defaults_tests.rs
-index b964d4519595dea6e0229c4bf4e153d68790d492..928fb77234b9d667de513caa4d4fcd4689df66c0 100644
+index d1c34af4b4117571a900130d373154945144839e..202b6732c0bdf6a436421c2205acfb297f04858f 100644
 --- a/codex-rs/tui/src/app/tests/startup_defaults_tests.rs
 +++ b/codex-rs/tui/src/app/tests/startup_defaults_tests.rs
-@@ -5,6 +5,7 @@ use crate::app::backend_sessions::InitialBackendSessions;
- use crate::app::startup::prepare_fresh_startup_config;
- use crate::app::startup::startup_model;
- use crate::app::startup_bootstrap::bootstrap_server_owned_start;
-+use color_eyre::eyre::WrapErr as _;
- use pretty_assertions::assert_eq;
- 
- fn remote_target() -> AppServerTarget {
-@@ -24,7 +25,8 @@ pub(super) async fn run_startup_for_test(
-     selection: SessionSelection,
-     app_server_target: AppServerTarget,
- ) -> Result<AppExitInfo> {
--    App::run(
-+    // Construct the large startup future outside this helper's poll frame.
-+    boxed_future!(App::run(
-         tui,
-         initial_backends,
-         config.clone(),
-@@ -50,7 +52,7 @@ pub(super) async fn run_startup_for_test(
-         crate::startup_draft::tests::quiet_startup_test_pump(),
-         /*managed_worktree*/ None,
-         /*daemon_cli_executable*/ None,
--    )
-+    ))
-     .await
- }
- 
-@@ -248,10 +250,31 @@ async fn run_until_thread_start(
+@@ -278,7 +278,8 @@ async fn run_until_thread_start(
              }
          }
      })
@@ -2604,101 +2740,26 @@ index b964d4519595dea6e0229c4bf4e153d68790d492..928fb77234b9d667de513caa4d4fcd46
      Ok(())
  }
  
-+async fn start_recording_startup_app_server(
-+    config: &Config,
-+    history_capabilities: HistoryCapabilities,
-+    loader_overrides: LoaderOverrides,
-+) -> Result<(RecordingAppServer, oneshot::Sender<()>)> {
-+    let (stop_proxy, shutdown) = oneshot::channel();
-+    let server = start_recording_app_server_with_shutdown(
-+        config,
-+        history_capabilities,
-+        /*blocked_thread_list*/ None,
-+        /*failed_thread_name*/ None,
-+        crate::app_server_session::ThreadParamsMode::Embedded,
-+        RealtimeRequestBehavior::Forward,
-+        loader_overrides,
-+        Some(shutdown),
-+    )
-+    .await?;
-+    Ok((server, stop_proxy))
-+}
-+
- #[tokio::test]
- async fn fresh_startup_uses_server_defaults_with_explicit_and_managed_precedence() -> Result<()> {
-     for (choice, managed, expected_model, expected_effort, expected_provider) in [
-@@ -695,16 +718,11 @@ async fn fresh_startup_falls_back_only_for_unsupported_config_read() -> Result<(
-             .loader_overrides(LoaderOverrides::without_managed_config_for_tests())
-             .build()
-             .await?;
--        let (mut server, requests, proxy) = start_recording_app_server_with_history(
--            &config,
--            capabilities,
--            /*blocked_thread_list*/ None,
--            /*failed_thread_name*/ None,
--            crate::app_server_session::ThreadParamsMode::Embedded,
--            LoaderOverrides::default(),
--        )
--        .await?;
-+        let ((mut server, requests, proxy), stop_proxy) =
-+            start_recording_startup_app_server(&config, capabilities, LoaderOverrides::default())
-+                .await?;
-         let bootstrap = server.bootstrap(&config).await?;
-+        let retained_client = server.request_handle();
-         run_until_thread_start(server, config, bootstrap, &requests).await?;
-         let starts = recorded_params(&requests, "thread/start");
-         assert_eq!(starts.len(), 1);
-@@ -715,7 +733,12 @@ async fn fresh_startup_falls_back_only_for_unsupported_config_read() -> Result<(
-             ),
-             (&serde_json::Value::Null, &serde_json::Value::Null)
-         );
--        tokio::time::timeout(Duration::from_secs(/*secs*/ 15), proxy).await???;
-+        // Proxy cleanup must not depend on all client request handles being dropped.
-+        let _ = stop_proxy.send(());
-+        tokio::time::timeout(Duration::from_secs(/*secs*/ 15), proxy)
-+            .await
-+            .wrap_err("recording proxy did not finish explicit shutdown")???;
-+        drop(retained_client);
-     }
-     Ok(())
- }
-@@ -745,12 +768,9 @@ async fn startup_reads_server_defaults_before_starting_thread() -> Result<()> {
-     let mut server_config = config.clone();
-     server_config.codex_home = server_home.path().to_path_buf().abs();
-     server_config.sqlite = SqliteConfig::new_for_testing(server_home.path().abs());
--    let (mut server, requests, proxy) = start_recording_app_server_with_history(
-+    let ((mut server, requests, proxy), stop_proxy) = start_recording_startup_app_server(
-         &server_config,
-         HistoryCapabilities::Current,
--        /*blocked_thread_list*/ None,
--        /*failed_thread_name*/ None,
--        crate::app_server_session::ThreadParamsMode::Embedded,
-         LoaderOverrides {
-             user_config_path: Some(server_home.path().join("config.toml").abs()),
-             ..LoaderOverrides::without_managed_config_for_tests()
-@@ -758,6 +778,7 @@ async fn startup_reads_server_defaults_before_starting_thread() -> Result<()> {
+@@ -878,6 +879,7 @@ async fn startup_with_server_defaults() -> Result<()> {
      )
      .await?;
      let bootstrap = server.bootstrap(&config).await?;
-+    let retained_client = server.request_handle();
++    let retained_client = server.request_view();
      run_until_thread_start(server, config, bootstrap, &requests).await?;
      {
          let recorded = requests.lock().expect("request recorder lock");
-@@ -781,7 +802,11 @@ async fn startup_reads_server_defaults_before_starting_thread() -> Result<()> {
+@@ -901,7 +903,9 @@ async fn startup_with_server_defaults() -> Result<()> {
          ),
          (&serde_json::Value::Null, &serde_json::Value::Null),
      );
--    tokio::time::timeout(Duration::from_secs(/*secs*/ 15), proxy).await???;
-+    let _ = stop_proxy.send(());
-+    tokio::time::timeout(Duration::from_secs(/*secs*/ 15), proxy)
-+        .await
-+        .wrap_err("recording proxy did not finish explicit shutdown")???;
++    // Recorder cleanup must not depend on all request views being dropped.
+     stop_interrupted_startup_recorder(proxy).await?;
 +    drop(retained_client);
      Ok(())
  }
  
 diff --git a/codex-rs/tui/src/app/tests/startup_frame_tests.rs b/codex-rs/tui/src/app/tests/startup_frame_tests.rs
-index 9fe4a7663bdbd4555fd1d4679dd56bd55f517514..a0aa6e9d136206261f08b1fd6a94fc5292946253 100644
+index 9e484afda9f20fcde68fc787da18641e7b945016..94fe1c3a4854bb86548923a54ad6139a7d769f6a 100644
 --- a/codex-rs/tui/src/app/tests/startup_frame_tests.rs
 +++ b/codex-rs/tui/src/app/tests/startup_frame_tests.rs
 @@ -31,6 +31,7 @@ async fn owned_startup_hides_tip_in_transcript() -> Result<()> {
@@ -2710,10 +2771,10 @@ index 9fe4a7663bdbd4555fd1d4679dd56bd55f517514..a0aa6e9d136206261f08b1fd6a94fc52
      app.transcript_cells = vec![
          Arc::new(session_info),
 diff --git a/codex-rs/tui/src/app/tests/startup_warnings_tests.rs b/codex-rs/tui/src/app/tests/startup_warnings_tests.rs
-index 8cd33f21d27df8dfd7488a84f2c5495601d041d9..53ff0eaca35c2018dd653871af1b054574fb7366 100644
+index da0ee539a6f5d2642474e67faa7bb84b382149c3..eb90b80e2d9edb1fd4dfc702cc5928912092b591 100644
 --- a/codex-rs/tui/src/app/tests/startup_warnings_tests.rs
 +++ b/codex-rs/tui/src/app/tests/startup_warnings_tests.rs
-@@ -28,6 +28,7 @@ fn insert_splash(app: &mut App, tui: &mut tui::Tui) {
+@@ -30,6 +30,7 @@ fn insert_splash(app: &mut App, tui: &mut tui::Tui) {
              /*is_first_event*/ false,
              /*tooltip_override*/ None,
              /*auth_plan*/ None,
@@ -2722,10 +2783,10 @@ index 8cd33f21d27df8dfd7488a84f2c5495601d041d9..53ff0eaca35c2018dd653871af1b0545
      );
  }
 diff --git a/codex-rs/tui/src/app/turn_tips_tests.rs b/codex-rs/tui/src/app/turn_tips_tests.rs
-index 8d79bdf06a4ab960a0ab42f7a832ecea01e9d0ba..cbfb338cad92f3abc1405f0171dc496eab6463fe 100644
+index e14395e89a0106808ad31512b0843fc6609a2cd4..a4d1b9882ea0be82bf934a4a7f113d3f9ef1bbb5 100644
 --- a/codex-rs/tui/src/app/turn_tips_tests.rs
 +++ b/codex-rs/tui/src/app/turn_tips_tests.rs
-@@ -282,7 +282,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
+@@ -290,7 +290,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
              assert_eq!(app.turn_tips.completions_shown, usize::from(!working));
          }
          if !working && shown {
@@ -2735,10 +2796,10 @@ index 8d79bdf06a4ab960a0ab42f7a832ecea01e9d0ba..cbfb338cad92f3abc1405f0171dc496e
                  let (row, line) = screen
                      .lines()
 diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
-index 2adc3036ae932a2cf873062c13b2775da3c8333a..72ac12a11dcb25be0ba7acc7fec69159e8d121da 100644
+index e49a439619cd95732ebb72b78009ce1f22c8ab0f..f054b8b803f0b5b54b0d38793e1d15b12cfd7e60 100644
 --- a/codex-rs/tui/src/app_event.rs
 +++ b/codex-rs/tui/src/app_event.rs
-@@ -1632,6 +1632,19 @@ pub(crate) enum AppEvent {
+@@ -1901,6 +1901,19 @@ pub(crate) enum AppEvent {
      /// Launch the external editor after a normal draw has completed.
      LaunchExternalEditor,
  
@@ -2759,10 +2820,18 @@ index 2adc3036ae932a2cf873062c13b2775da3c8333a..72ac12a11dcb25be0ba7acc7fec69159
      StatusLineBranchUpdated {
          cwd: PathBuf,
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bottom_pane/chat_composer.rs
-index aa50df3dcea93c426add2323870102f9eb249f1d..726b1c163b49c4e1ca8b137f84175813d173fc55 100644
+index 2bb5b7d129348f1c25ad9ba37f2905a85b4e7693..1f723798f3b62749f0e571597a30d89455245f2f 100644
 --- a/codex-rs/tui/src/bottom_pane/chat_composer.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer.rs
-@@ -620,6 +620,8 @@ impl ChatComposerConfig {
+@@ -381,6 +381,7 @@ use super::footer::footer_height;
+ use super::footer::footer_hint_items_width;
+ use super::footer::footer_line_width;
+ use super::footer::inset_footer_hint_area;
++use super::footer::max_left_width_for_right;
+ use super::footer::passive_footer_status_line;
+ use super::footer::render_context_right;
+ use super::footer::render_footer_from_props;
+@@ -655,6 +656,8 @@ impl ChatComposerConfig {
  }
  
  pub(crate) struct ChatComposer {
@@ -2771,16 +2840,16 @@ index aa50df3dcea93c426add2323870102f9eb249f1d..726b1c163b49c4e1ca8b137f84175813
      draft: DraftState,
      popups: PopupState,
      pub(super) mention_usage: MentionUsage,
-@@ -760,6 +762,8 @@ impl ChatComposer {
+@@ -807,6 +810,8 @@ impl ChatComposer {
              app_event_tx,
              history: ChatComposerHistory::new(),
              command_center_enabled: false,
 +            command_width_enabled: false,
 +            command_width: std::cell::Cell::new(None),
-             footer: FooterState {
+             footer: Box::new(FooterState {
                  quit_shortcut_expires_at: None,
                  quit_shortcut_key: key_hint::ctrl(KeyCode::Char('c')),
-@@ -864,6 +868,38 @@ impl ChatComposer {
+@@ -917,6 +922,40 @@ impl ChatComposer {
          self.frame_requester = Some(frame_requester);
      }
  
@@ -2804,10 +2873,12 @@ index aa50df3dcea93c426add2323870102f9eb249f1d..726b1c163b49c4e1ca8b137f84175813
 +            return;
 +        }
 +        // Let the existing footer builder account for the agent and shortcut
-+        // suffixes, using an empty command as the left-hand content.
++        // suffixes. A nonempty probe includes separators that an empty line omits.
 +        let mut suffix_props = props.clone();
-+        suffix_props.status_line_value = Some(Line::default());
-+        let suffix = passive_footer_status_line(&suffix_props).map_or(0, |line| line.width());
++        suffix_props.status_line_value = Some(Line::from("X").into());
++        let suffix = passive_footer_status_line(&suffix_props)
++            .and_then(|status| status.as_native().map(|line| line.width().saturating_sub(1)))
++            .unwrap_or(0);
 +        let measured = Some((viewport, usize::from(width).saturating_sub(suffix)));
 +        if self.command_width.replace(measured) != measured
 +            && let Some(requester) = &self.frame_requester
@@ -2819,18 +2890,31 @@ index aa50df3dcea93c426add2323870102f9eb249f1d..726b1c163b49c4e1ca8b137f84175813
      /// Records the effective reasoning tier, captures the outgoing status
      /// line, and queues the one-shot effects for a genuine Max/Ultra change
      /// after the initial baseline.
-@@ -4778,6 +4814,28 @@ impl ChatComposer {
+@@ -4746,6 +4785,13 @@ impl ChatComposer {
+             popup: popup_rect,
+             footer: footer_rect,
+         } = self.layout_with_options(area, options);
++        // Upstream status areas are already inset. The command renderer applies
++        // its own existing footer inset and records the full viewport width.
++        let status = if self.command_width_enabled {
++            Rect { x: area.x, width: area.width, ..status }
++        } else {
++            status
++        };
+         self.render_status_surface(status, buf, options);
+         if self.popups.active.is_above_composer()
+             && options.command_popup_placement != CommandPopupPlacement::Hidden
+@@ -4874,6 +4920,27 @@ impl ChatComposer {
                              Some(self.right_footer_line_with_context())
                          };
                      let right_width = right_line.as_ref().map(|l| l.width() as u16).unwrap_or(0);
-+                    if self.status_surface_height(options) == 0 {
++                    if self.status_surface_height(hint_rect.as_size(), options) == 0 {
 +                        // Capacity is the largest command the existing layout
 +                        // can fit, where its normal full-to-compact mode switch
 +                        // has occurred. Short lines retain their full mode hint.
 +                        let capacity_right_width = if status_line_active
 +                            && self.footer.side_conversation_context_label.is_none()
 +                            && self.shell_mode_footer_line().is_none()
-+                            && !transition_active
 +                        {
 +                            self.mode_indicator_line(false)
 +                                .map_or(0, |line| line.width() as u16)
@@ -2845,14 +2929,14 @@ index aa50df3dcea93c426add2323870102f9eb249f1d..726b1c163b49c4e1ca8b137f84175813
 +                        };
 +                        self.record_command_width(area.width, width, &footer_props);
 +                    }
-                     if status_line_active
-                         && let Some(max_left) = max_left_width_for_right(hint_rect, right_width)
-                         && left_width > max_left
+                     let can_show_left_and_context =
+                         can_show_left_with_context(hint_rect, left_width, right_width);
+                     let has_override =
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/reconnect_tests.rs b/codex-rs/tui/src/bottom_pane/chat_composer/reconnect_tests.rs
-index 66dc657c71d3b60efe85745dca250ea543bccbc6..165f0d82f8e82f054c2cc37243103d08e5a2f591 100644
+index e41254696f2286707b3c4cc7b4da40dba12e5a41..d54a999924be7a4b1068af2669bcb705c190eaf6 100644
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/reconnect_tests.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/reconnect_tests.rs
-@@ -139,7 +139,6 @@ fn unavailable_thread_dispatches_recovery_and_local_commands() {
+@@ -189,7 +189,6 @@ fn unavailable_thread_dispatches_recovery_and_local_commands() {
          SlashCommand::Status,
          SlashCommand::DebugConfig,
          SlashCommand::Pwd,
@@ -2860,9 +2944,9 @@ index 66dc657c71d3b60efe85745dca250ea543bccbc6..165f0d82f8e82f054c2cc37243103d08
          SlashCommand::Copy,
          SlashCommand::Raw,
      ] {
-@@ -154,6 +153,28 @@ fn unavailable_thread_dispatches_recovery_and_local_commands() {
-         );
-         assert_eq!(composer.current_text(), "");
+@@ -318,6 +317,28 @@ fn unavailable_thread_vim_escape_and_search_keep_popup_closed() {
+         assert!(composer.draft.textarea.vim_query().is_some());
+         assert!(matches!(composer.popups.active, ActivePopup::None));
      }
 +
 +    let commands = crate::slash_command::built_in_slash_commands();
@@ -2890,13 +2974,86 @@ index 66dc657c71d3b60efe85745dca250ea543bccbc6..165f0d82f8e82f054c2cc37243103d08
  
  #[test]
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs b/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs
-index 60ee2e0fa9cf2662796eb50c1887bb3f11ee8f18..f8366415869e1da510045bfd50cb77b50584a2c6 100644
+index 1f11189a9f1c2e0f2aa183d42e2908a7d6277929..b0297d35e6a3f8f510e7955a1c5c87bf4de7e722 100644
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs
-@@ -61,6 +61,14 @@ impl ChatComposer {
-             .map_or(/*default*/ 0, |line| line.width() as u16);
-         let width = max_left_width_for_right(area, right_width)
-             .unwrap_or_else(|| inset_footer_hint_area(area).width);
+@@ -3,7 +3,9 @@
+ //! Shortcut help grows above the input, preserving status and close rows below it even when clipped.
+ 
+ use super::*;
++use crate::bottom_pane::footer::max_left_width_for_right;
+ use crate::bottom_pane::footer::status_line_right_indicator_line;
++use crate::line_truncation::truncate_line_with_ellipsis_if_overflow;
+ use ratatui::layout::Size;
+ 
+ impl ChatComposer {
+@@ -74,6 +76,10 @@ impl ChatComposer {
+         mut bounds: Size,
+         options: ComposerRenderOptions<'_>,
+     ) -> u16 {
++        // Command output keeps its existing single-row contract and clipping budget.
++        if self.command_width_enabled {
++            return u16::from(self.footer.status_line_enabled);
++        }
+         let focus = options.status_line_focus();
+         if focus == StatusLineFocus::Focused && self.active_status_transition().is_some() {
+             bounds.height = bounds.height.min(1);
+@@ -137,6 +143,10 @@ impl ChatComposer {
+         if area.is_empty() {
+             return;
+         }
++        if self.command_width_enabled {
++            self.render_command_status_surface(area, buf, options);
++            return;
++        }
+         let focus = options.status_line_focus();
+         self.with_status_surface_content(focus, |status| {
+             if focus == StatusLineFocus::Focused
+@@ -154,6 +164,81 @@ impl ChatComposer {
+             }
+         });
+     }
++
++    fn render_command_status_surface(
++        &self,
++        area: Rect,
++        buf: &mut Buffer,
++        options: ComposerRenderOptions<'_>,
++    ) {
++        let mut props = self.footer_props();
++        let show_cycle_hint = !props.is_task_running
++            && !self.blocks_direct_input
++            && self.draft.input_enabled
++            && !self.popup_active()
++            && matches!(
++                props.mode,
++                FooterMode::ComposerEmpty | FooterMode::ComposerHasDraft
++            )
++            && options.footer.is_none_or(|footer| !footer.is_interactive);
++        // Persistent context is independent of help, queue, search, and quit modes.
++        props.mode = FooterMode::ComposerHasDraft;
++        props.is_task_running = false;
++        let line = passive_footer_status_line(&props)
++            .and_then(|status| status.as_native().cloned());
++        let full = self.mode_indicator_line(show_cycle_hint);
++        let left_width = line
++            .as_ref()
++            .map_or(/*default*/ 0, |line| line.width() as u16);
++        let full_width = full
++            .as_ref()
++            .map_or(/*default*/ 0, |line| line.width() as u16);
++        let right = if full_width <= inset_footer_hint_area(area).width
++            && can_show_left_with_context(area, left_width, full_width)
++        {
++            full
++        } else {
++            self.mode_indicator_line(/*show_cycle_hint*/ false)
++        };
++        let right_width = right
++            .as_ref()
++            .map_or(/*default*/ 0, |line| line.width() as u16);
++        let width = max_left_width_for_right(area, right_width)
++            .unwrap_or_else(|| inset_footer_hint_area(area).width);
 +        // Measure the maximum command capacity of the same compact-mode layout
 +        // used when a longer line no longer fits with the full cycle hint.
 +        let compact_width = self
@@ -2905,9 +3062,35 @@ index 60ee2e0fa9cf2662796eb50c1887bb3f11ee8f18..f8366415869e1da510045bfd50cb77b5
 +        let command_width = max_left_width_for_right(area, compact_width)
 +            .unwrap_or_else(|| inset_footer_hint_area(area).width);
 +        self.record_command_width(area.width, command_width, &props);
-         let transition = self
-             .effort_status_line_transition
-             .as_ref()
++        let transition = self
++            .effort_status_line_transition
++            .as_ref()
++            .filter(|transition| !transition.is_finished());
++        let line = if let Some(transition) = transition {
++            transition.render_line(line, width)
++        } else {
++            line
++        };
++        if let Some(line) = line {
++            render_footer_line(
++                area,
++                buf,
++                truncate_line_with_ellipsis_if_overflow(line.line, usize::from(width)),
++            );
++        }
++        if let Some(right) = right {
++            render_context_right(area, buf, &right);
++        }
++        if transition.is_some()
++            && let Some(frame_requester) = &self.frame_requester
++        {
++            frame_requester.schedule_frame_in(EFFORT_STATUS_LINE_FRAME_TICK);
++        }
++    }
++
+ }
+ 
+ impl ComposerRenderOptions<'_> {
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/vim_search_tests.rs b/codex-rs/tui/src/bottom_pane/chat_composer/vim_search_tests.rs
 index e52d2bd1847a3d331f47ae0a5588b98c4552c839..c7aa9117dc2b824cb3684e6edcbbcd1652ba6b5f 100644
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/vim_search_tests.rs
@@ -2956,10 +3139,10 @@ index 93a89e810f693bd38f88dd8960d05d85edc0e007..bff4edcc8c240f1212379f4a7774c2eb
      pub(crate) fn command(&self) -> &str {
          match self {
 diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/mod.rs
-index 5e4dee0ff5220ffbfcd92f88be3320ef2cd0e7d1..1276845e5c88bc5914989f45a6aae27a27b8db3b 100644
+index b65afed03032e7939b07a0addf02dc140d117571..7c129609c9078cd5420ed0213e99c38d99a10331 100644
 --- a/codex-rs/tui/src/bottom_pane/mod.rs
 +++ b/codex-rs/tui/src/bottom_pane/mod.rs
-@@ -2591,6 +2591,18 @@ impl BottomPane {
+@@ -2668,6 +2668,18 @@ impl BottomPane {
          }
      }
  
@@ -2978,11 +3161,107 @@ index 5e4dee0ff5220ffbfcd92f88be3320ef2cd0e7d1..1276845e5c88bc5914989f45a6aae27a
      pub(crate) fn set_luna_reserve_active(&mut self, active: bool) {
          if self.composer.set_luna_reserve_active(active) {
              self.request_redraw();
+diff --git a/codex-rs/tui/src/bottom_pane/status_line.rs b/codex-rs/tui/src/bottom_pane/status_line.rs
+index 76109b748a55a6261a859ab61a422f461b0162d8..2a9c94e72016ebc2bccc9fcf4bb4ee07bc779365 100644
+--- a/codex-rs/tui/src/bottom_pane/status_line.rs
++++ b/codex-rs/tui/src/bottom_pane/status_line.rs
+@@ -1,4 +1,5 @@
+ //! Measure and paint native and extension status lines within the caller's content rectangle.
++//! Command lines retain their single-row presentation when captured or cloned.
+ 
+ use crate::line_truncation::truncate_line_with_ellipsis;
+ use crate::render::highlight::with_syntax_theme;
+@@ -29,7 +30,10 @@ pub(crate) enum StatusLineFocus {
+ 
+ /// A status line and the cached layout for its content.
+ #[derive(Clone, Debug, PartialEq)]
+-pub(crate) struct StatusLine(StatusContent);
++pub(crate) struct StatusLine {
++    content: StatusContent,
++    single_row: bool,
++}
+ 
+ #[derive(Clone, Debug, PartialEq)]
+ enum StatusContent {
+@@ -84,15 +88,19 @@ impl<C: PartialEq, L> PartialEq for CachedLayout<C, L> {
+ 
+ impl From<UiTree> for StatusLine {
+     fn from(tree: UiTree) -> Self {
+-        Self(StatusContent::Extension(CachedLayout::new(Arc::new(
+-            tree.prepare(),
+-        ))))
++        Self {
++            content: StatusContent::Extension(CachedLayout::new(Arc::new(tree.prepare()))),
++            single_row: false,
++        }
+     }
+ }
+ 
+ impl From<HyperlinkLine> for StatusLine {
+     fn from(line: HyperlinkLine) -> Self {
+-        Self(StatusContent::Native(CachedLayout::new(Box::new(line))))
++        Self {
++            content: StatusContent::Native(CachedLayout::new(Box::new(line))),
++            single_row: false,
++        }
+     }
+ }
+ 
+@@ -109,19 +117,29 @@ impl From<&'static str> for StatusLine {
+ }
+ 
+ impl StatusLine {
++    pub(crate) fn from_command(line: Line<'static>) -> Self {
++        Self {
++            single_row: true,
++            ..Self::from(line)
++        }
++    }
++
+     pub(crate) fn as_native(&self) -> Option<&HyperlinkLine> {
+-        match &self.0 {
++        match &self.content {
+             StatusContent::Native(native) => Some(&native.content),
+             StatusContent::Extension(_) => None,
+         }
+     }
+ 
+     /// Measure within the space available for content after the caller applies padding.
+-    pub(crate) fn height(&self, bounds: Size) -> u16 {
++    pub(crate) fn height(&self, mut bounds: Size) -> u16 {
++        if self.single_row {
++            bounds.height = bounds.height.min(1);
++        }
+         if bounds.width == 0 || bounds.height == 0 {
+             return 0;
+         }
+-        match &self.0 {
++        match &self.content {
+             StatusContent::Native(native) => wrapped_rows(native, bounds).map_or_else(
+                 || u16::from(native.content.width() > 0),
+                 |rows| rows.len().max(1).min(usize::from(bounds.height)) as u16,
+@@ -133,11 +151,14 @@ impl StatusLine {
+     }
+ 
+     /// Paint within the final content rectangle after the caller applies padding.
+-    pub(crate) fn render(&self, area: Rect, buf: &mut Buffer, focus: StatusLineFocus) {
++    pub(crate) fn render(&self, mut area: Rect, buf: &mut Buffer, focus: StatusLineFocus) {
++        if self.single_row {
++            area.height = area.height.min(1);
++        }
+         if area.is_empty() {
+             return;
+         }
+-        match &self.0 {
++        match &self.content {
+             StatusContent::Native(native) => {
+                 let wrapped = wrapped_rows(native, area.as_size());
+                 let rows = wrapped
 diff --git a/codex-rs/tui/src/chatwidget.rs b/codex-rs/tui/src/chatwidget.rs
-index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff1db0506f 100644
+index bbc8ca19fdc8b36d0c79e813a1bf0d0e9afdd5a7..91b13cd614f789e7c673f8470d670a67b4fece33 100644
 --- a/codex-rs/tui/src/chatwidget.rs
 +++ b/codex-rs/tui/src/chatwidget.rs
-@@ -339,6 +339,10 @@ pub(crate) use self::permissions_menu::auto_review_available;
+@@ -341,6 +341,10 @@ pub(crate) use self::permissions_menu::auto_review_available;
  pub(crate) use self::permissions_menu::cyber_model_approval_reviewer;
  mod backend_banners;
  mod compaction;
@@ -2993,7 +3272,7 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
  mod luna_reserve_model;
  mod luna_reserve_return;
  mod security_setup;
-@@ -472,6 +476,7 @@ const DEFAULT_STATUS_LINE_ITEMS: [&str; 3] = ["model-with-reasoning", "current-d
+@@ -484,6 +488,7 @@ const DEFAULT_STATUS_LINE_ITEMS: [&str; 3] = ["model-with-reasoning", "current-d
  
  /// Common initialization parameters shared by all `ChatWidget` constructors.
  pub(crate) struct ChatWidgetInit {
@@ -3001,7 +3280,7 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
      pub(crate) config: Config,
      pub(crate) local_settings: crate::local_settings::LocalSettings,
      pub(crate) frame_requester: FrameRequester,
-@@ -521,6 +526,7 @@ pub(crate) enum ExternalEditorState {
+@@ -533,6 +538,7 @@ pub(crate) enum ExternalEditorState {
  /// (which view gets Ctrl+C), while `ChatWidget` owns process-level decisions such as interrupting
  /// active work, arming the double-press quit shortcut, and requesting shutdown-first exit.
  pub(crate) struct ChatWidget {
@@ -3009,7 +3288,7 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
      pub(crate) empty_state_animation:
          std::cell::RefCell<crate::empty_state_animation::EmptyStateAnimation>,
      pub(crate) daybreak_enabled: bool,
-@@ -741,6 +747,7 @@ pub(crate) struct ChatWidget {
+@@ -766,6 +772,7 @@ pub(crate) struct ChatWidget {
      session_network_proxy: Option<SessionNetworkProxyRuntime>,
      // Shared latch so we only warn once about invalid status-line item IDs.
      status_line_invalid_items_warned: Arc<AtomicBool>,
@@ -3017,7 +3296,7 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
      // Shared latch so we only warn once about invalid terminal-title item IDs.
      terminal_title_invalid_items_warned: Arc<AtomicBool>,
      // Last terminal title emitted, to avoid writing duplicate OSC updates.
-@@ -1141,6 +1148,7 @@ impl ChatWidget {
+@@ -1179,6 +1186,7 @@ impl ChatWidget {
                  self.bottom_pane
                      .set_context_window(/*percent*/ None, /*used_tokens*/ None);
                  self.token_info = None;
@@ -3025,7 +3304,7 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
              }
          }
      }
-@@ -1153,6 +1161,7 @@ impl ChatWidget {
+@@ -1190,6 +1198,7 @@ impl ChatWidget {
          let used_tokens = self.context_used_tokens(&info, percent.is_some());
          self.bottom_pane.set_context_window(percent, used_tokens);
          self.token_info = Some(info);
@@ -3033,15 +3312,15 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
      }
  
      fn context_remaining_percent(&self, info: &TokenUsageInfo) -> Option<i64> {
-@@ -1188,6 +1197,7 @@ impl ChatWidget {
+@@ -1225,6 +1234,7 @@ impl ChatWidget {
      }
  
      pub(crate) fn pre_draw_tick(&mut self) {
 +        self.status_line_command_pre_draw();
          self.update_due_hook_visibility();
          self.schedule_hook_timer_if_needed();
-         self.bottom_pane.pre_draw_tick();
-@@ -1537,13 +1547,21 @@ impl ChatWidget {
+         self.tick_rate_limit_recovery_prompt(Instant::now());
+@@ -1576,13 +1586,21 @@ impl ChatWidget {
      }
  
      /// Build a placeholder header cell while the session is configuring.
@@ -3064,7 +3343,7 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
              )
              .with_yolo_mode(history_cell::is_yolo_mode(config)),
          )
-@@ -1730,6 +1748,9 @@ impl ChatWidget {
+@@ -1769,6 +1787,9 @@ impl ChatWidget {
      pub(crate) fn on_terminal_resize(&mut self, width: u16) {
          let had_rendered_width = self.last_rendered_width.get().is_some();
          self.last_rendered_width.set(Some(width));
@@ -3074,20 +3353,20 @@ index 68868be0c7d48ee0fc1160863ffb39976ee8eb9d..ee9a6c838dcf099c4b26d0b4002b0eff
          let stream_width = self.current_stream_width(/*reserved_cols*/ 2);
          let plan_stream_width = self.current_stream_width(/*reserved_cols*/ 4);
          if let Some(controller) = self.stream_controller.as_mut() {
-@@ -2092,6 +2113,8 @@ fn has_websocket_timing_metrics(summary: RuntimeMetricsSummary) -> bool {
+@@ -2132,6 +2153,8 @@ fn has_websocket_timing_metrics(summary: RuntimeMetricsSummary) -> bool {
  
  impl Drop for ChatWidget {
      fn drop(&mut self) {
 +        // Detach the task while closing its input, so it awaits owned cleanup.
 +        drop(self.stop_status_line_command());
-         if self.realtime_conversation.handle.is_some()
-             && let Some(thread_id) = self.thread_id
-         {
+         let had_live_peer = self.realtime_conversation.handle.is_some();
+         if let Some(thread_id) = self.reset_realtime_conversation()
+             && had_live_peer
 diff --git a/codex-rs/tui/src/chatwidget/constructor.rs b/codex-rs/tui/src/chatwidget/constructor.rs
-index 7b2d08c691ff0a798169ec230aaab16f03da1586..7afe8bb6b57b7f1035fedcd62210d32550c19474 100644
+index 1e4a4cd4ab0fcb1632e115beac6c5a88123bf562..64dac9e446623ec0f5c1d48b412dd07120450645 100644
 --- a/codex-rs/tui/src/chatwidget/constructor.rs
 +++ b/codex-rs/tui/src/chatwidget/constructor.rs
-@@ -12,6 +12,7 @@ impl ChatWidget {
+@@ -14,6 +14,7 @@ impl ChatWidget {
          codex_op_target: CodexOpTarget,
      ) -> Self {
          let ChatWidgetInit {
@@ -3095,7 +3374,7 @@ index 7b2d08c691ff0a798169ec230aaab16f03da1586..7afe8bb6b57b7f1035fedcd62210d325
              config,
              local_settings,
              frame_requester,
-@@ -64,7 +65,7 @@ impl ChatWidget {
+@@ -66,7 +67,7 @@ impl ChatWidget {
          };
  
          let empty_state_animation = crate::empty_state_animation::EmptyStateAnimation::default();
@@ -3103,8 +3382,8 @@ index 7b2d08c691ff0a798169ec230aaab16f03da1586..7afe8bb6b57b7f1035fedcd62210d325
 +        let header = Self::placeholder_session_header_cell_with_version(&config, client_version);
          let active_cell = Some(header);
  
-         let current_cwd = Some(config.cwd.to_path_buf());
-@@ -97,6 +98,7 @@ impl ChatWidget {
+         let current_cwd = PathUri::from_abs_path(&config.cwd);
+@@ -108,6 +109,7 @@ impl ChatWidget {
          );
          let config_panel_tui = local_settings.tui.clone();
          let mut widget = Self {
@@ -3112,7 +3391,7 @@ index 7b2d08c691ff0a798169ec230aaab16f03da1586..7afe8bb6b57b7f1035fedcd62210d325
              empty_state_animation: std::cell::RefCell::new(empty_state_animation),
              daybreak_enabled: false,
              app_event_tx: app_event_tx.clone(),
-@@ -268,6 +270,7 @@ impl ChatWidget {
+@@ -295,6 +297,7 @@ impl ChatWidget {
              instruction_source_paths: Vec::new(),
              session_network_proxy: None,
              status_line_invalid_items_warned,
@@ -3121,10 +3400,10 @@ index 7b2d08c691ff0a798169ec230aaab16f03da1586..7afe8bb6b57b7f1035fedcd62210d325
              last_terminal_title: None,
              last_terminal_title_requires_action: false,
 diff --git a/codex-rs/tui/src/chatwidget/protocol.rs b/codex-rs/tui/src/chatwidget/protocol.rs
-index be7da50c038199528746c0b2287fd225198cd1c0..6b298573242bf23a9cdb1c5a3b71e1105d472ba2 100644
+index 937c51d31c4917baa2226c5660552049faf42379..7b9131723aef5f104fc162925d4cc15e96bd9b60 100644
 --- a/codex-rs/tui/src/chatwidget/protocol.rs
 +++ b/codex-rs/tui/src/chatwidget/protocol.rs
-@@ -95,6 +95,14 @@ impl ChatWidget {
+@@ -111,6 +111,14 @@ impl ChatWidget {
                      self.on_modal_or_popup_closed();
                  }
                  self.safety_recourse = None;
@@ -3139,7 +3418,7 @@ index be7da50c038199528746c0b2287fd225198cd1c0..6b298573242bf23a9cdb1c5a3b71e110
                  if from_replay {
                      self.restore_realtime_transcripts_before_turn(&notification.turn.id);
                  } else {
-@@ -212,6 +220,14 @@ impl ChatWidget {
+@@ -236,6 +244,14 @@ impl ChatWidget {
                  self.on_hook_completed(notification.run);
              }
              ServerNotification::Error(notification) => {
@@ -3153,11 +3432,11 @@ index be7da50c038199528746c0b2287fd225198cd1c0..6b298573242bf23a9cdb1c5a3b71e110
 +                }
                  if notification.will_retry {
                      if !from_replay {
-                         self.on_stream_error(
-@@ -437,6 +453,17 @@ impl ChatWidget {
-         notification: TurnCompletedNotification,
-         replay_kind: Option<ReplayKind>,
-     ) {
+                         let error = notification.error;
+@@ -479,6 +495,17 @@ impl ChatWidget {
+         {
+             self.turn_lifecycle.admitted_turn_id = None;
+         }
 +        if replay_kind.is_none()
 +            && matches!(
 +                notification.turn.status,
@@ -3172,7 +3451,7 @@ index be7da50c038199528746c0b2287fd225198cd1c0..6b298573242bf23a9cdb1c5a3b71e110
          // User-message dedupe only suppresses the app-server echo of a prompt
          // this TUI already rendered locally. Once that turn ends, another
          // client can submit the same text and it still needs its own user cell.
-@@ -609,6 +636,13 @@ impl ChatWidget {
+@@ -665,6 +692,13 @@ impl ChatWidget {
              ThreadItemPayload::ContextCompaction { id }
                  if !matches!(replay_kind, Some(ReplayKind::ResumeInitialMessages)) =>
              {
@@ -3187,10 +3466,10 @@ index be7da50c038199528746c0b2287fd225198cd1c0..6b298573242bf23a9cdb1c5a3b71e110
                  let elapsed = if replay_kind == Some(ReplayKind::ThreadSnapshot) {
                      let elapsed_ms = chrono::Utc::now()
 diff --git a/codex-rs/tui/src/chatwidget/session_flow.rs b/codex-rs/tui/src/chatwidget/session_flow.rs
-index a1ff412d4d50995912ed5b96cf02fcf1bee24ff5..a9f9a7a18eae675e2551ae22a2f7fcca0020e837 100644
+index 5bd2a515f54d32cd3080b028137a4597c8c9f828..a7993fa709c2fb86497d25ec72c9d8c231bcb980 100644
 --- a/codex-rs/tui/src/chatwidget/session_flow.rs
 +++ b/codex-rs/tui/src/chatwidget/session_flow.rs
-@@ -71,6 +71,7 @@ impl ChatWidget {
+@@ -75,6 +75,7 @@ impl ChatWidget {
          display: SessionConfiguredDisplay,
          fork_parent_title: Option<String>,
      ) {
@@ -3198,7 +3477,7 @@ index a1ff412d4d50995912ed5b96cf02fcf1bee24ff5..a9f9a7a18eae675e2551ae22a2f7fcca
          self.windows_sandbox_host =
              if !self.windows_sandbox_local_server && self.remote_connection.is_some() {
                  crate::app::WindowsSandboxHost::Remote
-@@ -241,6 +242,7 @@ impl ChatWidget {
+@@ -267,6 +268,7 @@ impl ChatWidget {
                  self.show_welcome_banner,
                  startup_tooltip_override,
                  self.plan_type,
@@ -3207,10 +3486,10 @@ index a1ff412d4d50995912ed5b96cf02fcf1bee24ff5..a9f9a7a18eae675e2551ae22a2f7fcca
              self.apply_session_info_cell(session_info_cell);
          } else if self
 diff --git a/codex-rs/tui/src/chatwidget/status_controls.rs b/codex-rs/tui/src/chatwidget/status_controls.rs
-index 046c55bc19b6ad1b256a33f408fa8876e3e0e488..0fa8a303ecac6159f376e97892188c144a72bdb3 100644
+index e95b63c2381b3b797d9f083815f1940e3b7214c6..bf3cf2d15ad4a6fc1408b13a27793d8e33694846 100644
 --- a/codex-rs/tui/src/chatwidget/status_controls.rs
 +++ b/codex-rs/tui/src/chatwidget/status_controls.rs
-@@ -267,6 +267,7 @@ impl ChatWidget {
+@@ -273,6 +273,7 @@ impl ChatWidget {
              reasoning_effort_override,
              agents_summary,
              refreshing_rate_limits,
@@ -3220,10 +3499,10 @@ index 046c55bc19b6ad1b256a33f408fa8876e3e0e488..0fa8a303ecac6159f376e97892188c14
              self.refreshing_status_outputs
 diff --git a/codex-rs/tui/src/chatwidget/status_line_command_glue.rs b/codex-rs/tui/src/chatwidget/status_line_command_glue.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..210f600918ef8c8bc5afaa72b65fc88ba9a8640a
+index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8d8237e3a
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/status_line_command_glue.rs
-@@ -0,0 +1,604 @@
+@@ -0,0 +1,609 @@
 +//! Widget snapshots and synchronous fences around one owned scheduler actor.
 +
 +use super::ChatWidget;
@@ -3522,7 +3801,7 @@ index 0000000000000000000000000000000000000000..210f600918ef8c8bc5afaa72b65fc88b
 +        for warning in resolution.warnings {
 +            if !self.status_line_command.config_warned.contains(&warning) {
 +                self.status_line_command.config_warned.push(warning);
-+                self.add_to_history(crate::history_cell::new_usage_warning_event(format!(
++                self.add_to_history(crate::history_cell::new_visible_warning_event(format!(
 +                    "Status line command configuration: {warning:?}."
 +                )));
 +                self.request_redraw();
@@ -3590,7 +3869,7 @@ index 0000000000000000000000000000000000000000..210f600918ef8c8bc5afaa72b65fc88b
 +                session_id: self.thread_id.map(|id| id.to_string()).unwrap_or_default(),
 +                config: enabled.then_some(resolution.config).flatten(),
 +                payload,
-+                cwd: self.status_line_cwd().to_path_buf(),
++                cwd: self.status_line_workspace_cwd().to_path_buf(),
 +                width,
 +            },
 +        };
@@ -3642,7 +3921,7 @@ index 0000000000000000000000000000000000000000..210f600918ef8c8bc5afaa72b65fc88b
 +        if let Some(kind) = effect.warning
 +            && self.status_line_command.warned.insert(kind)
 +        {
-+            self.add_to_history(crate::history_cell::new_usage_warning_event(format!(
++            self.add_to_history(crate::history_cell::new_visible_warning_event(format!(
 +                "Status line command failed: {kind:?}."
 +            )));
 +            self.request_redraw();
@@ -3755,7 +4034,7 @@ index 0000000000000000000000000000000000000000..210f600918ef8c8bc5afaa72b65fc88b
 +            .filter(|_| self.status_line_command.token_session_ready);
 +        let snapshot = StatusLinePayloadSnapshot {
 +            session_id: self.thread_id.map(|id| id.to_string()).unwrap_or_default(),
-+            cwd: self.status_line_cwd().display().to_string(),
++            cwd: self.status_line_workspace_cwd().display().to_string(),
 +            model_id: self.current_model().to_owned(),
 +            model_display_name: self.model_display_name().to_owned(),
 +            effort_level: self
@@ -3768,7 +4047,12 @@ index 0000000000000000000000000000000000000000..210f600918ef8c8bc5afaa72b65fc88b
 +            }
 +            .to_owned(),
 +            approval_mode: self.config.permissions.approval_policy.value().to_string(),
-+            sandbox: self.config.legacy_sandbox_policy().to_string(),
++            sandbox: self
++                .config
++                .permissions
++                .effective_permission_profile()
++                .legacy_sandbox_policy_label(self.config.cwd.as_path())
++                .to_owned(),
 +            thread_name: self.thread_name.clone(),
 +            compactions: i64::try_from(self.status_line_command.compactions.len())
 +                .unwrap_or(i64::MAX),
@@ -3830,10 +4114,10 @@ index 0000000000000000000000000000000000000000..210f600918ef8c8bc5afaa72b65fc88b
 +}
 diff --git a/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7fa090aeb
+index 0000000000000000000000000000000000000000..747149936728075536341323b65df8526ac7e83a
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
-@@ -0,0 +1,1677 @@
+@@ -0,0 +1,1866 @@
 +//! Actual-widget behavioral contract. The initial inert glue must fail these
 +//! assertions before implementation; the existing scheduler is the only scheduler.
 +
@@ -3849,6 +4133,7 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +use ratatui::buffer::Buffer;
 +use ratatui::style::Color;
 +use ratatui::style::Modifier;
++use ratatui::text::Span;
 +use serde_json::json;
 +use tokio::sync::mpsc;
 +use tokio::sync::oneshot;
@@ -3956,18 +4241,19 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +
 +/// Independent black-box oracle: with the command disabled, fill the existing
 +/// built-in status setter until the actual renderer no longer fits the complete
-+/// prefix and suffix. No command request, width API, or layout arithmetic enters
-+/// the answer. Probing all lengths also covers the full-to-compact mode switch.
++/// prefix and required suffix on the same row. No command request, width API,
++/// or layout arithmetic enters the answer.
 +fn footer_budget(
 +    chat: &mut ChatWidget,
 +    width: u16,
 +    options: crate::bottom_pane::ComposerRenderOptions<'_>,
++    required_suffix: &str,
 +) -> usize {
 +    assert!(chat.local_settings.status_line_command.config.is_none());
 +    chat.bottom_pane.set_status_line_enabled(true);
 +    let mut maximum = 0;
 +    for columns in 1..=usize::from(width) {
-+        chat.set_status_line(Some(Line::from("Z".repeat(columns))));
++        chat.set_status_line(Some(Line::from("Z".repeat(columns)).into()));
 +        let buffer = draw_options(chat, width, options);
 +        let marker_rows = buffer
 +            .content
@@ -3976,7 +4262,9 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +        for row in marker_rows {
 +            let visible = row.iter().filter(|cell| cell.symbol() == "Z").count();
 +            let truncated = row.iter().any(|cell| cell.symbol().contains('\u{2026}'));
-+            if visible == columns && !truncated {
++            let painted: String = row.iter().map(|cell| cell.symbol()).collect();
++            let complete = format!("{}{required_suffix}", "Z".repeat(columns));
++            if visible == columns && !truncated && painted.trim() == complete {
 +                maximum = maximum.max(columns);
 +            }
 +        }
@@ -4199,6 +4487,7 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +    let thread_id = chat.thread_id.unwrap().to_string();
 +    let event = if completed {
 +        ServerNotification::ItemCompleted(ItemCompletedNotification {
++            content_token_count: None,
 +            thread_id,
 +            turn_id: "live".into(),
 +            completed_at_ms: 0,
@@ -4219,6 +4508,7 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +    let usage = TokenUsage {
 +        input_tokens: input,
 +        cached_input_tokens: input / 2,
++        cache_write_input_tokens: 0,
 +        output_tokens: output,
 +        reasoning_output_tokens: output / 2,
 +        total_tokens: input + output,
@@ -4233,6 +4523,8 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +fn resume(chat: &mut ChatWidget) {
 +    let cwd = chat.config.cwd.clone();
 +    chat.handle_thread_session_quiet(crate::session_state::ThreadSessionState {
++        read_only_history: false,
++        thread_settings_confirmed: true,
 +        daybreak_enabled: false,
 +        windows_sandbox_host: crate::app::WindowsSandboxHost::Local,
 +        thread_id: chat.thread_id.unwrap(),
@@ -4246,8 +4538,9 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +        approvals_reviewer: codex_protocol::config_types::ApprovalsReviewer::User,
 +        permission_profile: codex_protocol::models::PermissionProfile::read_only(),
 +        active_permission_profile: None,
-+        cwd: cwd.clone(),
-+        runtime_workspace_roots: vec![cwd],
++        cwd: cwd.clone().into(),
++        primary_environment_cwd: None,
++        runtime_workspace_roots: vec![cwd.into()],
 +        instruction_source_paths: Vec::new(),
 +        reasoning_effort: None,
 +        collaboration_mode: None,
@@ -4301,8 +4594,13 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +    let mut h = Harness::new().await;
 +    h.configure(0);
 +    let first = h.start().await;
-+    h.chat
-+        .set_status_line_hyperlink(Some("https://example.invalid/synthetic-pr".into()));
++    let mut previous = crate::terminal_hyperlinks::HyperlinkLine::default();
++    previous.push_linked_span(
++        Span::raw("Synthetic PR"),
++        0,
++        "https://example.invalid/synthetic-pr".into(),
++    );
++    h.chat.set_status_line(Some(previous.into()));
 +    h.complete(
 +        first,
 +        Ok(styled("\x1b[1;4;38;5;196mRED\x1b[0m \x1b[38;2;1;2;3mRGB")),
@@ -4742,7 +5040,7 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +            warning_count,
 +            ..Default::default()
 +        };
-+        let expected_budget = footer_budget(&mut h.chat, 40, options);
++        let expected_budget = footer_budget(&mut h.chat, 40, options, "");
 +        assert!(expected_budget > 0);
 +        budgets.push(expected_budget);
 +        h.configure(0);
@@ -4768,11 +5066,21 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +        assert!(!text(&buffer).contains('\u{2026}'));
 +        if warning_count > 0 {
 +            assert!(text(&buffer).contains('3'));
++            let warning_row = buffer
++                .content
++                .chunks(usize::from(buffer.area.width))
++                .find(|row| row.iter().any(|cell| cell.symbol() == "3"))
++                .expect("warning count remains visible");
++            assert!(
++                warning_row.iter().all(|cell| cell.symbol() != "Z"),
++                "warnings retain their own hint row without clipping command output"
++            );
 +        }
 +    }
-+    assert!(
-+        budgets[1] < budgets[0],
-+        "real warning reservation must reduce the command budget"
++    assert_eq!(
++        budgets,
++        [38, 38],
++        "the separate warning row does not consume status-line columns"
 +    );
 +}
 +
@@ -4786,7 +5094,8 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +            separate_status_line: true,
 +            ..Default::default()
 +        };
-+        let expected_budget = footer_budget(&mut h.chat, 48, options);
++        let suffix = label.map_or(String::new(), |label| format!(" · {label}"));
++        let expected_budget = footer_budget(&mut h.chat, 48, options, &suffix);
 +        assert!(expected_budget > 0);
 +        budgets.push(expected_budget);
 +        h.configure(0);
@@ -4812,8 +5121,19 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +        assert!(!text(&buffer).contains('\u{2026}'));
 +        if let Some(label) = label {
 +            assert!(text(&buffer).contains(label));
++            assert!(
++                buffer
++                    .content
++                    .chunks(usize::from(buffer.area.width))
++                    .any(|row| {
++                        let painted: String = row.iter().map(|cell| cell.symbol()).collect();
++                        painted.trim() == format!("{}{suffix}", "Z".repeat(expected_budget))
++                    }),
++                "the complete command and agent label must fit on the same row"
++            );
 +        }
 +    }
++    assert_eq!(budgets, [46, 37], "reserve the label and its separator");
 +    assert!(
 +        budgets[1] < budgets[0],
 +        "real agent suffix must reduce command budget"
@@ -4823,7 +5143,7 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +#[tokio::test(start_paused = true)]
 +async fn resize_refits_pending_result_and_refreshes() {
 +    let mut oracle = Harness::new().await;
-+    let resized_budget = footer_budget(&mut oracle.chat, 24, Default::default());
++    let resized_budget = footer_budget(&mut oracle.chat, 24, Default::default(), "");
 +    assert!(resized_budget > 0);
 +    let mut h = Harness::new().await;
 +    h.configure(0);
@@ -5278,7 +5598,7 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +            chat.config.cwd =
 +                codex_utils_absolute_path::AbsolutePathBuf::from_absolute_path(directory.path())
 +                    .unwrap();
-+            chat.current_cwd = Some(directory.path().to_path_buf());
++            chat.current_cwd = chat.config.cwd.clone().into();
 +            chat.local_settings.tui.terminal_title = Some(Vec::new());
 +            chat.thread_id =
 +                Some(ThreadId::from_string("00000000-0000-0000-0000-000000000034").unwrap());
@@ -5511,27 +5831,187 @@ index 0000000000000000000000000000000000000000..3fada517f877eacb90aec9e2db4575d7
 +    }
 +    assert!(rendered.contains("v0.0.0"), "{rendered}");
 +}
++
++#[tokio::test(start_paused = true)]
++async fn status_line_command_prevents_provider_reads_without_losing_saved_selection() {
++    let mut h = Harness::new().await;
++    let provider = codex_config::types::StatusLineProviderId {
++        server: "synthetic-status-server".into(),
++        tool: "synthetic-footer".into(),
++    };
++    h.chat.statusline_feature_enabled = true;
++    h.chat.local_settings.tui.status_line_provider = Some(Box::new(
++        codex_config::types::StatusLineSelection::Mcp(provider.clone()),
++    ));
++    assert_eq!(h.chat.selected_statusline_provider(), Some(&provider));
++    h.chat.reselect_statusline_provider(None);
++    assert!(h.chat.statusline_read.is_some());
++    assert!(
++        std::iter::from_fn(|| h.events.try_recv().ok())
++            .any(|event| matches!(event, AppEvent::StatuslineRead(_)))
++    );
++    while h.events.try_recv().is_ok() {}
++
++    h.configure(0);
++    assert_eq!(
++        h.chat.selected_statusline_provider(),
++        None,
++        "a configured command must exclude competing MCP reads"
++    );
++    assert_eq!(h.chat.configured_statusline_provider(), Some(&provider));
++    assert!(h.chat.statusline_read.is_none());
++    assert!(!h.chat.provider_needs_snapshot());
++    h.chat.reselect_statusline_provider(None);
++    assert!(h.chat.statusline_read.is_none());
++    assert!(
++        !std::iter::from_fn(|| h.events.try_recv().ok())
++            .any(|event| matches!(event, AppEvent::StatuslineRead(_)))
++    );
++    let first = h.start().await;
++    h.complete(first, Ok(styled("synthetic command owns footer")))
++        .await;
++    h.chat.refresh_status_line();
++    assert_eq!(h.line(), "synthetic command owns footer");
++    assert_eq!(h.chat.configured_statusline_provider(), Some(&provider));
++
++    h.chat.set_status_line_command_config(Default::default());
++    assert_eq!(h.chat.selected_statusline_provider(), Some(&provider));
++    h.chat.reselect_statusline_provider(None);
++    assert!(h.chat.statusline_read.is_some());
++    assert!(h.chat.provider_needs_snapshot());
++    assert_eq!(h.chat.configured_statusline_provider(), Some(&provider));
++}
++
++#[tokio::test(start_paused = true)]
++async fn status_line_command_disabled_preserves_official_provider_selection() {
++    let mut h = Harness::new().await;
++    let provider = codex_config::types::StatusLineProviderId {
++        server: "synthetic-status-server".into(),
++        tool: "synthetic-footer".into(),
++    };
++    h.chat.statusline_feature_enabled = true;
++    h.chat.local_settings.tui.status_line_provider = Some(Box::new(
++        codex_config::types::StatusLineSelection::Mcp(provider.clone()),
++    ));
++    for _ in 0..2 {
++        h.chat.set_status_line_command_config(Default::default());
++        assert_eq!(h.chat.selected_statusline_provider(), Some(&provider));
++        assert_eq!(h.chat.configured_statusline_provider(), Some(&provider));
++        h.chat.reselect_statusline_provider(None);
++        assert!(h.chat.statusline_read.is_some());
++        assert!(h.chat.provider_needs_snapshot());
++        assert!(
++            std::iter::from_fn(|| h.events.try_recv().ok())
++                .any(|event| matches!(event, AppEvent::StatuslineRead(_)))
++        );
++        while h.events.try_recv().is_ok() {}
++        h.no_start().await;
++    }
++}
++
++#[tokio::test(start_paused = true)]
++async fn status_line_command_captured_footer_stays_single_row_after_resize() {
++    let mut h = Harness::new().await;
++    h.configure(0);
++    let first = h.start().await;
++    let line = "metric 11 metric 22 metric 33 metric 44";
++    h.complete(first, Ok(styled(line))).await;
++    assert!(h.line().len() > 20);
++
++    let (_stream, display) = h.chat.take_side_display(80);
++    let captured = display.status_line.expect("captured command footer");
++    let retained = captured.clone();
++    let original = Rect::new(0, 0, 80, 4);
++    assert_eq!(retained.height(original.as_size()), 1);
++    for width in [10, 16, 8] {
++        for focus in [
++            crate::bottom_pane::StatusLineFocus::Focused,
++            crate::bottom_pane::StatusLineFocus::Unfocused,
++        ] {
++            let area = Rect::new(0, 0, width, 4);
++            assert_eq!(
++                retained.height(area.as_size()),
++                1,
++                "a retained command must stay on one row after narrowing to {width}"
++            );
++            let mut buffer = Buffer::empty(area);
++            retained.render(area, &mut buffer, focus);
++            let columns = usize::from(width);
++            let mut rows = buffer.content.chunks(columns);
++            let first = rows.next().expect("status row");
++            assert!(first.iter().any(|cell| cell.symbol() != " "));
++            assert!(rows.flatten().all(|cell| cell.symbol() == " "));
++        }
++    }
++}
++
++#[tokio::test(start_paused = true)]
++async fn status_line_command_disabled_preserves_captured_wrapping() {
++    let mut h = Harness::new().await;
++    let provider: crate::ui_tree::UiTree = json!({
++        "type": "link",
++        "props": { "href": "https://example.invalid/footer" },
++        "children": ["first\nsecond\nthird"]
++    })
++    .to_string()
++    .parse()
++    .expect("synthetic provider footer");
++    for (name, content) in [
++        (
++            "native",
++            crate::bottom_pane::StatusLine::from(Line::from("one two three four")),
++        ),
++        ("provider", provider.into()),
++    ] {
++        h.chat.set_status_line(Some(content));
++        let (_stream, display) = h.chat.take_side_display(80);
++        let retained = display.status_line.expect("captured upstream footer");
++        let area = Rect::new(0, 0, 10, 4);
++        assert!(
++            retained.height(area.as_size()) > 1,
++            "{name} retains upstream multirow measurement without a command"
++        );
++        let mut buffer = Buffer::empty(area);
++        retained.render(
++            area,
++            &mut buffer,
++            crate::bottom_pane::StatusLineFocus::Unfocused,
++        );
++        let rest = &buffer.content[10..];
++        assert!(
++            rest.iter().any(|cell| cell.symbol() != " "),
++            "{name} retains upstream multirow rendering without a command"
++        );
++    }
++}
 diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/chatwidget/status_surfaces.rs
-index 997c3a2be6f3597815e5a876c5f9c3fd59fe87e1..803ca2cf1e25eeb4a0d49cc7e0c3301f6bae1592 100644
+index 45ff5f1f70750fd384328c7acad7a3583488a340..a3ffaca8bb9d092ff1abe9773bc80b23c1a48d1f 100644
 --- a/codex-rs/tui/src/chatwidget/status_surfaces.rs
 +++ b/codex-rs/tui/src/chatwidget/status_surfaces.rs
-@@ -202,8 +202,14 @@ impl ChatWidget {
-     }
+@@ -4,6 +4,7 @@
+ //! behavior easier to review without paging through the rest of `chatwidget.rs`.
  
-     fn refresh_status_line_from_selections(&mut self, selections: &StatusSurfaceSelections) {
+ use super::*;
++use crate::bottom_pane::StatusLine;
+ use crate::bottom_pane::status_line_from_segments;
+ use crate::branch_summary;
+ use crate::chatwidget::limit_label_for_window;
+@@ -184,8 +185,13 @@ impl ChatWidget {
+         if self.refresh_provider_footer() {
+             return;
+         }
 -        let enabled = !selections.status_line_items.is_empty();
 +        let enabled = !selections.status_line_items.is_empty()
 +            || self.local_settings.status_line_command.config.is_some();
          self.bottom_pane.set_status_line_enabled(enabled);
 +        if let Some(line) = self.refit_status_line_command() {
-+            self.set_status_line(Some(line));
-+            self.set_status_line_hyperlink(None);
++            self.set_status_line(Some(StatusLine::from_command(line)));
 +            return;
 +        }
          if !enabled {
              self.set_status_line(/*status_line*/ None);
-             self.set_status_line_hyperlink(/*url*/ None);
-@@ -294,6 +300,12 @@ impl ChatWidget {
+             return;
+@@ -271,6 +277,12 @@ impl ChatWidget {
          }
      }
  
@@ -5544,7 +6024,7 @@ index 997c3a2be6f3597815e5a876c5f9c3fd59fe87e1..803ca2cf1e25eeb4a0d49cc7e0c3301f
      /// Recomputes both status surfaces from one shared config snapshot.
      ///
      /// This is the common refresh entrypoint for the footer status line and the
-@@ -309,6 +321,7 @@ impl ChatWidget {
+@@ -286,6 +298,7 @@ impl ChatWidget {
          self.sync_status_surface_shared_state(&selections);
          self.refresh_status_line_from_selections(&selections);
          self.refresh_terminal_title_from_selections(&selections);
@@ -5552,20 +6032,23 @@ index 997c3a2be6f3597815e5a876c5f9c3fd59fe87e1..803ca2cf1e25eeb4a0d49cc7e0c3301f
      }
  
      /// Recomputes and emits the terminal title from config and runtime state.
-@@ -508,7 +521,7 @@ impl ChatWidget {
-             })
-     }
- 
--    fn status_line_cwd(&self) -> &Path {
-+    pub(super) fn status_line_cwd(&self) -> &Path {
-         self.current_cwd
-             .as_deref()
-             .unwrap_or(self.config.cwd.as_path())
+diff --git a/codex-rs/tui/src/chatwidget/statusline_reader.rs b/codex-rs/tui/src/chatwidget/statusline_reader.rs
+index e47bc10449bbe78a44f6c2164d37a3e0b96020d2..f898884b7c2bd9511ecf8dc13222a7c27ee860e8 100644
+--- a/codex-rs/tui/src/chatwidget/statusline_reader.rs
++++ b/codex-rs/tui/src/chatwidget/statusline_reader.rs
+@@ -75,6 +75,7 @@ impl ChatWidget {
+     pub(crate) fn selected_statusline_provider(&self) -> Option<&StatusLineProviderId> {
+         if self.statusline_disconnected
+             || self.read_only_history
++            || self.local_settings.status_line_command.config.is_some()
+             || self
+                 .app_event_tx
+                 .voice_only
 diff --git a/codex-rs/tui/src/chatwidget/tests/app_server.rs b/codex-rs/tui/src/chatwidget/tests/app_server.rs
-index c6dc2d4c6b4dc170b034d106af7569e4b9e37083..821474e15b7128df70d468f2dfc1def7e16152b3 100644
+index ef630411bb97d999eefdd32930f8e1e7819dcbc6..475fb2d3ac85e1f539e76231773f16b051b2db5a 100644
 --- a/codex-rs/tui/src/chatwidget/tests/app_server.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/app_server.rs
-@@ -96,7 +96,7 @@ async fn session_header_uses_catalog_display_name_without_changing_model() {
+@@ -102,7 +102,7 @@ async fn session_header_uses_catalog_display_name_without_changing_model() {
              .iter()
              .map(|lines| lines_to_single_string(lines))
              .collect::<String>()
@@ -5575,10 +6058,10 @@ index c6dc2d4c6b4dc170b034d106af7569e4b9e37083..821474e15b7128df70d468f2dfc1def7
          assert_chatwidget_snapshot!(format!("catalog_model_session_header_{name}"), rendered);
          assert_eq!(chat.current_model(), slug);
 diff --git a/codex-rs/tui/src/chatwidget/tests/helpers.rs b/codex-rs/tui/src/chatwidget/tests/helpers.rs
-index 3ac0a5b8114bb5ee033209735f158bbbeffbbee3..e1f944a0a9a1c00cb1970d70b508ff5654185e28 100644
+index ab2906a0c860f458eb257600be3445c39dad17df..b6276a6df96a820e0cc0d3a437dc6fb569f3381f 100644
 --- a/codex-rs/tui/src/chatwidget/tests/helpers.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/helpers.rs
-@@ -231,6 +231,7 @@ pub(super) async fn make_chatwidget_manual_with_auth(
+@@ -252,6 +252,7 @@ pub(super) async fn make_chatwidget_manual_with_auth(
      let session_telemetry = test_session_telemetry(&cfg, resolved_model.as_str());
      let model_catalog = test_model_catalog(&cfg);
      let common = ChatWidgetInit {
@@ -5587,10 +6070,10 @@ index 3ac0a5b8114bb5ee033209735f158bbbeffbbee3..e1f944a0a9a1c00cb1970d70b508ff56
          local_settings: crate::local_settings::LocalSettings::from(&cfg),
          config: cfg,
 diff --git a/codex-rs/tui/src/chatwidget/tests/history_replay.rs b/codex-rs/tui/src/chatwidget/tests/history_replay.rs
-index 434aaa19cf819a771e41301afa6a081cb208d3c3..8844d433aab9006023b2e0802c14aa38c2ae211e 100644
+index 9f00ad7c6388a8f79333cae5b4d144c07fd1490b..6b657e584747b842b972e4df977256d384ae2e99 100644
 --- a/codex-rs/tui/src/chatwidget/tests/history_replay.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/history_replay.rs
-@@ -118,7 +118,7 @@ async fn resumed_initial_messages_render_history() {
+@@ -120,7 +120,7 @@ async fn resumed_initial_messages_render_history() {
          .map(ToString::to_string)
          .collect::<Vec<_>>()
          .join("\n")
@@ -5600,10 +6083,10 @@ index 434aaa19cf819a771e41301afa6a081cb208d3c3..8844d433aab9006023b2e0802c14aa38
              &test_path_display("/home/user/project"),
              "/home/user/project",
 diff --git a/codex-rs/tui/src/chatwidget/tests/plan_mode.rs b/codex-rs/tui/src/chatwidget/tests/plan_mode.rs
-index 5b9ded0f4b5eb769dc96d85a128cb38c8b26e62f..6cef3ba55fc1e9202925538bb687239c0e77d0e9 100644
+index 9a32aeb3fe19b9bd34fb36159ea7a8088c937c63..ec2b63a48452ab21b7d89e045b20e9bdf7333a23 100644
 --- a/codex-rs/tui/src/chatwidget/tests/plan_mode.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/plan_mode.rs
-@@ -1612,6 +1612,7 @@ async fn make_startup_chat_with_cli_overrides(
+@@ -1614,6 +1614,7 @@ async fn make_startup_chat_with_cli_overrides(
      let resolved_model = get_model_offline_for_tests(cfg.model.as_deref());
      let session_telemetry = test_session_telemetry(&cfg, resolved_model.as_str());
      let init = ChatWidgetInit {
@@ -5612,7 +6095,7 @@ index 5b9ded0f4b5eb769dc96d85a128cb38c8b26e62f..6cef3ba55fc1e9202925538bb687239c
          local_settings: crate::local_settings::LocalSettings::from(&cfg),
          config: cfg.clone(),
 diff --git a/codex-rs/tui/src/chatwidget/tests/popups_and_settings.rs b/codex-rs/tui/src/chatwidget/tests/popups_and_settings.rs
-index 54e1f1fc67cc518cbbb7350725d1d234670f989c..bd75e72eface2f895e650af3114004fe8fe3308c 100644
+index 9bf97487687181ca41836c10c9037067d3687d33..fdbb9a645541368565a2b4a49bc2f6d9d779b6f9 100644
 --- a/codex-rs/tui/src/chatwidget/tests/popups_and_settings.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/popups_and_settings.rs
 @@ -35,6 +35,7 @@ async fn experimental_mode_plan_is_ignored_on_startup() {
@@ -5624,10 +6107,10 @@ index 54e1f1fc67cc518cbbb7350725d1d234670f989c..bd75e72eface2f895e650af3114004fe
          local_settings: crate::local_settings::LocalSettings::from(&cfg),
          config: cfg.clone(),
 diff --git a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
-index e68d202b007614de41c22a49b88014626ae2b0f2..1e09661828db75a0456b20e18e7fdfb315915008 100644
+index fb8b5c2ff1a5b9d62a2872b123e2d42723879545..c406e82aa0be1962dd5d623313b9e5f9619b0a9b 100644
 --- a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
-@@ -1873,7 +1873,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
+@@ -1876,7 +1876,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
          "slash_copy_picker_status_fields",
          render_bottom_popup(&chat, /*width*/ 100)
              .replace(&directory, "[[workspace]]")
@@ -5636,7 +6119,7 @@ index e68d202b007614de41c22a49b88014626ae2b0f2..1e09661828db75a0456b20e18e7fdfb3
      );
      chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
      let (whole_status, label) = next_copy_selection(&mut rx);
-@@ -1882,7 +1882,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
+@@ -1885,7 +1885,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
          "slash_copy_whole_status",
          whole_status
              .replace(&directory, "[[workspace]]")
@@ -5646,10 +6129,10 @@ index e68d202b007614de41c22a49b88014626ae2b0f2..1e09661828db75a0456b20e18e7fdfb3
      let expected = [
          ("Whole status", whole_status.as_str()),
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-index 9074c5ec03e369c7a54529f3e67eee95f09ef49b..89a1b6c74ccda55a77e438e639c8ce1c27f1f41e 100644
+index fdc8c4758b219fbf90cc10298cf7db41f80eb60d..d588636353fc06599f7af003d0b9f390ff495f80 100644
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-@@ -635,6 +635,7 @@ async fn configured_pet_load_is_deferred_until_after_construction() {
+@@ -769,6 +769,7 @@ async fn configured_pet_load_is_deferred_until_after_construction() {
      let resolved_model = get_model_offline_for_tests(cfg.model.as_deref());
      let session_telemetry = test_session_telemetry(&cfg, resolved_model.as_str());
      let init = ChatWidgetInit {
@@ -5658,10 +6141,10 @@ index 9074c5ec03e369c7a54529f3e67eee95f09ef49b..89a1b6c74ccda55a77e438e639c8ce1c
          local_settings: crate::local_settings::LocalSettings::from(&cfg),
          config: cfg.clone(),
 diff --git a/codex-rs/tui/src/custom_terminal.rs b/codex-rs/tui/src/custom_terminal.rs
-index 0607a8ca6aa1f90755952223a2ac0d83f3dd9b4c..cc1ade44af1aacb498708018afc7e76c6a74a8e5 100644
+index 51511e9f50729a6f102c2ce4fda8ed3d6dd71895..05ad06d8b9764780de52f955d9709102e4b0919e 100644
 --- a/codex-rs/tui/src/custom_terminal.rs
 +++ b/codex-rs/tui/src/custom_terminal.rs
-@@ -254,6 +254,12 @@ where
+@@ -258,6 +258,12 @@ where
          terminal
      }
  
@@ -5674,7 +6157,7 @@ index 0607a8ca6aa1f90755952223a2ac0d83f3dd9b4c..cc1ade44af1aacb498708018afc7e76c
      /// Get a Frame object which provides a consistent view into the terminal state for rendering.
      pub fn get_frame(&mut self) -> Frame<'_> {
          Frame {
-@@ -316,6 +322,10 @@ where
+@@ -320,6 +326,10 @@ where
      /// of the screen.
      pub fn resize(&mut self, screen_size: Size) -> io::Result<()> {
          self.last_known_screen_size = screen_size;
@@ -5686,7 +6169,7 @@ index 0607a8ca6aa1f90755952223a2ac0d83f3dd9b4c..cc1ade44af1aacb498708018afc7e76c
      }
  
 diff --git a/codex-rs/tui/src/history_cell/notices.rs b/codex-rs/tui/src/history_cell/notices.rs
-index 9f5e2137f0ecb1b70c7a17b3ed14659d5b308b7a..5454b40643ad93c67dcd043e15e7f875303cdf7c 100644
+index 033ef0659e5c71a2122705aafda8b89756fa7b16..829ad04993a659c84a5020caa28588751bb05872 100644
 --- a/codex-rs/tui/src/history_cell/notices.rs
 +++ b/codex-rs/tui/src/history_cell/notices.rs
 @@ -12,18 +12,28 @@ const RECAP_HEADING: &str = "Conversation recap";
@@ -5741,7 +6224,7 @@ index 9f5e2137f0ecb1b70c7a17b3ed14659d5b308b7a..5454b40643ad93c67dcd043e15e7f875
              Line::from(""),
              Line::from("See full release notes:"),
 diff --git a/codex-rs/tui/src/history_cell/session.rs b/codex-rs/tui/src/history_cell/session.rs
-index 237ef9ec9699bc895011750b749aa6edcc1dae11..43ea173731b2b549270d00466891d6a4f4c0c8c2 100644
+index ac64947c8c3ac74cd38396edd6d14dd8df11a1d8..7d49c27a32140e8accf6e7f5d546a6ad95bf7951 100644
 --- a/codex-rs/tui/src/history_cell/session.rs
 +++ b/codex-rs/tui/src/history_cell/session.rs
 @@ -199,13 +199,14 @@ pub(crate) fn new_session_info(
@@ -5754,17 +6237,17 @@ index 237ef9ec9699bc895011750b749aa6edcc1dae11..43ea173731b2b549270d00466891d6a4
      let header = SessionHeaderHistoryCell::new(
          model_display_name.to_string(),
          session.reasoning_effort.clone(),
-         config.cwd.to_path_buf(),
+         session.cwd.to_path_buf(),
 -        CODEX_CLI_VERSION,
 +        client_version,
      )
      .with_yolo_mode(has_yolo_permissions(
          session.approval_policy,
 diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_cell/tests.rs
-index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307f3e9220e 100644
+index eb656264400c6c377a8d72644911ffa0f92f8902..d1b0f93e0536cb2fcf88300bb49498137bc7241b 100644
 --- a/codex-rs/tui/src/history_cell/tests.rs
 +++ b/codex-rs/tui/src/history_cell/tests.rs
-@@ -745,6 +745,7 @@ async fn session_info_uses_availability_nux_tooltip_override() {
+@@ -783,6 +783,7 @@ async fn session_info_uses_availability_nux_tooltip_override() {
          /*is_first_event*/ false,
          Some("Model just became available".to_string()),
          Some(PlanType::Free),
@@ -5772,7 +6255,7 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
      );
  
      let rendered = render_transcript(&cell).join("\n");
-@@ -768,6 +769,7 @@ async fn session_info_availability_nux_tooltip_snapshot() {
+@@ -801,6 +802,7 @@ async fn session_info_availability_nux_tooltip_snapshot() {
          /*is_first_event*/ false,
          Some("Model just became available".to_string()),
          Some(PlanType::Free),
@@ -5780,7 +6263,7 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
      );
  
      let rendered = render_transcript(&cell).join("\n");
-@@ -789,6 +791,7 @@ async fn session_info_preserves_styled_tooltip_links() {
+@@ -822,6 +824,7 @@ async fn session_info_preserves_styled_tooltip_links() {
                  .to_string(),
          ),
          Some(PlanType::Free),
@@ -5788,15 +6271,15 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
      );
  
      let lines = cell.transcript_hyperlink_lines(/*width*/ 30);
-@@ -838,6 +841,7 @@ async fn session_info_first_event_suppresses_tooltips_and_nux() {
-         /*is_first_event*/ true,
-         Some("Model just became available".to_string()),
-         Some(PlanType::Free),
-+        "0.0.0",
-     );
+@@ -874,6 +877,7 @@ async fn session_info_first_event_respects_tooltip_preference() {
+             /*is_first_event*/ true,
+             Some("Model just became available".to_string()),
+             Some(PlanType::Free),
++            "0.0.0",
+         );
  
-     let rendered = render_transcript(&cell).join("\n");
-@@ -858,6 +862,7 @@ async fn session_info_hides_tooltips_when_disabled() {
+         let rendered = render_transcript(&cell).join("\n");
+@@ -896,6 +900,7 @@ async fn session_info_hides_tooltips_when_disabled() {
          /*is_first_event*/ false,
          Some("Model just became available".to_string()),
          Some(PlanType::Free),
@@ -5804,7 +6287,7 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
      );
  
      let rendered = render_transcript(&cell).join("\n");
-@@ -1374,8 +1379,11 @@ fn web_search_history_cell_snapshot() {
+@@ -1414,8 +1419,11 @@ fn web_search_history_cell_snapshot() {
  
  #[test]
  fn standalone_unix_update_available_history_cell_snapshot() {
@@ -5818,7 +6301,7 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
      let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
  
      insta::assert_snapshot!(rendered);
-@@ -1383,8 +1391,11 @@ fn standalone_unix_update_available_history_cell_snapshot() {
+@@ -1423,8 +1431,11 @@ fn standalone_unix_update_available_history_cell_snapshot() {
  
  #[test]
  fn standalone_windows_update_available_history_cell_snapshot() {
@@ -5832,7 +6315,7 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
      let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
  
      insta::assert_snapshot!(rendered);
-@@ -1392,8 +1403,11 @@ fn standalone_windows_update_available_history_cell_snapshot() {
+@@ -1432,8 +1443,11 @@ fn standalone_windows_update_available_history_cell_snapshot() {
  
  #[test]
  fn pnpm_update_available_history_cell_snapshot() {
@@ -5846,7 +6329,7 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
      let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
  
      insta::assert_snapshot!(rendered);
-@@ -3224,3 +3238,19 @@ fn consolidation_walker_replaces_agent_message_cells() {
+@@ -3275,3 +3289,19 @@ fn consolidation_walker_replaces_agent_message_cells() {
          "second cell should be AgentMarkdownCell"
      );
  }
@@ -5867,10 +6350,10 @@ index cc7f2f668c054576111254d561e5d64104a86ddc..121eee8f8682175534cc2faea7fc2307
 +    assert!(rendered.contains("7.8.9 -> 9.9.9"), "{rendered}");
 +}
 diff --git a/codex-rs/tui/src/lib.rs b/codex-rs/tui/src/lib.rs
-index 1b0b08cb3a87b088fa21b61ef8fbb3626b93f114..215e330a10f2d7b4a85ce4720a68c42becc023eb 100644
+index cb2bcc87f21c8d2bad8307dfd264baaeebf82030..3e24b7759ce579b5d9948c16aab126544bb3614b 100644
 --- a/codex-rs/tui/src/lib.rs
 +++ b/codex-rs/tui/src/lib.rs
-@@ -220,6 +220,9 @@ mod startup_preflight;
+@@ -231,6 +231,9 @@ mod startup_preflight;
  mod startup_presentation;
  mod startup_recovery;
  mod status;
@@ -5878,10 +6361,10 @@ index 1b0b08cb3a87b088fa21b61ef8fbb3626b93f114..215e330a10f2d7b4a85ce4720a68c42b
 +mod status_line_command_smoke;
 +pub use status_line_command_smoke::run_codexs_smoke;
  mod status_indicator_widget;
- mod streaming;
- mod style;
+ mod statusline_metrics;
+ mod statusline_provider;
 diff --git a/codex-rs/tui/src/local_settings.rs b/codex-rs/tui/src/local_settings.rs
-index 1d0d7eb84b86a5a166f7d73d6e3c81bbc0bd9d67..f76b7acc3a1da271046c4699e92480b05859bf79 100644
+index 07f23e5488b96823b0140ca94af29336fe794aae..465e0548c7a2015e77d1944ff5e614918e54ffea 100644
 --- a/codex-rs/tui/src/local_settings.rs
 +++ b/codex-rs/tui/src/local_settings.rs
 @@ -12,6 +12,7 @@ use crate::legacy_core::config::ConfigTomlLoadResult;
@@ -5900,7 +6383,7 @@ index 1d0d7eb84b86a5a166f7d73d6e3c81bbc0bd9d67..f76b7acc3a1da271046c4699e92480b0
      pub(crate) tui: Tui,
      pub(crate) transcript_mode: TranscriptMode,
      pub(crate) history: History,
-@@ -51,6 +53,7 @@ impl LocalSettings {
+@@ -58,6 +60,7 @@ impl LocalSettings {
      ) -> Self {
          let mut settings = Self {
              audio: Ok(Default::default()),
@@ -5908,7 +6391,7 @@ index 1d0d7eb84b86a5a166f7d73d6e3c81bbc0bd9d67..f76b7acc3a1da271046c4699e92480b0
              transcript_mode: TranscriptMode::resolve(
                  config.tui_fullscreen_transcript,
                  config.tui_alternate_screen != codex_config::types::AltScreenMode::Never,
-@@ -129,6 +132,7 @@ impl LocalSettings {
+@@ -140,6 +143,7 @@ impl LocalSettings {
          tui.screen_reader_detection_done = None;
          let mut settings = Self {
              audio: Ok(Default::default()),
@@ -5916,7 +6399,7 @@ index 1d0d7eb84b86a5a166f7d73d6e3c81bbc0bd9d67..f76b7acc3a1da271046c4699e92480b0
              transcript_mode: TranscriptMode::resolve(
                  tui.fullscreen_transcript,
                  tui.alternate_screen != codex_config::types::AltScreenMode::Never,
-@@ -178,6 +182,7 @@ impl LocalSettings {
+@@ -198,6 +202,7 @@ impl LocalSettings {
          self.audio = audio
              .try_into()
              .map_err(|error: toml::de::Error| format!("Invalid machine audio settings: {error}"));
@@ -5925,7 +6408,7 @@ index 1d0d7eb84b86a5a166f7d73d6e3c81bbc0bd9d67..f76b7acc3a1da271046c4699e92480b0
  }
  
 diff --git a/codex-rs/tui/src/startup_draft_layout_tests.rs b/codex-rs/tui/src/startup_draft_layout_tests.rs
-index c9e1dab58ee3fcc40330d6525a8abcb0d78d0f20..db20b21166d6035f3a6d847834cf6d2fc5ed87e7 100644
+index fa8a2e1295c5bb3cc86b7dfceb1c58e3b4c88dd1..388d2a3d739d24fbef6f5d1c53d97227e24e04ed 100644
 --- a/codex-rs/tui/src/startup_draft_layout_tests.rs
 +++ b/codex-rs/tui/src/startup_draft_layout_tests.rs
 @@ -28,8 +28,7 @@ fn owned_startup_keeps_the_live_bottom_geometry() {
@@ -5939,7 +6422,7 @@ index c9e1dab58ee3fcc40330d6525a8abcb0d78d0f20..db20b21166d6035f3a6d847834cf6d2f
  }
  
 diff --git a/codex-rs/tui/src/startup_draft_tests.rs b/codex-rs/tui/src/startup_draft_tests.rs
-index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f44914dbf504 100644
+index 64d2928b17e406f94dfae3a543cc75b5fa87e508..a598df049c19664e041fd2e573c98d243ade92a8 100644
 --- a/codex-rs/tui/src/startup_draft_tests.rs
 +++ b/codex-rs/tui/src/startup_draft_tests.rs
 @@ -23,6 +23,20 @@ use crate::resume_picker::SessionSelection;
@@ -5972,7 +6455,7 @@ index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f449
      StartupDraftPump {
          header,
          blossom: std::cell::RefCell::new(blossom),
-@@ -95,7 +109,7 @@ fn startup_draft_renders_full_empty_and_multiline_composer_frames() {
+@@ -212,7 +226,7 @@ fn startup_draft_renders_full_empty_and_multiline_composer_frames() {
          let mut pump = startup_test_pump(std::iter::empty());
          pump.session_action = session_action;
          if label == "configured" {
@@ -5981,7 +6464,7 @@ index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f449
          }
          pump.bottom_pane
              .set_composer_text(text.to_string(), Vec::new(), Vec::new());
-@@ -132,7 +146,7 @@ fn startup_draft_renders_full_empty_and_multiline_composer_frames() {
+@@ -249,7 +263,7 @@ fn startup_draft_renders_full_empty_and_multiline_composer_frames() {
              })
              .collect::<Vec<_>>()
              .join("\n")
@@ -5990,7 +6473,7 @@ index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f449
  
          assert!(
              cursor.1 >= pump.header.desired_height(width),
-@@ -195,9 +209,7 @@ fn terminal_app_ssh_fallback_renders_inline_startup() {
+@@ -312,9 +326,7 @@ fn terminal_app_ssh_fallback_renders_inline_startup() {
      }
      insta::assert_snapshot!(
          "terminal_app_ssh_startup",
@@ -6001,7 +6484,7 @@ index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f449
      );
  }
  
-@@ -226,7 +238,7 @@ async fn startup_draft_clears_loading_status_when_starting_fresh() {
+@@ -343,7 +355,7 @@ async fn startup_draft_clears_loading_status_when_starting_fresh() {
              })
              .collect::<Vec<_>>()
              .join("\n")
@@ -6010,7 +6493,7 @@ index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f449
      };
  
      for (label, initial_screen, session_action) in [
-@@ -803,7 +815,7 @@ async fn startup_draft_waits_for_onboarding_before_accepting_input() {
+@@ -955,7 +967,7 @@ async fn startup_draft_waits_for_onboarding_before_accepting_input() {
          })
          .collect::<Vec<_>>()
          .join("\n")
@@ -6019,7 +6502,7 @@ index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f449
      drop(renderable);
      frames.push_str(&format!("\n---\nafter onboarding:\n{visible_frame}"));
      insta::assert_snapshot!("startup_draft_onboarding_transition", frames);
-@@ -929,3 +941,14 @@ async fn startup_draft_preserves_large_pastes_without_attaching_images() {
+@@ -1081,3 +1093,14 @@ async fn startup_draft_preserves_large_pastes_without_attaching_images() {
      assert_eq!(draft.cursor, draft.text.len());
      assert!(draft.local_images.is_empty());
  }
@@ -6035,7 +6518,7 @@ index 5e977f15a4d9d3a1d73205c2ab327016868888d9..e6e5f34fb024900c683128f14645f449
 +    assert!(rendered.contains(env!("CARGO_PKG_VERSION")), "{rendered}");
 +}
 diff --git a/codex-rs/tui/src/status/card.rs b/codex-rs/tui/src/status/card.rs
-index 8145011fd13b386e5a1a455935f2d3f423382318..9cc48f34d2dab3f8497f2df3ac336dd4511eb7fc 100644
+index 706eeb89ae574cb88d91b35d7ec3ef64fc9cb54e..aa1717956e047aeeaa9bbf6422a1ef75cd5e26af 100644
 --- a/codex-rs/tui/src/status/card.rs
 +++ b/codex-rs/tui/src/status/card.rs
 @@ -7,7 +7,6 @@ use crate::line_truncation::line_width;
@@ -6046,7 +6529,7 @@ index 8145011fd13b386e5a1a455935f2d3f423382318..9cc48f34d2dab3f8497f2df3ac336dd4
  use chrono::DateTime;
  use chrono::Local;
  use codex_app_server_protocol::AskForApproval;
-@@ -126,6 +125,7 @@ impl StatusHistoryHandle {
+@@ -127,6 +126,7 @@ impl StatusHistoryHandle {
  
  #[derive(Debug)]
  struct StatusHistoryCell {
@@ -6094,7 +6577,7 @@ index 8145011fd13b386e5a1a455935f2d3f423382318..9cc48f34d2dab3f8497f2df3ac336dd4
              model_name,
              model_details,
              directory: config.cwd.to_path_buf(),
-@@ -912,7 +917,7 @@ impl StatusHistoryCell {
+@@ -908,7 +913,7 @@ impl StatusHistoryCell {
              ""
          };
          let mut title = vec![indent.into()];
@@ -6103,62 +6586,11 @@ index 8145011fd13b386e5a1a455935f2d3f423382318..9cc48f34d2dab3f8497f2df3ac336dd4
          let mut rendered = word_wrap_lines(
              [Line::from(title)],
              RtOptions::new(available_width).subsequent_indent(indent.into()),
-diff --git a/codex-rs/tui/src/status/rate_limits.rs b/codex-rs/tui/src/status/rate_limits.rs
-index c22868b62115a73827250f8b30b1f193474a4098..0e26f1b55c69cfc5426ed55c84018516cb2cd596 100644
---- a/codex-rs/tui/src/status/rate_limits.rs
-+++ b/codex-rs/tui/src/status/rate_limits.rs
-@@ -72,6 +72,8 @@ pub(crate) struct RateLimitWindowDisplay {
-     pub used_percent: f64,
-     /// Human-readable local reset time.
-     pub resets_at: Option<String>,
-+    /// Raw reset timestamp in Unix seconds, when provided by the server.
-+    pub resets_at_unix: Option<i64>,
-     /// Window length in minutes when provided by the server.
-     pub window_minutes: Option<i64>,
- }
-@@ -92,6 +94,7 @@ impl RateLimitWindowDisplay {
-         Self {
-             used_percent: f64::from(window.used_percent),
-             resets_at,
-+            resets_at_unix: window.resets_at,
-             window_minutes: window.window_duration_mins,
-         }
-     }
-@@ -460,6 +463,7 @@ mod tests {
-         RateLimitWindowDisplay {
-             used_percent,
-             resets_at: Some("soon".to_string()),
-+            resets_at_unix: None,
-             window_minutes: Some(300),
-         }
-     }
-@@ -522,11 +526,13 @@ mod tests {
-             primary: Some(RateLimitWindowDisplay {
-                 used_percent: 20.0,
-                 resets_at: Some("soon".to_string()),
-+                resets_at_unix: None,
-                 window_minutes: Some(60),
-             }),
-             secondary: Some(RateLimitWindowDisplay {
-                 used_percent: 40.0,
-                 resets_at: Some("later".to_string()),
-+                resets_at_unix: None,
-                 window_minutes: Some(2 * 60),
-             }),
-             credits: None,
 diff --git a/codex-rs/tui/src/status/tests.rs b/codex-rs/tui/src/status/tests.rs
-index c51f429dfa62c6b669be4634b24e731fbeb52bb9..a5a06e1898bc6f3562acde6f657bdc936204843d 100644
+index b803b99f96c7e487cd3ec378c82c78cb08cbed75..bcf075f7f3e3ff3db950c9f27796da6daf2970ff 100644
 --- a/codex-rs/tui/src/status/tests.rs
 +++ b/codex-rs/tui/src/status/tests.rs
-@@ -70,6 +70,7 @@ fn stale_monthly_limit_marks_fresh_rolling_snapshot_stale() {
-         primary: Some(RateLimitWindowDisplay {
-             used_percent: 20.0,
-             resets_at: Some("soon".to_string()),
-+            resets_at_unix: None,
-             window_minutes: Some(300),
-         }),
-         secondary: None,
-@@ -810,6 +811,7 @@ async fn status_uses_server_provider_id_and_auth_requirement() {
+@@ -813,6 +813,7 @@ async fn status_uses_server_provider_id_and_auth_requirement() {
          /*reasoning_effort_override*/ None,
          "<none>".to_string(),
          /*refreshing_rate_limits*/ false,
@@ -6166,7 +6598,7 @@ index c51f429dfa62c6b669be4634b24e731fbeb52bb9..a5a06e1898bc6f3562acde6f657bdc93
      );
      let rendered =
          sanitize_directory(render_lines(&composite.display_lines(/*width*/ 120))).join("\n");
-@@ -841,6 +843,7 @@ async fn status_uses_server_provider_id_and_auth_requirement() {
+@@ -844,6 +845,7 @@ async fn status_uses_server_provider_id_and_auth_requirement() {
          /*reasoning_effort_override*/ None,
          "<none>".to_string(),
          /*refreshing_rate_limits*/ false,
@@ -6174,7 +6606,7 @@ index c51f429dfa62c6b669be4634b24e731fbeb52bb9..a5a06e1898bc6f3562acde6f657bdc93
      );
      let rendered =
          sanitize_directory(render_lines(&composite.display_lines(/*width*/ 120))).join("\n");
-@@ -1531,6 +1534,7 @@ async fn status_wraps_long_paths_and_session_ids_without_losing_text() {
+@@ -1539,6 +1541,7 @@ async fn status_wraps_long_paths_and_session_ids_without_losing_text() {
          /*reasoning_effort_override*/ None,
          "<none>".to_string(),
          /*refreshing_rate_limits*/ false,
@@ -6182,7 +6614,7 @@ index c51f429dfa62c6b669be4634b24e731fbeb52bb9..a5a06e1898bc6f3562acde6f657bdc93
      );
      let directory = directory.to_string_lossy();
      for width in [7, 12, 17, 18, 24, 25, 40, 80] {
-@@ -1771,6 +1775,7 @@ async fn status_snapshot_uses_default_reasoning_when_config_empty() {
+@@ -1806,6 +1809,7 @@ async fn status_snapshot_uses_default_reasoning_when_config_empty() {
              /*reasoning_effort_override*/ Some(Some(ReasoningEffort::Medium)),
              "<none>".to_string(),
              /*refreshing_rate_limits*/ false,
@@ -6190,7 +6622,7 @@ index c51f429dfa62c6b669be4634b24e731fbeb52bb9..a5a06e1898bc6f3562acde6f657bdc93
          );
          let mut rendered_lines = render_lines(&composite.display_lines(/*width*/ 80));
          if cfg!(windows) {
-@@ -1883,6 +1888,7 @@ async fn transcript_overlay_remeasures_status_after_rate_limit_refresh() {
+@@ -1919,6 +1923,7 @@ async fn transcript_overlay_remeasures_status_after_rate_limit_refresh() {
          /*reasoning_effort_override*/ None,
          "<none>".to_string(),
          /*refreshing_rate_limits*/ true,
@@ -6198,21 +6630,7 @@ index c51f429dfa62c6b669be4634b24e731fbeb52bb9..a5a06e1898bc6f3562acde6f657bdc93
      );
      let mut overlay =
          TranscriptOverlay::new(vec![Arc::new(status)], RuntimeKeymap::defaults().pager);
-@@ -1901,11 +1907,13 @@ async fn transcript_overlay_remeasures_status_after_rate_limit_refresh() {
-             primary: Some(RateLimitWindowDisplay {
-                 used_percent: 45.0,
-                 resets_at: Some("soon".to_string()),
-+                resets_at_unix: None,
-                 window_minutes: Some(300),
-             }),
-             secondary: Some(RateLimitWindowDisplay {
-                 used_percent: 30.0,
-                 resets_at: Some("later".to_string()),
-+                resets_at_unix: None,
-                 window_minutes: Some(10_080),
-             }),
-             credits: None,
-@@ -2408,3 +2416,155 @@ fn reset_timestamps_follow_clock_preference() {
+@@ -2453,3 +2458,155 @@ fn reset_timestamps_follow_clock_preference() {
      00:00 on 22 Sep
      ");
  }
