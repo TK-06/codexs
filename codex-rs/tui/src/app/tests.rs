@@ -3713,7 +3713,9 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
         .lines()
         .filter_map(|row| row.split_once('│').map(|(_, pane)| pane.trim()))
         .find(|row| row.contains("Opening…"));
-    insta::assert_snapshot!(status.expect("opening row"), @"› ◌ Child-only prompt  Opening…");
+    insta::allow_duplicates! {
+        insta::assert_snapshot!(status.expect("opening row"), @"› ◌ Child-only prompt  Opening…");
+    }
     assert_eq!(app.current_displayed_thread_id(), Some(parent));
     // Hold the completed request at the foreground installation boundary. Moving away,
     // cancelling and reselecting the same child must share that request.
@@ -4018,7 +4020,9 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
         .map(|(_, pane)| pane.trim())
         .find(|line| line.contains("remove it"))
         .unwrap_or_else(|| panic!("expected the archive confirmation in {frame}"));
-    insta::assert_snapshot!(prompt, @"This will remove it from Side chats. Archive “New name”?");
+    insta::allow_duplicates! {
+        insta::assert_snapshot!(prompt, @"This will remove it from Side chats. Archive “New name”?");
+    }
     let enter = TuiEvent::Key(KeyCode::Enter.into());
     boxed_future!(app.handle_tui_event(&mut tui, &mut server, enter)).await?;
     assert_eq!(app.current_displayed_thread_id(), Some(child));
@@ -4547,6 +4551,24 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     }
     let wide = buffer_text(tui.terminal.previous_buffer());
     let (panel, _) = wide.rsplit_once('\n').expect("split frame has a footer");
+    {
+        use std::io::Write as _;
+
+        let label = app
+            .agent_navigation
+            .active_agent_label(app.current_displayed_thread_id(), app.primary_thread_id);
+        let _ = writeln!(
+            std::io::stderr(),
+            "codexs_side_footer primary={} main_label={} main_focus={} command={} native={}",
+            app.current_displayed_thread_id() == app.primary_thread_id,
+            label.as_deref() == Some("Main [default]"),
+            app.panel_focus() == Some(sidebar::PaneFocus::Main),
+            app.chat_widget.local_settings.status_line_command.config.is_some(),
+            app.chat_widget
+                .status_line_content()
+                .is_some_and(|status| status.as_native().is_some()),
+        );
+    }
     assert_app_snapshot!("single_side_chat", panel);
 
     let size = Size::new(/*width*/ 100, /*height*/ 18);
