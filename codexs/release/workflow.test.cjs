@@ -621,6 +621,66 @@ test('pinned build refresh selects only the accepted candidate and build artifac
   }
 });
 
+test('pinned baseline diagnostics keep candidate formatting and select the baseline test source', () => {
+  const context = caller({ scope: 'baseline', validation_id: 'baseline-diagnostic' });
+  context.matrix.scope = 'baseline';
+  const files = ['tui/src/status_line_command.rs', 'tui/src/status_line_command_tests.rs',
+    'tui/src/chatwidget/status_line_command_glue.rs', 'tui/src/chatwidget/status_line_command_integration_tests.rs',
+    'tui/src/status_line_command_smoke.rs'];
+  const quick = source.split('\n  quick_checks:')[1].split('\n  windows:')[0];
+  assert.match(quick, /ref: \$\{\{ needs\.plan\.outputs\.candidate_sha \}\}/);
+  for (const event of ['workflow_dispatch', 'workflow_call']) {
+    const plan = execute('Resolve execution scopes', context, { GITHUB_EVENT_NAME: event });
+    assert.equal(plan.status, 0, plan.stderr);
+    const outputs = Object.fromEntries(plan.outputs.trim().split(/\r?\n/).map(line => {
+      const split = line.indexOf('='); return [line.slice(0, split), line.slice(split + 1)];
+    }));
+    assert.deepEqual(JSON.parse(outputs.matrix), { scope: ['baseline'] });
+    assert.equal(outputs.native_required, 'true'); assert.equal(nativeJobEnabled(outputs), true);
+    assert.equal(outputs.candidate_sha, 'a'.repeat(40));
+    const locator = JSON.parse(outputs.validation_summary);
+    assert.equal(locator.candidate_sha, 'a'.repeat(40)); assert.equal(locator.baseline_sha, 'c'.repeat(40));
+    assert.equal(locator.validation_id, 'baseline-diagnostic'); assert.equal(locator.verified, false);
+    assert.deepEqual(locator.scopes, ['baseline']);
+    assert.deepEqual(locator.artifacts, ['codexs-statusline-baseline-baseline-diagnostic-101-1']);
+    const selected = execute('Select validated scope', context, { GITHUB_EVENT_NAME: event });
+    assert.equal(selected.status, 0, selected.stderr);
+    assert.ok(selected.outputs.includes(`source_ref=${'c'.repeat(40)}`));
+    execute('Select validated scope', context, { GITHUB_EVENT_NAME: event }, ({ env, result }) => {
+      assert.equal(result.status, 0, result.stderr);
+      const environment = fs.readFileSync(env.GITHUB_ENV, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+      assert.ok(environment.includes(`CODEXS_EXPECTED_SOURCE_SHA=${'c'.repeat(40)}`));
+    });
+    assert.ok(selected.outputs.includes('artifact_suffix=baseline-diagnostic-101-1'));
+    const prelude = `
+$ErrorActionPreference='Stop'
+Set-Location -LiteralPath $env:RUNNER_TEMP
+$native = Join-Path $env:RUNNER_TEMP 'candidate-format/codex-rs'
+[void][IO.Directory]::CreateDirectory((Join-Path $env:RUNNER_TEMP 'baseline-code/codex-rs'))
+foreach ($file in @(${files.map(file => `'${file}'`).join(',')})) {
+  $target=Join-Path $native $file; [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)); [IO.File]::WriteAllText($target,'synthetic')
+}
+function git { $global:LASTEXITCODE=0; 'a' * 40 }
+function rustup { [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'formatter-args.json'),(ConvertTo-Json -InputObject @{cwd=(Get-Location).Path;args=@($args)} -Compress)); $global:LASTEXITCODE=0 }
+`;
+    execute('Check status-line Rust formatting', {}, { FORMAT_CANDIDATE_SHA: outputs.candidate_sha }, ({ env, result }) => {
+      assert.equal(result.status, 0, result.stderr);
+      const record = JSON.parse(fs.readFileSync(path.join(env.RUNNER_TEMP, 'formatter-args.json'), 'utf8'));
+      assert.equal(path.resolve(record.cwd), path.resolve(env.RUNNER_TEMP, 'candidate-format/codex-rs'));
+      assert.deepEqual(record.args.map(String), ['run', '1.99.1', 'rustfmt', '--edition', '2024', '--check', ...files]);
+    }, prelude);
+  }
+});
+
+test('pinned baseline diagnostics reject incomplete moving and unsafe identities', () => {
+  for (const change of [{ candidate_sha: '' }, { baseline_sha: '' }, { candidate_sha: 'refs/heads/main' },
+    { baseline_sha: 'refs/heads/main' }, { validation_id: '' }, { validation_id: '../escape' }, { validation_id: 'b'.repeat(33) }]) {
+    const result = execute('Resolve execution scopes', caller({ scope: 'baseline', validation_id: 'baseline-diagnostic', ...change }));
+    assert.notEqual(result.status, 0, 'invalid pinned baseline request must not create a matrix');
+    assert.equal(result.outputs, '');
+  }
+});
+
 test('pinned build refresh rejects incomplete moving and unsafe caller identities', () => {
   for (const change of [{ candidate_sha: '' }, { baseline_sha: '' }, { candidate_sha: 'refs/heads/main' }, { validation_id: '' }, { validation_id: '../escape' }]) {
     const result = execute('Resolve execution scopes', caller({ scope: 'build', validation_id: 'binary-refresh', ...change }));
