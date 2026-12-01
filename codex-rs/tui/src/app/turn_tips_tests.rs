@@ -207,6 +207,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
         let mut tui = crate::tui::test_support::make_test_tui()?;
         tui.set_owned_screen(/*owned*/ true)?;
         let size = Size::new(width, height);
+        tui.terminal.set_screen_size_for_test(size);
         tui.terminal.resize(size)?;
         while events.try_recv().is_ok() {}
         app.transcript_cells = vec![
@@ -277,6 +278,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
         ));
         if shown {
             let narrow = Size::new(/*width*/ 8, height);
+            tui.terminal.set_screen_size_for_test(narrow);
             tui.terminal.resize(narrow)?;
             app.render_owned_transcript(&mut tui, narrow)?;
             assert!(
@@ -285,6 +287,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
                 ))
                 .contains("Tip:")
             );
+            tui.terminal.set_screen_size_for_test(size);
             tui.terminal.resize(size)?;
             app.render_owned_transcript(&mut tui, size)?;
             assert_eq!(app.turn_tips.completions_shown, usize::from(!working));

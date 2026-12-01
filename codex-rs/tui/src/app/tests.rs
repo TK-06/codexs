@@ -4551,24 +4551,6 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     }
     let wide = buffer_text(tui.terminal.previous_buffer());
     let (panel, _) = wide.rsplit_once('\n').expect("split frame has a footer");
-    {
-        use std::io::Write as _;
-
-        let label = app
-            .agent_navigation
-            .active_agent_label(app.current_displayed_thread_id(), app.primary_thread_id);
-        let _ = writeln!(
-            std::io::stderr(),
-            "codexs_side_footer primary={} main_label={} main_focus={} command={} native={}",
-            app.current_displayed_thread_id() == app.primary_thread_id,
-            label.as_deref() == Some("Main [default]"),
-            app.panel_focus() == Some(sidebar::PaneFocus::Main),
-            app.chat_widget.local_settings.status_line_command.config.is_some(),
-            app.chat_widget
-                .status_line_content()
-                .is_some_and(|status| status.as_native().is_some()),
-        );
-    }
     assert_app_snapshot!("single_side_chat", panel);
 
     let size = Size::new(/*width*/ 100, /*height*/ 18);
