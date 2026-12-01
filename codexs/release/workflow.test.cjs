@@ -666,7 +666,7 @@ function rustup { [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'formatter
     execute('Check status-line Rust formatting', {}, { FORMAT_CANDIDATE_SHA: outputs.candidate_sha }, ({ env, result }) => {
       assert.equal(result.status, 0, result.stderr);
       const record = JSON.parse(fs.readFileSync(path.join(env.RUNNER_TEMP, 'formatter-args.json'), 'utf8'));
-      assert.equal(path.resolve(record.cwd), path.resolve(env.RUNNER_TEMP, 'candidate-format/codex-rs'));
+      assert.equal(fs.realpathSync.native(record.cwd), fs.realpathSync.native(path.join(env.RUNNER_TEMP, 'candidate-format/codex-rs')));
       assert.deepEqual(record.args.map(String), ['run', '1.99.1', 'rustfmt', '--edition', '2024', '--check', ...files]);
     }, prelude);
   }
