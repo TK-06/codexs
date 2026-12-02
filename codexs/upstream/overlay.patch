@@ -1837,6 +1837,18 @@ index 67487100e03bccbc656c9a312a4c42206e72f8d9..f570060538006ba71876286d2bb3b3de
      for (heading, _) in &directory_headings[..2] {
          assert!(
              directory_popup.contains(&format!("{heading}  2")),
+diff --git a/codex-rs/tui/src/app/composer_hints_tests.rs b/codex-rs/tui/src/app/composer_hints_tests.rs
+index 8c5ff521e2d61b427e1214e1996dd2e2eb0ca989..83573c305260346752b735966a6fbda9bb8eee18 100644
+--- a/codex-rs/tui/src/app/composer_hints_tests.rs
++++ b/codex-rs/tui/src/app/composer_hints_tests.rs
+@@ -82,6 +82,7 @@ async fn usage_notice_preserves_composer_geometry_on_recovery() -> Result<()> {
+         let mut tui = crate::tui::test_support::make_test_tui()?;
+         tui.set_owned_screen(/*owned*/ true)?;
+         let size = Size::new(width, height);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.terminal.resize(size)?;
+         let before = app.render_owned_transcript(&mut tui, size)?;
+         let cursor = tui.terminal.last_known_cursor_pos;
 diff --git a/codex-rs/tui/src/app/config_persistence.rs b/codex-rs/tui/src/app/config_persistence.rs
 index 1e13c977db117f8dcd9e34157a09c971abf543fe..d3d583304c906951fcb5ac56d01601969da99623 100644
 --- a/codex-rs/tui/src/app/config_persistence.rs
@@ -2012,6 +2024,182 @@ index 1f85a4ed0c4c66025a4246aed2698d61fa4c7002..c001fb3b1e12bed22a283afafe1b1289
          for (request_id, (source, task)) in self.dynamic_tool_tasks.drain() {
              if ThreadId::from_string(&source)
                  .is_ok_and(|id| self.agents_overview.pending_archives.contains_key(&id))
+diff --git a/codex-rs/tui/src/app/owned_transcript_follow_tests.rs b/codex-rs/tui/src/app/owned_transcript_follow_tests.rs
+index cf24e6744617babe8b5f7bbc316c4a3714c7fab6..c90433166826e1560fa70f4d368f9eb0744aa4bb 100644
+--- a/codex-rs/tui/src/app/owned_transcript_follow_tests.rs
++++ b/codex-rs/tui/src/app/owned_transcript_follow_tests.rs
+@@ -44,6 +44,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+             );
+         }
+         let size = Size::new(width, /*height*/ 12);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+         app.transcript_view.jump_to_latest();
+         let bottom = app.render_owned_transcript(&mut tui, size)?;
+@@ -59,6 +60,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+         }
+         app.transcript_view
+             .scroll(&app.transcript_cells, /*rows*/ -10);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+         app.render_owned_transcript(&mut tui, size)?;
+         let scrolled_cursor = tui.terminal.last_known_cursor_pos;
+@@ -84,6 +86,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+             Some(first_row.trim())
+         );
+         assert!(resized.contains("draft stays here"));
++        tui.terminal.set_screen_size_for_test(size);
+         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+         let mut painted = Default::default();
+         tui.draw(size.height, |frame| {
+@@ -94,6 +97,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+         app.finish_conversation(&mut tui, painted)?;
+         for height in [24, 9, 8, 12] {
+             let resized = Size::new(width, height);
++            tui.terminal.set_screen_size_for_test(resized);
+             tui.screen_size_for_event(&TuiEvent::Resize(resized))?;
+             app.render_owned_transcript(&mut tui, resized)?;
+             let resized_cursor = tui.terminal.last_known_cursor_pos;
+@@ -144,9 +148,11 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+             ] {
+                 if interrupted && kind == MouseEventKind::Up(MouseButton::Left) {
+                     app.handle_owned_transcript_event(&mut tui, &mut server, &TuiEvent::FocusLost)?;
++                    tui.terminal.set_screen_size_for_test(size);
+                     tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+                     app.render_owned_transcript(&mut tui, size)?;
+                 }
++                tui.terminal.set_screen_size_for_test(size);
+                 tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+                 let handled = app.handle_owned_transcript_event(
+                     &mut tui,
+@@ -162,6 +168,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+             }
+             assert_eq!(app.transcript_view.is_following(), !interrupted);
+         }
++        tui.terminal.set_screen_size_for_test(size);
+         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+         assert_eq!(app.render_owned_transcript(&mut tui, size)?, bottom);
+         assert_eq!(
+@@ -180,6 +187,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+             let mut snapshots = Vec::new();
+             for (width, height) in [(80, 12), (18, 14), (6, 18), (80, 6)] {
+                 let size = Size::new(width, height);
++                tui.terminal.set_screen_size_for_test(size);
+                 tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+                 app.render_owned_transcript(&mut tui, size)?;
+                 let buffer =
+@@ -200,6 +208,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
+                     )));
+             }
+             let size = Size::new(/*width*/ 80, /*height*/ 16);
++            tui.terminal.set_screen_size_for_test(size);
+             tui.screen_size_for_event(&TuiEvent::Resize(size))?;
+             app.render_owned_transcript(&mut tui, size)?;
+             for key in [KeyCode::F(4), KeyCode::Enter] {
+diff --git a/codex-rs/tui/src/app/owned_transcript_input_tests.rs b/codex-rs/tui/src/app/owned_transcript_input_tests.rs
+index 3501e6f7dfcc327202127585defc92192a2a7e08..f72f1b14e59149d96e635960bae48319ea552b02 100644
+--- a/codex-rs/tui/src/app/owned_transcript_input_tests.rs
++++ b/codex-rs/tui/src/app/owned_transcript_input_tests.rs
+@@ -143,6 +143,7 @@ async fn markdown_chord_and_remapped_find_work_in_transcript_selection() -> Resu
+     let mut tui = crate::tui::test_support::make_test_tui()?;
+     tui.set_owned_screen(/*owned*/ true)?;
+     let size = Size::new(/*width*/ 80, /*height*/ 16);
++    tui.terminal.set_screen_size_for_test(size);
+     tui.terminal.resize(size)?;
+ 
+     for (config, prefix) in [
+@@ -535,6 +536,7 @@ async fn empty_enter_returns_to_latest_with_contextual_hints() -> Result<()> {
+         app.local_settings.tui.keymap = config.clone();
+         app.chat_widget.apply_keymap_update(config, &app.keymap);
+         let size = Size::new(width, /*height*/ 12);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.terminal.resize(size)?;
+         app.transcript_view = Default::default();
+         app.transcript_view
+@@ -825,6 +827,7 @@ async fn escape_returns_to_latest_without_changing_the_composer_draft() -> Resul
+             "visible after resize".into(),
+         ])));
+     let large = Size::new(/*width*/ 80, /*height*/ 24);
++    tui.terminal.set_screen_size_for_test(large);
+     tui.terminal.resize(large)?;
+     app.render_owned_transcript(&mut tui, large)?;
+     let resized = screen(&tui);
+diff --git a/codex-rs/tui/src/app/owned_transcript_tests.rs b/codex-rs/tui/src/app/owned_transcript_tests.rs
+index c9c51c96ab43157f9f0e00b6798e8b661b747fb4..e066e667dfe84ed9b2a4698fa9876decf8130552 100644
+--- a/codex-rs/tui/src/app/owned_transcript_tests.rs
++++ b/codex-rs/tui/src/app/owned_transcript_tests.rs
+@@ -215,6 +215,7 @@ async fn older_page_loading_uses_the_status_row_without_moving_content_or_cursor
+     let mut snapshots = Vec::new();
+     for width in [80, 40, 28] {
+         let size = Size::new(width, /*height*/ 12);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.terminal.resize(size)?;
+         app.transcript_view.history = TranscriptHistoryState::Partial;
+         app.render_owned_transcript(&mut tui, size)?;
+@@ -292,6 +293,7 @@ async fn recap_spacing_belongs_to_the_transcript_tail() -> Result<()> {
+         let mut tui = crate::tui::test_support::make_test_tui()?;
+         tui.set_owned_screen(/*owned*/ true)?;
+         let size = Size::new(width, height);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.terminal.resize(size)?;
+         let mut snapshot = |app: &mut App, label: &str| -> Result<()> {
+             app.render_owned_transcript(&mut tui, size)?;
+@@ -338,6 +340,7 @@ async fn shortcut_action_list_leaves_room_for_the_owned_transcript() -> Result<(
+     let mut tui = crate::tui::test_support::make_test_tui()?;
+     tui.set_owned_screen(/*owned*/ true)?;
+     let size = Size::new(/*width*/ 60, /*height*/ 24);
++    tui.terminal.set_screen_size_for_test(size);
+     tui.terminal.resize(size)?;
+ 
+     app.chat_widget.handle_key_event(KeyCode::Char('?').into());
+@@ -392,6 +395,7 @@ async fn shortcut_keyboard_fits_in_owned_transcript_at_80x24() -> Result<()> {
+     let mut tui = crate::tui::test_support::make_test_tui()?;
+     tui.set_owned_screen(/*owned*/ true)?;
+     let size = Size::new(/*width*/ 80, /*height*/ 24);
++    tui.terminal.set_screen_size_for_test(size);
+     tui.terminal.resize(size)?;
+     app.render_owned_transcript(&mut tui, size)?;
+     let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
+@@ -445,6 +449,7 @@ async fn owned_transcript_reserves_a_row_above_the_composer() -> Result<()> {
+         ("Detailed", 80, 12, "preserved draft"),
+     ] {
+         let size = Size::new(width, height);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.terminal.resize(size)?;
+         app.chat_widget.apply_external_edit(draft.to_string());
+         if label == "Detailed" {
+@@ -1579,6 +1584,7 @@ async fn slash_picker_overlays_history_without_moving_the_transcript_or_composer
+     let mut app_server = Box::pin(crate::start_embedded_app_server_for_picker(&app.config)).await?;
+     for (width, height) in [(80, 14), (32, 14), (80, 7), (80, 5)] {
+         let size = Size::new(width, height);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.terminal.resize(size)?;
+         app.chat_widget.apply_external_edit(String::new());
+         app.chat_widget.toggle_vim_mode_and_notify();
+@@ -2095,6 +2101,7 @@ async fn fullscreen_composer_scrolls_without_moving_caret_or_transcript() -> Res
+     let mut tui = crate::tui::test_support::make_test_tui()?;
+     tui.set_owned_screen(/*owned*/ true)?;
+     let size = Size::new(/*width*/ 60, /*height*/ 24);
++    tui.terminal.set_screen_size_for_test(size);
+     tui.terminal.resize(size)?;
+     app.transcript_cells = vec![Arc::new(crate::history_cell::PlainHistoryCell::new(
+         (1..=40).map(|n| format!("History {n:02}").into()).collect(),
+@@ -2169,6 +2176,7 @@ async fn fullscreen_composer_scrolls_without_moving_caret_or_transcript() -> Res
+ 
+     // A shorter screen still leaves a usable composer.
+     let small = Size::new(/*width*/ 40, /*height*/ 10);
++    tui.terminal.set_screen_size_for_test(small);
+     tui.terminal.resize(small)?;
+     app.render_owned_transcript(&mut tui, small)?;
+     let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
+@@ -2291,6 +2299,7 @@ async fn fullscreen_composer_remote_images_leave_an_editable_prompt_row() -> Res
+     let mut tui = crate::tui::test_support::make_test_tui()?;
+     tui.set_owned_screen(/*owned*/ true)?;
+     let size = Size::new(/*width*/ 60, /*height*/ 12);
++    tui.terminal.set_screen_size_for_test(size);
+     tui.terminal.resize(size)?;
+     app.transcript_cells = vec![Arc::new(crate::history_cell::PlainHistoryCell::new(vec![
+         "History stays visible".into(),
 diff --git a/codex-rs/tui/src/app/startup.rs b/codex-rs/tui/src/app/startup.rs
 index d1fb8e0ac127de5740b80182aca6e3b847d8d52f..5bf21ae1f33c43684e18f67094b60155dad544ba 100644
 --- a/codex-rs/tui/src/app/startup.rs
@@ -2061,7 +2249,7 @@ index d3800685539ca1abddd9f0e7132ea45f0821ab5a..189d57f5fbf6254f02921c6dad35b19a
          config_notification_test_generation: 0,
          config_notification_test_pending: None,
 diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
-index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2a4704355 100644
+index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..3ae0498a474362644dad3bf196b59571d89e6961 100644
 --- a/codex-rs/tui/src/app/tests.rs
 +++ b/codex-rs/tui/src/app/tests.rs
 @@ -892,6 +892,7 @@ fn set_test_initial_prompt(app: &mut App, initial_prompt: String) {
@@ -2072,7 +2260,29 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          requires_openai_auth: true,
          local_settings: crate::local_settings::LocalSettings::from(&config),
          config,
-@@ -4142,7 +4143,22 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
+@@ -3712,7 +3713,9 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
+         .lines()
+         .filter_map(|row| row.split_once('│').map(|(_, pane)| pane.trim()))
+         .find(|row| row.contains("Opening…"));
+-    insta::assert_snapshot!(status.expect("opening row"), @"› ◌ Child-only prompt  Opening…");
++    insta::allow_duplicates! {
++        insta::assert_snapshot!(status.expect("opening row"), @"› ◌ Child-only prompt  Opening…");
++    }
+     assert_eq!(app.current_displayed_thread_id(), Some(parent));
+     // Hold the completed request at the foreground installation boundary. Moving away,
+     // cancelling and reselecting the same child must share that request.
+@@ -4017,7 +4020,9 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
+         .map(|(_, pane)| pane.trim())
+         .find(|line| line.contains("remove it"))
+         .unwrap_or_else(|| panic!("expected the archive confirmation in {frame}"));
+-    insta::assert_snapshot!(prompt, @"This will remove it from Side chats. Archive “New name”?");
++    insta::allow_duplicates! {
++        insta::assert_snapshot!(prompt, @"This will remove it from Side chats. Archive “New name”?");
++    }
+     let enter = TuiEvent::Key(KeyCode::Enter.into());
+     boxed_future!(app.handle_tui_event(&mut tui, &mut server, enter)).await?;
+     assert_eq!(app.current_displayed_thread_id(), Some(child));
+@@ -4142,7 +4147,22 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
  
  #[tokio::test]
  async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()> {
@@ -2096,7 +2306,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      // Both pane footers should fit the same way on Unix and Windows.
      std::fs::write(
          &app.local_settings.user_config_path,
-@@ -4159,6 +4175,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4159,6 +4179,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              model.uri()
          ),
      )?;
@@ -2111,7 +2321,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      let parent_thread_id = ThreadId::from_string(
          &app_test_support::create_fake_rollout(
              config.codex_home.as_path(),
-@@ -4181,7 +4205,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4181,7 +4209,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          )
          .expect("create other rollout"),
      )?;
@@ -2120,7 +2330,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      let started = app_server
          .resume_thread(
              &crate::local_settings::LocalSettings::from(&config),
-@@ -4190,7 +4214,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4190,7 +4218,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              crate::app_server_session::ResumeModelSettings::RestoreFromThread,
          )
          .await?;
@@ -2129,7 +2339,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      while app_event_rx.try_recv().is_ok() {}
      let mut tui = crate::tui::test_support::make_test_tui()?;
-@@ -4204,19 +4228,22 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4204,19 +4232,22 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          approvals_reviewer: Some(ApprovalsReviewer::User),
          display_label: "Read Only".into(),
      };
@@ -2160,7 +2370,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      .await?;
  
      // The config refresh reloads workspace preferences from the fixture home.
-@@ -4289,14 +4316,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4289,14 +4320,14 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              .get(&side_thread_id),
          Some(&read_only.profile_id)
      );
@@ -2177,7 +2387,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      .await;
      let mut saw_thread_started = false;
      loop {
-@@ -4313,7 +4340,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4313,7 +4344,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              break;
          }
      }
@@ -2186,7 +2396,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      assert_eq!(
          app.config.permissions.permission_profile(),
-@@ -4386,9 +4413,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4386,9 +4417,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              app.chat_widget.config_ref()
          ))
      );
@@ -2198,7 +2408,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
      app.app_event_tx.send(AppEvent::StartSide {
-@@ -4406,10 +4433,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4406,10 +4437,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
      read_side_history(&mut app, &mut tui, "child")?;
      app.chat_widget.insert_str("child draft");
      app.chat_widget.handle_key_event(KeyCode::Char('!').into());
@@ -2211,7 +2421,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          &mut app_server,
          PermissionProfileSelection {
              profile_id: ":workspace".into(),
-@@ -4417,21 +4444,21 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4417,21 +4448,21 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              approvals_reviewer: Some(ApprovalsReviewer::User),
              display_label: "Workspace".into(),
          },
@@ -2239,7 +2449,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          parent_thread_id,
          ServerNotification::ThreadProjectUpdated(
              codex_app_server_protocol::ThreadProjectUpdatedNotification {
-@@ -4439,9 +4466,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4439,9 +4470,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                  project_id: Some("other-project".into()),
              },
          ),
@@ -2251,7 +2461,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
      app.refresh_owned_transcript(&mut tui)?;
-@@ -4451,10 +4478,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4451,10 +4482,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          "{frame}"
      );
  
@@ -2264,7 +2474,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          parent_thread_id,
          agent_message_delta_notification(
              parent_thread_id,
-@@ -4462,9 +4489,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4462,9 +4493,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              "reply",
              &"still working\n\n".repeat(40),
          ),
@@ -2276,7 +2486,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
      app.refresh_owned_transcript(&mut tui)?;
-@@ -4622,7 +4649,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4622,7 +4653,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          keys!(prefix, main);
          assert!(!tui.has_deferred_thread_switch_clear());
          app.transcript_view.begin_search();
@@ -2285,7 +2495,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
              .await?;
          drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
          side_frame(&mut app, &mut tui, size)?;
-@@ -4877,17 +4904,17 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -4877,17 +4908,17 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
  
      // A delta queued just before switching must appear once in the inactive pane.
      app.transcript_view.jump_to_latest();
@@ -2308,7 +2518,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
      let frame = side_frame(&mut app, &mut tui, size)?;
-@@ -5127,12 +5154,12 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5127,12 +5158,12 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          turn_started_notification(parent, turn),
          agent_message_delta_notification(parent, turn, "reply", "Already visible "),
      ] {
@@ -2323,7 +2533,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      let streaming = side_frame(&mut app, &mut tui, size)?;
      let item = ThreadItemPayload::AgentMessage {
          moderation: None,
-@@ -5144,7 +5171,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5144,7 +5175,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          questions: None,
      };
      // The transport may drop ItemCompleted and the last delta; TurnCompleted still carries the answer.
@@ -2332,7 +2542,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          parent,
          ServerNotification::TurnCompleted(TurnCompletedNotification {
              thread_id: parent.to_string(),
-@@ -5154,7 +5181,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5154,7 +5185,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                  ..test_turn(turn, TurnStatus::Completed, vec![item])
              },
          }),
@@ -2341,7 +2551,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      .await?;
      let completed = side_frame(&mut app, &mut tui, size)?;
      // Normalize the changing timer while preserving any shortcut hint.
-@@ -5226,18 +5253,18 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5226,18 +5257,18 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              /*started_at_ms*/ 0,
          )),
      ] {
@@ -2364,7 +2574,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          parent,
          ServerNotification::ItemCompleted(
              codex_app_server_protocol::ItemCompletedNotification::new(
-@@ -5248,7 +5275,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5248,7 +5279,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                  /*completed_at_ms*/ 0,
              ),
          ),
@@ -2373,7 +2583,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      .await?;
      let finished = side_frame(&mut app, &mut tui, size)?;
      let (_, after_command) = finished
-@@ -5261,7 +5288,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5261,7 +5292,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          "{finished}"
      );
      // Check feedback after capturing the layout snapshots and before the clipboard toast appears.
@@ -2382,7 +2592,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
      read_side_history(&mut app, &mut tui, "child")?;
-@@ -5274,10 +5301,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5274,10 +5305,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
              thread_id: "uploaded-thread".to_string(),
          }),
      });
@@ -2395,7 +2605,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
      let frame = side_frame(&mut app, &mut tui, even)?;
-@@ -5356,7 +5383,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5356,7 +5387,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
          (sibling, "Fix cache"),
          (side_thread_id, "Later prompt"),
      ] {
@@ -2404,7 +2614,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
              thread,
              ServerNotification::ItemCompleted(
                  codex_app_server_protocol::ItemCompletedNotification::new(
-@@ -5374,7 +5401,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5374,7 +5405,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
                      /*completed_at_ms*/ 0,
                  ),
              ),
@@ -2413,7 +2623,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      }
      let frame = side_frame(&mut app, &mut tui, even)?;
-@@ -5734,7 +5761,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5734,7 +5765,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
      }
      assert!(side_frame(&mut app, &mut tui, even)?.contains("discard unsent input"));
      keys!(KeyCode::Esc.into());
@@ -2422,7 +2632,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          .await?;
      keys!(prefix, KeyCode::Char('w').into());
      side_frame(&mut app, &mut tui, even)?;
-@@ -5747,7 +5774,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
+@@ -5747,7 +5778,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
      }
      assert_eq!(app.current_displayed_thread_id(), Some(side_thread_id));
  
@@ -2431,7 +2641,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      Ok(())
  }
  
-@@ -9004,6 +9031,7 @@ async fn render_clear_ui_header_after_long_transcript_for_snapshot() -> String {
+@@ -9004,6 +9035,7 @@ async fn render_clear_ui_header_after_long_transcript_for_snapshot() -> String {
              is_first,
              /*tooltip_override*/ None,
              /*auth_plan*/ None,
@@ -2439,7 +2649,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          )) as Arc<dyn HistoryCell>
      };
  
-@@ -9192,6 +9220,7 @@ async fn make_test_app() -> Box<App> {
+@@ -9192,6 +9224,7 @@ async fn make_test_app() -> Box<App> {
      let session_telemetry = test_session_telemetry(&config, model.as_str());
  
      Box::new(App {
@@ -2447,7 +2657,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          statusline_picker: None,
          statusline_metrics: Default::default(),
          provider_writes: HashMap::new(),
-@@ -9339,6 +9368,7 @@ pub(super) async fn make_test_app_with_channels() -> (
+@@ -9339,6 +9372,7 @@ pub(super) async fn make_test_app_with_channels() -> (
  
      (
          Box::new(App {
@@ -2455,7 +2665,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
              statusline_picker: None,
              statusline_metrics: Default::default(),
              provider_writes: HashMap::new(),
-@@ -10398,6 +10428,9 @@ async fn resizing_empty_transcript_schedules_settled_size_recheck() {
+@@ -10398,6 +10432,9 @@ async fn resizing_empty_transcript_schedules_settled_size_recheck() {
      tui.screen_size_for_event(&TuiEvent::Resize(resized_size))
          .expect("resolve resize event");
      tui.terminal.resize(resized_size).expect("apply event size");
@@ -2465,7 +2675,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
      assert!(app.handle_draw_size_change(resized_size, initial_size, &frame_requester));
      tokio::time::sleep(crate::transcript_reflow::TRANSCRIPT_REFLOW_DEBOUNCE).await;
      assert_eq!(
-@@ -11011,6 +11044,7 @@ async fn backtrack_selection_preserves_selected_prompt_and_requests_branch() {
+@@ -11011,6 +11048,7 @@ async fn backtrack_selection_preserves_selected_prompt_and_requests_branch() {
              is_first,
              /*tooltip_override*/ None,
              /*auth_plan*/ None,
@@ -2473,7 +2683,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          )) as Arc<dyn HistoryCell>
      };
  
-@@ -12300,6 +12334,7 @@ async fn replace_chat_widget_reseeds_collab_agent_metadata_for_replay() {
+@@ -12300,6 +12338,7 @@ async fn replace_chat_widget_reseeds_collab_agent_metadata_for_replay() {
      );
  
      let replacement = ChatWidget::new_with_app_event(ChatWidgetInit {
@@ -2481,7 +2691,7 @@ index a472ff4e1a78cd5be266b61a9e20bebfa3081ed9..70f6ff154dff11cc252ef0cf8a4c3cc2
          requires_openai_auth: true,
          local_settings: crate::local_settings::LocalSettings::from(&app.config),
          config: app.config.clone(),
-@@ -13407,3 +13442,29 @@ mod navigation_reconnect;
+@@ -13407,3 +13446,29 @@ mod navigation_reconnect;
  
  #[path = "tests/backend_event_tests.rs"]
  mod backend_event_tests;
@@ -2647,7 +2857,7 @@ index ac682acc326e28c49759d8b3f57fe6e950fd7516..c0cefe03382213653b0d2f9d120d1af9
          std::iter::from_fn(|| app_event_rx.try_recv().ok())
              .all(|event| !matches!(event, AppEvent::CodexOp(AppCommand::UserTurn { .. })))
 diff --git a/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs b/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs
-index 1621cdaa47f1bf7458b047bdb4f8b716891ba628..dd96b87047bdbbabc081d79b64e5587c21e0725e 100644
+index 1621cdaa47f1bf7458b047bdb4f8b716891ba628..5fbe0d38b8ce66f37761c209dd39afd2408567d0 100644
 --- a/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs
 +++ b/codex-rs/tui/src/app/tests/session_lifecycle_requests.rs
 @@ -1628,6 +1628,29 @@ pub(super) async fn start_recording_realtime_speech_app_server(
@@ -2703,7 +2913,32 @@ index 1621cdaa47f1bf7458b047bdb4f8b716891ba628..dd96b87047bdbbabc081d79b64e5587c
                  frame = websocket.next() => frame,
                  event = embedded.next_event() => {
                      let Some(event) = event else { break };
-@@ -4720,6 +4752,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
+@@ -2843,14 +2875,16 @@ async fn archive_progress_scenario(owned_screen: bool) -> Result<()> {
+ 
+     // The handler drew this frame before it waited for either cleanup reply.
+     let rendered = buffer_text(tui.terminal.previous_buffer());
+-    insta::assert_snapshot!(
+-        rendered
+-            .lines()
+-            .find(|line| line.contains("Archiving"))
+-            .expect("archive progress hint")
+-            .trim(),
+-        @"Archiving…"
+-    );
++    insta::allow_duplicates! {
++        insta::assert_snapshot!(
++            rendered
++                .lines()
++                .find(|line| line.contains("Archiving"))
++                .expect("archive progress hint")
++                .trim(),
++            @"Archiving…"
++        );
++    }
+     assert_eq!(app.current_displayed_thread_id(), Some(thread_id));
+     assert!(app.side_threads.contains_key(&side_id));
+     assert_eq!(
+@@ -4720,6 +4754,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
              /*is_first_event*/ false,
              Some("This is a test announcement".to_string()),
              /*auth_plan*/ None,
@@ -2711,7 +2946,7 @@ index 1621cdaa47f1bf7458b047bdb4f8b716891ba628..dd96b87047bdbbabc081d79b64e5587c
          )),
      );
      app.enqueue_primary_thread_session(started.session, started.turns)
-@@ -6103,6 +6136,14 @@ async fn change_directory_scenario() -> Result<()> {
+@@ -6103,6 +6138,14 @@ async fn change_directory_scenario() -> Result<()> {
              app.enqueue_thread_notification(closed, thread_closed_notification(closed))
                  .await?;
          }
@@ -2782,11 +3017,63 @@ index da0ee539a6f5d2642474e67faa7bb84b382149c3..eb90b80e2d9edb1fd4dfc702cc592891
          )),
      );
  }
+diff --git a/codex-rs/tui/src/app/thread_routing.rs b/codex-rs/tui/src/app/thread_routing.rs
+index a0320d755840b4afe576ad4b468520ed51327361..70bb326f63941193404a50d4fc38392a5cd0437f 100644
+--- a/codex-rs/tui/src/app/thread_routing.rs
++++ b/codex-rs/tui/src/app/thread_routing.rs
+@@ -1648,6 +1648,25 @@ impl App {
+             thread_id, /*agent_nickname*/ None, /*agent_role*/ None,
+             /*is_closed*/ false,
+         );
++        // Root switches clear navigation but retain side chats and their channels. Restore only
++        // this parent's retained children before deriving its contextual footer and picker state.
++        let mut retained_side_threads: Vec<_> = self
++            .side_threads
++            .iter()
++            .filter_map(|(&side_thread_id, side)| {
++                (side.parent_thread_id == thread_id
++                    && self.thread_event_channels.contains_key(&side_thread_id)
++                    && self.agent_navigation.get(&side_thread_id).is_none())
++                .then_some(side_thread_id)
++            })
++            .collect();
++        retained_side_threads.sort_by_key(ToString::to_string);
++        for side_thread_id in retained_side_threads {
++            self.upsert_agent_picker_thread(
++                side_thread_id, /*agent_nickname*/ None, /*agent_role*/ None,
++                /*is_closed*/ false,
++            );
++        }
+         self.sync_agent_picker_thread(thread_id);
+         let channel = self.ensure_thread_channel(thread_id);
+         {
 diff --git a/codex-rs/tui/src/app/turn_tips_tests.rs b/codex-rs/tui/src/app/turn_tips_tests.rs
-index e14395e89a0106808ad31512b0843fc6609a2cd4..a4d1b9882ea0be82bf934a4a7f113d3f9ef1bbb5 100644
+index e14395e89a0106808ad31512b0843fc6609a2cd4..3c1836a7ea0e21ac263a5e02fec7eb1c1f6cd64c 100644
 --- a/codex-rs/tui/src/app/turn_tips_tests.rs
 +++ b/codex-rs/tui/src/app/turn_tips_tests.rs
-@@ -290,7 +290,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
+@@ -207,6 +207,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
+         let mut tui = crate::tui::test_support::make_test_tui()?;
+         tui.set_owned_screen(/*owned*/ true)?;
+         let size = Size::new(width, height);
++        tui.terminal.set_screen_size_for_test(size);
+         tui.terminal.resize(size)?;
+         while events.try_recv().is_ok() {}
+         app.transcript_cells = vec![
+@@ -277,6 +278,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
+         ));
+         if shown {
+             let narrow = Size::new(/*width*/ 8, height);
++            tui.terminal.set_screen_size_for_test(narrow);
+             tui.terminal.resize(narrow)?;
+             app.render_owned_transcript(&mut tui, narrow)?;
+             assert!(
+@@ -285,12 +287,13 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
+                 ))
+                 .contains("Tip:")
+             );
++            tui.terminal.set_screen_size_for_test(size);
+             tui.terminal.resize(size)?;
+             app.render_owned_transcript(&mut tui, size)?;
              assert_eq!(app.turn_tips.completions_shown, usize::from(!working));
          }
          if !working && shown {
@@ -6107,7 +6394,7 @@ index 9bf97487687181ca41836c10c9037067d3687d33..fdbb9a645541368565a2b4a49bc2f6d9
          local_settings: crate::local_settings::LocalSettings::from(&cfg),
          config: cfg.clone(),
 diff --git a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
-index fb8b5c2ff1a5b9d62a2872b123e2d42723879545..c406e82aa0be1962dd5d623313b9e5f9619b0a9b 100644
+index fb8b5c2ff1a5b9d62a2872b123e2d42723879545..82bcae9b05aa9b3054c57931a7da8ca8ba718f24 100644
 --- a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
 @@ -1876,7 +1876,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
@@ -6128,6 +6415,31 @@ index fb8b5c2ff1a5b9d62a2872b123e2d42723879545..c406e82aa0be1962dd5d623313b9e5f9
      );
      let expected = [
          ("Whole status", whole_status.as_str()),
+@@ -2345,14 +2345,16 @@ async fn assert_daybreak_catalog_and_account_gates(provider_id: &str) {
+         .set_composer_text(String::new(), Vec::new(), Vec::new());
+     chat.bottom_pane
+         .set_composer_text("/daybreak".to_string(), Vec::new(), Vec::new());
+-    insta::assert_snapshot!(
+-        render_bottom_popup(&chat, /*width*/ 80)
+-            .lines()
+-            .filter(|line| line.contains("broader access"))
+-            .collect::<Vec<_>>()
+-            .join("\n"),
+-        @""
+-    );
++    insta::allow_duplicates! {
++        insta::assert_snapshot!(
++            render_bottom_popup(&chat, /*width*/ 80)
++                .lines()
++                .filter(|line| line.contains("broader access"))
++                .collect::<Vec<_>>()
++                .join("\n"),
++            @""
++        );
++    }
+     chat.has_chatgpt_account = true;
+     chat.status_account_display = None;
+     for (enabled, name) in [
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 index fdc8c4758b219fbf90cc10298cf7db41f80eb60d..d588636353fc06599f7af003d0b9f390ff495f80 100644
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
@@ -6141,7 +6453,7 @@ index fdc8c4758b219fbf90cc10298cf7db41f80eb60d..d588636353fc06599f7af003d0b9f390
          local_settings: crate::local_settings::LocalSettings::from(&cfg),
          config: cfg.clone(),
 diff --git a/codex-rs/tui/src/custom_terminal.rs b/codex-rs/tui/src/custom_terminal.rs
-index 51511e9f50729a6f102c2ce4fda8ed3d6dd71895..05ad06d8b9764780de52f955d9709102e4b0919e 100644
+index 51511e9f50729a6f102c2ce4fda8ed3d6dd71895..a2d10569fe1a9fd0762de285e03fce51a7d3a348 100644
 --- a/codex-rs/tui/src/custom_terminal.rs
 +++ b/codex-rs/tui/src/custom_terminal.rs
 @@ -258,6 +258,12 @@ where
@@ -6157,17 +6469,6 @@ index 51511e9f50729a6f102c2ce4fda8ed3d6dd71895..05ad06d8b9764780de52f955d9709102
      /// Get a Frame object which provides a consistent view into the terminal state for rendering.
      pub fn get_frame(&mut self) -> Frame<'_> {
          Frame {
-@@ -320,6 +326,10 @@ where
-     /// of the screen.
-     pub fn resize(&mut self, screen_size: Size) -> io::Result<()> {
-         self.last_known_screen_size = screen_size;
-+        #[cfg(test)]
-+        if self.screen_size_override.is_some() {
-+            self.screen_size_override = Some(screen_size);
-+        }
-         Ok(())
-     }
- 
 diff --git a/codex-rs/tui/src/history_cell/notices.rs b/codex-rs/tui/src/history_cell/notices.rs
 index 033ef0659e5c71a2122705aafda8b89756fa7b16..829ad04993a659c84a5020caa28588751bb05872 100644
 --- a/codex-rs/tui/src/history_cell/notices.rs
