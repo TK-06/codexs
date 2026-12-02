@@ -1876,7 +1876,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
         "slash_copy_picker_status_fields",
         render_bottom_popup(&chat, /*width*/ 100)
             .replace(&directory, "[[workspace]]")
-            .replace(crate::version::CODEX_CLI_VERSION, "VERSION"),
+            .replace("0.0.0", "VERSION"),
     );
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     let (whole_status, label) = next_copy_selection(&mut rx);
@@ -1885,7 +1885,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
         "slash_copy_whole_status",
         whole_status
             .replace(&directory, "[[workspace]]")
-            .replace(crate::version::CODEX_CLI_VERSION, "VERSION"),
+            .replace("0.0.0", "VERSION"),
     );
     let expected = [
         ("Whole status", whole_status.as_str()),
@@ -2345,14 +2345,16 @@ async fn assert_daybreak_catalog_and_account_gates(provider_id: &str) {
         .set_composer_text(String::new(), Vec::new(), Vec::new());
     chat.bottom_pane
         .set_composer_text("/daybreak".to_string(), Vec::new(), Vec::new());
-    insta::assert_snapshot!(
-        render_bottom_popup(&chat, /*width*/ 80)
-            .lines()
-            .filter(|line| line.contains("broader access"))
-            .collect::<Vec<_>>()
-            .join("\n"),
-        @""
-    );
+    insta::allow_duplicates! {
+        insta::assert_snapshot!(
+            render_bottom_popup(&chat, /*width*/ 80)
+                .lines()
+                .filter(|line| line.contains("broader access"))
+                .collect::<Vec<_>>()
+                .join("\n"),
+            @""
+        );
+    }
     chat.has_chatgpt_account = true;
     chat.status_account_display = None;
     for (enabled, name) in [

@@ -75,6 +75,7 @@ impl ChatWidget {
     pub(crate) fn selected_statusline_provider(&self) -> Option<&StatusLineProviderId> {
         if self.statusline_disconnected
             || self.read_only_history
+            || self.local_settings.status_line_command.config.is_some()
             || self
                 .app_event_tx
                 .voice_only

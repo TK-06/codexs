@@ -44,6 +44,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
             );
         }
         let size = Size::new(width, /*height*/ 12);
+        tui.terminal.set_screen_size_for_test(size);
         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
         app.transcript_view.jump_to_latest();
         let bottom = app.render_owned_transcript(&mut tui, size)?;
@@ -59,6 +60,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
         }
         app.transcript_view
             .scroll(&app.transcript_cells, /*rows*/ -10);
+        tui.terminal.set_screen_size_for_test(size);
         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
         app.render_owned_transcript(&mut tui, size)?;
         let scrolled_cursor = tui.terminal.last_known_cursor_pos;
@@ -84,6 +86,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
             Some(first_row.trim())
         );
         assert!(resized.contains("draft stays here"));
+        tui.terminal.set_screen_size_for_test(size);
         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
         let mut painted = Default::default();
         tui.draw(size.height, |frame| {
@@ -94,6 +97,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
         app.finish_conversation(&mut tui, painted)?;
         for height in [24, 9, 8, 12] {
             let resized = Size::new(width, height);
+            tui.terminal.set_screen_size_for_test(resized);
             tui.screen_size_for_event(&TuiEvent::Resize(resized))?;
             app.render_owned_transcript(&mut tui, resized)?;
             let resized_cursor = tui.terminal.last_known_cursor_pos;
@@ -144,9 +148,11 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
             ] {
                 if interrupted && kind == MouseEventKind::Up(MouseButton::Left) {
                     app.handle_owned_transcript_event(&mut tui, &mut server, &TuiEvent::FocusLost)?;
+                    tui.terminal.set_screen_size_for_test(size);
                     tui.screen_size_for_event(&TuiEvent::Resize(size))?;
                     app.render_owned_transcript(&mut tui, size)?;
                 }
+                tui.terminal.set_screen_size_for_test(size);
                 tui.screen_size_for_event(&TuiEvent::Resize(size))?;
                 let handled = app.handle_owned_transcript_event(
                     &mut tui,
@@ -162,6 +168,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
             }
             assert_eq!(app.transcript_view.is_following(), !interrupted);
         }
+        tui.terminal.set_screen_size_for_test(size);
         tui.screen_size_for_event(&TuiEvent::Resize(size))?;
         assert_eq!(app.render_owned_transcript(&mut tui, size)?, bottom);
         assert_eq!(
@@ -180,6 +187,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
             let mut snapshots = Vec::new();
             for (width, height) in [(80, 12), (18, 14), (6, 18), (80, 6)] {
                 let size = Size::new(width, height);
+                tui.terminal.set_screen_size_for_test(size);
                 tui.screen_size_for_event(&TuiEvent::Resize(size))?;
                 app.render_owned_transcript(&mut tui, size)?;
                 let buffer =
@@ -200,6 +208,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
                     )));
             }
             let size = Size::new(/*width*/ 80, /*height*/ 16);
+            tui.terminal.set_screen_size_for_test(size);
             tui.screen_size_for_event(&TuiEvent::Resize(size))?;
             app.render_owned_transcript(&mut tui, size)?;
             for key in [KeyCode::F(4), KeyCode::Enter] {

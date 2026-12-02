@@ -1648,6 +1648,25 @@ impl App {
             thread_id, /*agent_nickname*/ None, /*agent_role*/ None,
             /*is_closed*/ false,
         );
+        // Root switches clear navigation but retain side chats and their channels. Restore only
+        // this parent's retained children before deriving its contextual footer and picker state.
+        let mut retained_side_threads: Vec<_> = self
+            .side_threads
+            .iter()
+            .filter_map(|(&side_thread_id, side)| {
+                (side.parent_thread_id == thread_id
+                    && self.thread_event_channels.contains_key(&side_thread_id)
+                    && self.agent_navigation.get(&side_thread_id).is_none())
+                .then_some(side_thread_id)
+            })
+            .collect();
+        retained_side_threads.sort_by_key(ToString::to_string);
+        for side_thread_id in retained_side_threads {
+            self.upsert_agent_picker_thread(
+                side_thread_id, /*agent_nickname*/ None, /*agent_role*/ None,
+                /*is_closed*/ false,
+            );
+        }
         self.sync_agent_picker_thread(thread_id);
         let channel = self.ensure_thread_channel(thread_id);
         {
