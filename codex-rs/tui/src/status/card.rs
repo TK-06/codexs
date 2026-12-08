@@ -4,7 +4,6 @@ use crate::session_state::ConfirmedPermissions;
 use crate::style::accent_color;
 use crate::token_usage::TokenUsage;
 use crate::token_usage::TokenUsageInfo;
-use crate::version::CODEX_CLI_VERSION;
 use chrono::DateTime;
 use chrono::Local;
 use codex_app_server_protocol::AskForApproval;
@@ -141,6 +140,7 @@ impl StatusReport {
 #[derive(Debug)]
 pub(crate) struct StatusReport {
     model_id: String,
+    client_version: &'static str,
     model_name: String,
     model_details: Vec<String>,
     directory: PathBuf,
@@ -240,6 +240,7 @@ pub(crate) fn new_status_output_with_rate_limits(
         reasoning_effort_override,
         "<none>".to_string(),
         refreshing_rate_limits,
+        "0.0.0",
     )
 }
 
@@ -266,6 +267,7 @@ impl StatusReport {
         reasoning_effort_override: Option<Option<ReasoningEffort>>,
         agents_summary: String,
         refreshing_rate_limits: bool,
+        client_version: &'static str,
     ) -> Self {
         let model_provider = model_provider_id
             .filter(|id| !id.trim().is_empty())
@@ -365,6 +367,7 @@ impl StatusReport {
 
         Self {
             model_id,
+            client_version,
             model_name,
             model_details,
             directory: config.cwd.to_path_buf(),
@@ -916,7 +919,7 @@ impl StatusReport {
         let mut rendered = Vec::new();
         if !tabbed {
             let mut title = vec![indent.into()];
-            title.extend(crate::history_cell::codex_title(CODEX_CLI_VERSION));
+            title.extend(crate::history_cell::codex_title(self.client_version));
             rendered = word_wrap_lines(
                 [Line::from(title)],
                 RtOptions::new(available_width).subsequent_indent(indent.into()),
