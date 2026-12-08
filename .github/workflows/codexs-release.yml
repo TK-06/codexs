@@ -121,7 +121,7 @@ jobs:
     needs: [policy]
     if: needs.policy.result == 'success' && needs.policy.outputs.validate == 'true'
     runs-on: windows-2022
-    timeout-minutes: 300
+    timeout-minutes: 330
     permissions:
       contents: read
       actions: write

@@ -76,7 +76,29 @@ for(const name of ['renamed job','duplicate job','expired artifact','missing art
 
 test('task10 orchestration: queued children exhaust one total budget without real waiting',async()=>{
   const f=acceptanceFixture(),get=f.ports.getRun;f.ports.getRun=async id=>({...await get(id),status:'queued',conclusion:null});
-  await assert.rejects(api().runAcceptance(f.input,f.ports),{code:'ACCEPTANCE_TIMEOUT'});assert.equal(f.dispatches.length,3);assert.equal(f.ports.now(),240*60*1000);
+  await assert.rejects(api().runAcceptance(f.input,f.ports),{code:'ACCEPTANCE_TIMEOUT'});assert.equal(f.dispatches.length,3);assert.equal(f.ports.now(),300*60*1000);
+});
+
+
+test('task11F orchestration: completes a267-minute cold acceptance chain within one total budget',async()=>{
+  const f=acceptanceFixture(),get=f.ports.getRun,finishedAt=new Map([[110,190*60*1000],[120,190*60*1000],[150,190*60*1000],[160,241*60*1000],[170,267*60*1000]]);
+  f.ports.getRun=async id=>{const run=await get(id),done=f.ports.now()>=finishedAt.get(id);return {...run,status:done?'completed':'in_progress',conclusion:done?'success':null};};
+  const result=await api().runAcceptance(f.input,f.ports);
+  assert.deepEqual(f.dispatches.map(call=>call.scope),['feature','cleanup','formatter','bundle','evidence']);
+  assert.equal(result.final.run,170);assert.equal(f.ports.now(),267*60*1000);
+});
+
+test('task11F orchestration: exact300-minute total deadline blocks downstream evidence dispatch',async()=>{
+  const f=acceptanceFixture(),get=f.ports.getRun;
+  f.ports.getRun=async id=>{const run=await get(id),done=id!==160&&f.ports.now()>=190*60*1000;return {...run,status:done?'completed':'in_progress',conclusion:done?'success':null};};
+  await assert.rejects(api().runAcceptance(f.input,f.ports),{code:'ACCEPTANCE_TIMEOUT'});
+  assert.equal(f.ports.now(),300*60*1000);assert.deepEqual(f.dispatches.map(call=>call.scope),['feature','cleanup','formatter','bundle']);
+});
+
+test('task11F orchestration: expanded budget overflow fails before any dispatch',async()=>{
+  const f=acceptanceFixture();f.ports.now=()=>Number.MAX_SAFE_INTEGER-300*60*1000+1;
+  await assert.rejects(api().runAcceptance(f.input,f.ports),{code:'ACCEPTANCE_IDENTITY'});
+  assert.equal(f.dispatches.length,0);
 });
 
 test('task10 orchestration: an invalid initial monotonic clock fails before dispatch',async()=>{

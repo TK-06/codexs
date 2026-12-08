@@ -164,8 +164,8 @@ async function runAcceptance(input,ports){
       if(input.mode==='routine'||!Array.isArray(reuse)||reuse.length!==4||new Set(reuse.map(ref=>ref?.scope)).size!==4||NATIVE.some(scope=>!reuse.some(ref=>ref?.scope===scope)))fail('ACCEPTANCE_IDENTITY');
       for(const ref of reuse){fields(ref,['scope','repository','run','attempt','job','artifact','controller_sha','validation_id',...(ref.scope==='build'?['binary_artifact']:[])],'ACCEPTANCE_IDENTITY');if(ref.repository!==REPOSITORY||![ref.run,ref.attempt,ref.job,ref.artifact,...(ref.scope==='build'?[ref.binary_artifact]:[])].every(positive)||!matches(ref.controller_sha,SHA)||typeof ref.validation_id!=='string'||! /^[a-z][a-z0-9-]{0,31}$/.test(ref.validation_id))fail('ACCEPTANCE_IDENTITY');}
     }
-    const start=ports.now();if(!Number.isSafeInteger(start)||start<0||start>Number.MAX_SAFE_INTEGER-240*60*1000)fail('ACCEPTANCE_IDENTITY');
-    const deadline=start+240*60*1000;let last=start;const runIds=new Set();
+    const start=ports.now();if(!Number.isSafeInteger(start)||start<0||start>Number.MAX_SAFE_INTEGER-300*60*1000)fail('ACCEPTANCE_IDENTITY');
+    const deadline=start+300*60*1000;let last=start;const runIds=new Set();
     function budget(){const now=ports.now();if(!Number.isSafeInteger(now)||now<last)fail('ACCEPTANCE_IDENTITY');last=now;if(now>=deadline)fail('ACCEPTANCE_TIMEOUT');}
     const base={candidate_sha:input.candidateSha,baseline_sha:input.upstreamSha,formatter_sha:input.formatterSha,formatter_version:input.formatterVersion,source_version:input.sourceVersion,product_version:input.productVersion};
     async function dispatch(scope,request){

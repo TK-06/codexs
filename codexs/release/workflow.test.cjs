@@ -215,8 +215,8 @@ function nativeJobEnabled(outputs) {
   return outputs[compare[1]]===compare[2];
 }
 
-function jobTimeoutMinutes(name, matrix = {}) {
-  const job = source.match(new RegExp('^  ' + name + ':\\n([\\s\\S]*?)(?=^  [a-z_]+:|$(?![\\s\\S]))', 'm'));
+function jobTimeoutMinutes(name, matrix = {}, text = source) {
+  const job = text.match(new RegExp('^  ' + name + ':\\n([\\s\\S]*?)(?=^  [a-z_]+:|$(?![\\s\\S]))', 'm'));
   assert.ok(job, 'missing job: ' + name);
   const value = job[1].match(/^    timeout-minutes: (.+)$/m)?.[1];
   assert.ok(value, 'missing timeout: ' + name);
@@ -1301,4 +1301,9 @@ for (const [name, compiler, exit] of [
   assert.notEqual(result.status, 0);
   assert.deepEqual(result.rustupArgs, ['run', '1.99.1', 'rustc', '--version']);
   assert.doesNotMatch(result.stdout, /source-and-compiler-verified/);
+});
+
+test('task11F workflow: overall acceptance has330 minutes without enlarging native leaf caps',()=>{
+  assert.equal(jobTimeoutMinutes('acceptance',{},automaticWorkflow('release')),330);
+  for(const [scope,minutes]of [['full',240],['baseline',240],['feature',180],['config',180],['build',180]])assert.equal(jobTimeoutMinutes('windows',{scope}),minutes);
 });
