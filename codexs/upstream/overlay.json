@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "base_sha": "2d42293d1d32079068f1e4ed8aa70fdbf146ec01",
-  "accepted_sha": "b1d37effcdaaf2c53a9dfcdd366ea31de2ab5aa4",
+  "accepted_sha": "4d7de88d4a8d82a421fbc5753f0469f24d8ca3ab",
   "patch_sha256": "72180a92e62fcc31bda55734b55f7b075e0b47a7a2c64c98185e89ca09831cdf",
   "paths": [
     "codex-rs/Cargo.lock",
