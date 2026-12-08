@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "base_sha": "2d42293d1d32079068f1e4ed8aa70fdbf146ec01",
-  "accepted_sha": "52ed432a3ea884405d1eab7c8c411f27b5fb7aec",
-  "patch_sha256": "8959803c3ab8df10fbd3ec02405a017f77caa1f54aef0b916054640113bd92f2",
+  "accepted_sha": "b1d37effcdaaf2c53a9dfcdd366ea31de2ab5aa4",
+  "patch_sha256": "72180a92e62fcc31bda55734b55f7b075e0b47a7a2c64c98185e89ca09831cdf",
   "paths": [
     "codex-rs/Cargo.lock",
     "codex-rs/cli/src/main.rs",
@@ -26,6 +26,7 @@
     "codex-rs/tui/src/app/tests.rs",
     "codex-rs/tui/src/app/tests/active_reconnect_tests.rs",
     "codex-rs/tui/src/app/tests/background_exit_tests.rs",
+    "codex-rs/tui/src/app/tests/key_chords.rs",
     "codex-rs/tui/src/app/tests/safety_buffering.rs",
     "codex-rs/tui/src/app/tests/session_lifecycle_requests.rs",
     "codex-rs/tui/src/app/tests/startup_defaults_tests.rs",
