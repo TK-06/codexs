@@ -2333,7 +2333,7 @@ index 8b8d76f99fd102c0cda080e2d79b5d44356e7590..d83d2fab04a1c4a3888712259be91bdb
          voice_settings_pending: false,
          config_notification_test_generation: 0,
 diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
-index 84c5b7f32f95c40ce47d2274c592fd5e3705bdf9..ae1d15fb2c5ca5c20e9835b8439d5f019b56ef01 100644
+index 84c5b7f32f95c40ce47d2274c592fd5e3705bdf9..0afa443a036bf2428057e3e79d52baaa71b28be8 100644
 --- a/codex-rs/tui/src/app/tests.rs
 +++ b/codex-rs/tui/src/app/tests.rs
 @@ -892,6 +892,7 @@ fn set_test_initial_prompt(app: &mut App, initial_prompt: String) {
@@ -2790,7 +2790,7 @@ index 84c5b7f32f95c40ce47d2274c592fd5e3705bdf9..ae1d15fb2c5ca5c20e9835b8439d5f01
          requires_openai_auth: true,
          local_settings: app.local_settings.clone(),
          config: app.config.clone(),
-@@ -13366,3 +13412,29 @@ mod navigation_reconnect;
+@@ -13366,3 +13412,26 @@ mod navigation_reconnect;
  
  #[path = "tests/backend_event_tests.rs"]
  mod backend_event_tests;
@@ -2805,16 +2805,13 @@ index 84c5b7f32f95c40ce47d2274c592fd5e3705bdf9..ae1d15fb2c5ca5c20e9835b8439d5f01
 +            app.chatwidget_init_for_forked_or_resumed_thread(&mut tui, app.config.clone(), None);
 +        app.chat_widget = ChatWidget::new_with_app_event(init);
 +        while events.try_recv().is_ok() {}
-+        app.chat_widget.add_status_output(false, None);
++        app.chat_widget.show_status(None);
++        app.chat_widget.handle_key_event(KeyCode::Char('c').into());
 +        let mut rendered = String::new();
 +        while let Ok(event) = events.try_recv() {
-+            if let AppEvent::InsertHistoryCell(cell) = event {
-+                for line in cell.display_lines(120) {
-+                    for span in line.spans {
-+                        rendered.push_str(&span.content);
-+                    }
-+                    rendered.push('\n');
-+                }
++            if let AppEvent::CopySelection { text, label, .. } = event {
++                assert_eq!(label, "Whole status");
++                rendered.push_str(&text);
 +            }
 +        }
 +        assert!(rendered.contains(&format!("v{version}")), "{rendered}");
@@ -4500,10 +4497,10 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +}
 diff --git a/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..747149936728075536341323b65df8526ac7e83a
+index 0000000000000000000000000000000000000000..76977fc8ad8827956bf8c400cd19760b29067cd9
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
-@@ -0,0 +1,1866 @@
+@@ -0,0 +1,1865 @@
 +//! Actual-widget behavioral contract. The initial inert glue must fail these
 +//! assertions before implementation; the existing scheduler is the only scheduler.
 +
@@ -4911,6 +4908,7 @@ index 0000000000000000000000000000000000000000..747149936728075536341323b65df852
 +    chat.handle_thread_session_quiet(crate::session_state::ThreadSessionState {
 +        read_only_history: false,
 +        thread_settings_confirmed: true,
++        confirmed_permissions: None,
 +        daybreak_enabled: false,
 +        windows_sandbox_host: crate::app::WindowsSandboxHost::Local,
 +        thread_id: chat.thread_id.unwrap(),
@@ -5577,6 +5575,7 @@ index 0000000000000000000000000000000000000000..747149936728075536341323b65df852
 +    h.chat.rate_limit_snapshots_by_limit_id.insert(
 +        "codex".into(),
 +        crate::status::RateLimitSnapshotDisplay {
++            limit_id: "codex".into(),
 +            limit_name: "codex".into(),
 +            normal_model_slug: None,
 +            captured_at: chrono::Local::now(),
@@ -6203,16 +6202,13 @@ index 0000000000000000000000000000000000000000..747149936728075536341323b65df852
 +    assert_eq!(payload["version"], json!(env!("CARGO_PKG_VERSION")));
 +
 +    while events.try_recv().is_ok() {}
-+    chat.add_status_output(false, None);
++    chat.show_status(None);
++    chat.handle_key_event(crossterm::event::KeyCode::Char('c').into());
 +    let mut rendered = String::new();
 +    while let Ok(event) = events.try_recv() {
-+        if let AppEvent::InsertHistoryCell(cell) = event {
-+            for line in cell.display_lines(120) {
-+                for span in line.spans {
-+                    rendered.push_str(&span.content);
-+                }
-+                rendered.push('\n');
-+            }
++        if let AppEvent::CopySelection { text, label, .. } = event {
++            assert_eq!(label, "Whole status");
++            rendered.push_str(&text);
 +        }
 +    }
 +    assert!(rendered.contains("v0.0.0"), "{rendered}");
