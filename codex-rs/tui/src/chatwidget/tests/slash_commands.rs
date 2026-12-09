@@ -1914,7 +1914,7 @@ async fn status_copies_the_open_report_from_any_tab() {
         "slash_copy_whole_status",
         whole_status
             .replace(&directory, "[[workspace]]")
-            .replace(crate::version::CODEX_CLI_VERSION, "VERSION"),
+            .replace("0.0.0", "VERSION"),
     );
     chat.handle_key_event(KeyCode::Down.into());
     chat.handle_key_event(KeyCode::Enter.into());
@@ -2305,14 +2305,16 @@ async fn assert_daybreak_catalog_and_account_gates(provider_id: &str) {
         .set_composer_text(String::new(), Vec::new(), Vec::new());
     chat.bottom_pane
         .set_composer_text("/daybreak".to_string(), Vec::new(), Vec::new());
-    insta::assert_snapshot!(
-        render_bottom_popup(&chat, /*width*/ 80)
-            .lines()
-            .filter(|line| line.contains("broader access"))
-            .collect::<Vec<_>>()
-            .join("\n"),
-        @""
-    );
+    insta::allow_duplicates! {
+        insta::assert_snapshot!(
+            render_bottom_popup(&chat, /*width*/ 80)
+                .lines()
+                .filter(|line| line.contains("broader access"))
+                .collect::<Vec<_>>()
+                .join("\n"),
+            @""
+        );
+    }
     chat.has_chatgpt_account = true;
     chat.status_account_display = None;
     for (enabled, name) in [

@@ -263,15 +263,21 @@ mod tests {
         const CHILD: &str = "CODEX_TUI_IMAGE_PLACEMENT_CHILD";
         if std::env::var_os(CHILD).is_none() {
             for (key, value) in [("TMUX", "session"), ("TMUX_PANE", "%0")] {
-                let status = std::process::Command::new(std::env::current_exe().unwrap())
+                let output = std::process::Command::new(std::env::current_exe().unwrap())
                     .args(["--exact", "pets::image_protocol::tests::auto_protocol_requires_virtual_placements_inside_tmux"])
                     .env(CHILD, "1")
                     .env_remove("TMUX")
                     .env_remove("TMUX_PANE")
                     .env(key, value)
-                    .status()
+                    .output()
                     .unwrap();
-                assert!(status.success(), "{key} placement check failed");
+                assert!(
+                    output.status.success(),
+                    "{key} placement check failed\nstatus: {}\nstdout:\n{}\nstderr:\n{}",
+                    output.status,
+                    String::from_utf8_lossy(&output.stdout),
+                    String::from_utf8_lossy(&output.stderr)
+                );
             }
             return;
         }

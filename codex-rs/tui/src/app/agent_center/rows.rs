@@ -148,7 +148,11 @@ impl AgentsOverviewView {
             };
             (label, dot)
         };
+        #[cfg(not(test))]
         let reference = chrono::Utc::now();
+        #[cfg(test)]
+        let reference = crate::app::agents_overview::tests::snapshot_render_reference()
+            .unwrap_or_else(chrono::Utc::now);
         let sort = if state.searching {
             state.search_sort
         } else {
