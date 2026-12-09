@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "base_sha": "2d42293d1d32079068f1e4ed8aa70fdbf146ec01",
-  "accepted_sha": "05a89933082f02d2f0601766c242a17704e700b0",
-  "patch_sha256": "2a1e713f7f1444bdc9015d694a3bcedf870aaf4934696e5da4bc65eb664fb1c7",
+  "accepted_sha": "d3d44742da059da4a81f6783ca553e49bffdbd2c",
+  "patch_sha256": "1cc44076c6d27fec4eff98cc21c6dc2c4bd0921686ffc61bc64177e60d529c14",
   "paths": [
     "codex-rs/Cargo.lock",
     "codex-rs/cli/src/main.rs",
@@ -66,6 +66,7 @@
     "codex-rs/tui/src/history_cell/tests.rs",
     "codex-rs/tui/src/lib.rs",
     "codex-rs/tui/src/local_settings.rs",
+    "codex-rs/tui/src/pets/image_protocol.rs",
     "codex-rs/tui/src/startup_draft_layout_tests.rs",
     "codex-rs/tui/src/startup_draft_tests.rs",
     "codex-rs/tui/src/status/card.rs",

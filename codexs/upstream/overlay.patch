@@ -6992,6 +6992,35 @@ index 1cd1de2df50d6c61271dda2c5288ab9e32213e12..d8d9a5aedb56caca89973f459e290f24
      }
  }
  
+diff --git a/codex-rs/tui/src/pets/image_protocol.rs b/codex-rs/tui/src/pets/image_protocol.rs
+index 762b089e74213cacc3ced4903f8863947dd3ef10..7c5aa377621d5b754ecfde0daea6006eb671c44f 100644
+--- a/codex-rs/tui/src/pets/image_protocol.rs
++++ b/codex-rs/tui/src/pets/image_protocol.rs
+@@ -263,15 +263,21 @@ mod tests {
+         const CHILD: &str = "CODEX_TUI_IMAGE_PLACEMENT_CHILD";
+         if std::env::var_os(CHILD).is_none() {
+             for (key, value) in [("TMUX", "session"), ("TMUX_PANE", "%0")] {
+-                let status = std::process::Command::new(std::env::current_exe().unwrap())
++                let output = std::process::Command::new(std::env::current_exe().unwrap())
+                     .args(["--exact", "pets::image_protocol::tests::auto_protocol_requires_virtual_placements_inside_tmux"])
+                     .env(CHILD, "1")
+                     .env_remove("TMUX")
+                     .env_remove("TMUX_PANE")
+                     .env(key, value)
+-                    .status()
++                    .output()
+                     .unwrap();
+-                assert!(status.success(), "{key} placement check failed");
++                assert!(
++                    output.status.success(),
++                    "{key} placement check failed\nstatus: {}\nstdout:\n{}\nstderr:\n{}",
++                    output.status,
++                    String::from_utf8_lossy(&output.stdout),
++                    String::from_utf8_lossy(&output.stderr)
++                );
+             }
+             return;
+         }
 diff --git a/codex-rs/tui/src/startup_draft_layout_tests.rs b/codex-rs/tui/src/startup_draft_layout_tests.rs
 index fa8a2e1295c5bb3cc86b7dfceb1c58e3b4c88dd1..388d2a3d739d24fbef6f5d1c53d97227e24e04ed 100644
 --- a/codex-rs/tui/src/startup_draft_layout_tests.rs
