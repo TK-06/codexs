@@ -6584,6 +6584,28 @@ index 58447728cab7bc5d3442ce1bc289e91958fb1b6c..1be0fdf3a9b32c622ef6cbf2d1019d77
      }
  
      /// Recomputes and emits the terminal title from config and runtime state.
+diff --git a/codex-rs/tui/src/chatwidget/status_view.rs b/codex-rs/tui/src/chatwidget/status_view.rs
+index 8f66d01e1596fcc2eba26c0d2fe2831c967d056e..23ffc923f19f5826eb183ca83c58638ac03fbbe2 100644
+--- a/codex-rs/tui/src/chatwidget/status_view.rs
++++ b/codex-rs/tui/src/chatwidget/status_view.rs
+@@ -27,7 +27,6 @@ use crate::style::accent_color;
+ use crate::style::selection_style;
+ use crate::terminal_hyperlinks::HyperlinkLine;
+ use crate::terminal_hyperlinks::mark_buffer_hyperlinks;
+-use crate::version::CODEX_CLI_VERSION;
+ use crossterm::event::KeyCode;
+ use crossterm::event::KeyEvent;
+ use crossterm::event::KeyEventKind;
+@@ -209,7 +208,8 @@ impl StatusView {
+         let title = Line::from(vec![">_ ".fg(accent_color()), "Session status".bold()]);
+         let row = Rect { height: 1, ..area };
+         let has_message = message.is_some();
+-        let info = message.unwrap_or_else(|| Line::from(format!("v{CODEX_CLI_VERSION}").dim()));
++        let info = message
++            .unwrap_or_else(|| Line::from(format!("v{}", self.report.client_version()).dim()));
+         if title.width() + 2 + info.width() <= usize::from(area.width) {
+             title.render(row, buf);
+             info.right_aligned().render(row, buf);
 diff --git a/codex-rs/tui/src/chatwidget/statusline_reader.rs b/codex-rs/tui/src/chatwidget/statusline_reader.rs
 index 313b967b2338b7668d4713cd9451f6bb975bf32f..5f2391c78ebb56732f63a40a42250eadf76acf24 100644
 --- a/codex-rs/tui/src/chatwidget/statusline_reader.rs
@@ -6708,6 +6730,28 @@ index 96579bb0a9abf77c1b88f32911ec238d8eb55dfc..02eb6c9c6dee8cbedde933945ba75c80
          requires_openai_auth: true,
          local_settings,
          config: cfg.clone(),
+diff --git a/codex-rs/tui/src/chatwidget/tests/status_command_tests.rs b/codex-rs/tui/src/chatwidget/tests/status_command_tests.rs
+index 81f4e575a8f4d9e0cc2bfde759ca4c00ae234ea8..1a8af89d4c5bc4caf84d0fcd28f84872ec828d26 100644
+--- a/codex-rs/tui/src/chatwidget/tests/status_command_tests.rs
++++ b/codex-rs/tui/src/chatwidget/tests/status_command_tests.rs
+@@ -596,7 +596,7 @@ async fn status_modal_selects_and_copies_fields_through_an_active_turn() {
+     chat.dispatch_command(SlashCommand::Status);
+     let render = |chat: &ChatWidget, width| {
+         normalize_snapshot_paths(
+-            render_bottom_popup(chat, width).replace(crate::version::CODEX_CLI_VERSION, "VERSION"),
++            render_bottom_popup(chat, width).replace(chat.client_version, "VERSION"),
+         )
+     };
+     let open = render(&chat, 80);
+@@ -722,7 +722,7 @@ async fn status_modal_fits_the_tallest_tab_and_scrolls_only_in_a_short_pane() {
+     assert_chatwidget_snapshot!(
+         "status_modal_scrolled_narrow",
+         format!("Overview\n{overview}\n\nSession\n{tall}\n\nShort, top\n{top}\n\nPage down\n{middle}\n\nEnd\n{bottom}")
+-            .replace(crate::version::CODEX_CLI_VERSION, "VERSION")
++            .replace(chat.client_version, "VERSION")
+     );
+     assert!(render_bottom_popup(&chat, /*width*/ 80).contains("› Collaboration mode"));
+     assert_eq!(short(&chat), bottom);
 diff --git a/codex-rs/tui/src/custom_terminal.rs b/codex-rs/tui/src/custom_terminal.rs
 index d2d4d689fcc4fa1813e0a503d000513cfd822b15..a628041a424aa9bc53c7bc6ec2b14cf33231ea85 100644
 --- a/codex-rs/tui/src/custom_terminal.rs
@@ -7059,7 +7103,7 @@ index 11a36f705f43b1762c3b5bcd8f30d4af26f582de..ad0ae58be2f10daf9e276b35a4995eff
 +    assert!(rendered.contains(env!("CARGO_PKG_VERSION")), "{rendered}");
 +}
 diff --git a/codex-rs/tui/src/status/card.rs b/codex-rs/tui/src/status/card.rs
-index c87bb4b4dc30219b2fa02ce36a969b28cd92a349..b0f841bf2da048832d1f689e918923d3769cdc94 100644
+index c87bb4b4dc30219b2fa02ce36a969b28cd92a349..2f70bdb1f369c9af64af56d6799307459a045161 100644
 --- a/codex-rs/tui/src/status/card.rs
 +++ b/codex-rs/tui/src/status/card.rs
 @@ -4,7 +4,6 @@ use crate::session_state::ConfirmedPermissions;
@@ -7070,7 +7114,18 @@ index c87bb4b4dc30219b2fa02ce36a969b28cd92a349..b0f841bf2da048832d1f689e918923d3
  use chrono::DateTime;
  use chrono::Local;
  use codex_app_server_protocol::AskForApproval;
-@@ -141,6 +140,7 @@ impl StatusReport {
+@@ -90,6 +89,10 @@ enum StatusLayout {
+ }
+ 
+ impl StatusReport {
++    pub(crate) fn client_version(&self) -> &'static str {
++        self.client_version
++    }
++
+     pub(crate) fn usage_url(&self) -> Option<&'static str> {
+         self.show_chatgpt_usage_link.then_some(CHATGPT_USAGE_URL)
+     }
+@@ -141,6 +144,7 @@ impl StatusReport {
  #[derive(Debug)]
  pub(crate) struct StatusReport {
      model_id: String,
@@ -7078,7 +7133,7 @@ index c87bb4b4dc30219b2fa02ce36a969b28cd92a349..b0f841bf2da048832d1f689e918923d3
      model_name: String,
      model_details: Vec<String>,
      directory: PathBuf,
-@@ -240,6 +240,7 @@ pub(crate) fn new_status_output_with_rate_limits(
+@@ -240,6 +244,7 @@ pub(crate) fn new_status_output_with_rate_limits(
          reasoning_effort_override,
          "<none>".to_string(),
          refreshing_rate_limits,
@@ -7086,7 +7141,7 @@ index c87bb4b4dc30219b2fa02ce36a969b28cd92a349..b0f841bf2da048832d1f689e918923d3
      )
  }
  
-@@ -266,6 +267,7 @@ impl StatusReport {
+@@ -266,6 +271,7 @@ impl StatusReport {
          reasoning_effort_override: Option<Option<ReasoningEffort>>,
          agents_summary: String,
          refreshing_rate_limits: bool,
@@ -7094,7 +7149,7 @@ index c87bb4b4dc30219b2fa02ce36a969b28cd92a349..b0f841bf2da048832d1f689e918923d3
      ) -> Self {
          let model_provider = model_provider_id
              .filter(|id| !id.trim().is_empty())
-@@ -365,6 +367,7 @@ impl StatusReport {
+@@ -365,6 +371,7 @@ impl StatusReport {
  
          Self {
              model_id,
@@ -7102,7 +7157,7 @@ index c87bb4b4dc30219b2fa02ce36a969b28cd92a349..b0f841bf2da048832d1f689e918923d3
              model_name,
              model_details,
              directory: config.cwd.to_path_buf(),
-@@ -916,7 +919,7 @@ impl StatusReport {
+@@ -916,7 +923,7 @@ impl StatusReport {
          let mut rendered = Vec::new();
          if !tabbed {
              let mut title = vec![indent.into()];
