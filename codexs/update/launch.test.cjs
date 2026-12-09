@@ -408,9 +408,9 @@ async function pollBackgroundReservation(root,deadline,{read=fs.readFile,open=fs
   while(now()<deadline){
     try {state=JSON.parse(await read(path.join(root,'current.json'),'utf8'));}
     catch(error){
-      // A replacement can hide one snapshot; the existing deadline still applies.
+      // A replacement can hide or briefly lock one snapshot; the existing deadline still applies.
       // Parse failures and unrelated I/O errors must remain visible.
-      if(error.code!=='ENOENT')throw error;
+      if(!['ENOENT','EBUSY'].includes(error.code))throw error;
       await pause(25);continue;
     }
     try {
@@ -439,6 +439,28 @@ test('background reservation poll stops at its deadline when the primary stays m
   const result=await pollBackgroundReservation(f.root,100,{now:()=>clock,pause:async()=>{clock=100;}});
   assert.equal(result.finished,false);assert.equal(result.state,undefined);
   assert.equal(clock,100,'missing state must remain pending until the existing deadline');
+});
+
+test('background reservation poll retries a transient busy primary before accepting completion',async()=>{
+  const expected={last_check_ms:123,next_check_ms:3600123,failures:0,current:{release_id:'synthetic'}};
+  let clock=0,reads=0,closed=0;
+  const result=await pollBackgroundReservation('synthetic-busy-root',100,{
+    read:async()=>{if(++reads===1)throw Object.assign(Error('synthetic locked snapshot'),{code:'EBUSY'});return JSON.stringify(expected);},
+    open:async()=>({close:async()=>{closed++;}}),now:()=>clock,pause:async ms=>{clock+=ms;},
+  });
+  assert.equal(result.finished,true);assert.deepEqual(result.state,expected);
+  assert.equal(reads,2);assert.equal(closed,1);assert.equal(clock,25);
+});
+
+test('background reservation poll stops at its existing deadline when the primary stays busy',async()=>{
+  let clock=0,reads=0,opens=0;
+  const result=await pollBackgroundReservation('synthetic-busy-root',100,{
+    read:async()=>{reads++;throw Object.assign(Error('synthetic locked snapshot'),{code:'EBUSY'});},
+    open:async()=>{opens++;throw Error('lock must not open before valid state');},
+    now:()=>clock,pause:async ms=>{clock+=ms;},
+  });
+  assert.equal(result.finished,false);assert.equal(result.state,undefined);
+  assert.equal(clock,100);assert.equal(reads,4);assert.equal(opens,0);
 });
 
 test('background reservation poll exposes malformed state and unrelated read failures',async t=>{
