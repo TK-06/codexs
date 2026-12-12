@@ -132,6 +132,7 @@ pub(crate) async fn make_test_app() -> Box<App> {
         statusline_picker: None,
         statusline_metrics: Default::default(),
         provider_writes: HashMap::new(),
+        client_version: "0.0.0",
         feature_write_lock: Arc::default(),
         voice_settings_pending: false,
         config_notification_test_generation: 0,

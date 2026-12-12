@@ -18,6 +18,7 @@ use crate::chatwidget::tests::helpers::set_active_cell;
 use crate::keymap::KeymapContext;
 #[cfg(unix)]
 use crate::pager_overlay::TranscriptHistoryState;
+use crate::test_support::boxed_future;
 use crate::tui::Tui;
 use codex_app_server_protocol::ThreadHistoryMode;
 use codex_app_server_protocol::ToolRequestUserInputOption;
@@ -1746,8 +1747,8 @@ async fn focused_sidebar_chooser_keeps_tab_with_shortcut_guide_open() -> Result<
 
 #[tokio::test]
 async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> Result<()> {
-    let (mut app, mut events, _ops) = make_test_app_with_channels().await;
-    let mut server = start_config_write_test_app_server(&app).await?;
+    let (mut app, mut events, _ops) = boxed_future!(make_test_app_with_channels()).await;
+    let mut server = boxed_future!(start_config_write_test_app_server(&app)).await?;
     let mut tui = crate::tui::test_support::make_test_tui()?;
     app.local_settings.tui.keymap = toml::from_str("[list]\naccept = ['f5 g']")?;
     super::enable_side_retention(&mut app)?;
@@ -1782,7 +1783,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
     // The second opening reverses a half-finished close.
     for (key, widths) in [(KeyCode::Esc, [1, 20, 40]), (KeyCode::Enter, [20, 30, 40])] {
         for stroke in open_chooser {
-            Box::pin(press(&mut app, &mut tui, &mut server, stroke)).await?;
+            boxed_future!(press(&mut app, &mut tui, &mut server, stroke)).await?;
         }
         for (elapsed, width) in [0, 90, 90].into_iter().zip(widths) {
             tokio::time::advance(std::time::Duration::from_millis(elapsed)).await;
@@ -1800,7 +1801,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
                         row: divider.y,
                         modifiers: KeyModifiers::NONE,
                     });
-                    Box::pin(app.handle_tui_event(&mut tui, &mut server, event)).await?;
+                    boxed_future!(app.handle_tui_event(&mut tui, &mut server, event)).await?;
                     assert!(tui.link_hover.shape == crate::tui::PointerShape::Default);
                     assert!(app.divider_drag.is_none());
                     assert_eq!(
@@ -1815,7 +1816,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
             insta::assert_snapshot!("sidebar_new_chat", frame);
             let mut destinations = Vec::new();
             for direction in ['h', 'l'] {
-                Box::pin(press(&mut app, &mut tui, &mut server, ctrl('x'))).await?;
+                boxed_future!(press(&mut app, &mut tui, &mut server, ctrl('x'))).await?;
                 tokio::time::advance(crate::keymap::CHORD_REVEAL_DELAY).await;
                 let frame = super::side_frame(
                     &mut app,
@@ -1828,7 +1829,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
                     .collect::<Vec<_>>()
                     .join(", ");
                 destinations.push(labels);
-                Box::pin(press(
+                boxed_future!(press(
                     &mut app,
                     &mut tui,
                     &mut server,
@@ -1845,7 +1846,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
             let resizing = super::side_frame(&mut app, &mut tui, size)?;
             let footer = resizing.lines().last().unwrap().split_once('│').unwrap().1;
             insta::assert_snapshot!(footer.trim(), @"←/→ resize · Enter/Esc done");
-            Box::pin(press(
+            boxed_future!(press(
                 &mut app,
                 &mut tui,
                 &mut server,
@@ -1864,7 +1865,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
                 KeyCode::Char('!').into(),
                 KeyCode::Left.into(), // Flush buffered typing before the focus change.
             ] {
-                Box::pin(press(&mut app, &mut tui, &mut server, stroke)).await?;
+                boxed_future!(press(&mut app, &mut tui, &mut server, stroke)).await?;
             }
             assert!(super::side_frame(&mut app, &mut tui, size)?.contains("Open in sidebar"));
             app.keymap = RuntimeKeymap::for_session(
@@ -1880,7 +1881,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
             let prefix = KeyEvent::from(KeyCode::F(12));
             assert_eq!(app.route_key_chord_event(&mut tui, prefix), Some(prefix));
             for code in [KeyCode::End, KeyCode::Char('8'), KeyCode::End] {
-                Box::pin(press(&mut app, &mut tui, &mut server, code.into())).await?;
+                boxed_future!(press(&mut app, &mut tui, &mut server, code.into())).await?;
             }
             assert_eq!(
                 app.chat_widget.composer_text_with_pending(),
@@ -1892,7 +1893,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
             tui.terminal = terminal_at(size);
             super::side_frame(&mut app, &mut tui, size)?;
             for stroke in open_chooser {
-                Box::pin(press(&mut app, &mut tui, &mut server, stroke)).await?;
+                boxed_future!(press(&mut app, &mut tui, &mut server, stroke)).await?;
             }
         }
         let strokes = if key == KeyCode::Esc {
@@ -1901,7 +1902,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
             &[KeyCode::F(5), KeyCode::Char('g')]
         };
         for stroke in strokes {
-            Box::pin(press(&mut app, &mut tui, &mut server, (*stroke).into())).await?;
+            boxed_future!(press(&mut app, &mut tui, &mut server, (*stroke).into())).await?;
         }
         assert_eq!(
             app.chat_widget.composer_text_with_pending(),
@@ -1935,25 +1936,25 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
         },
         message: Some(first_prompt),
     });
-    app.finish_side_creation(
+    boxed_future!(app.finish_side_creation(
         &mut tui,
         &mut server,
         parent,
         request,
         Err("The side conversation could not be prepared.".into()),
-    )
+    ))
     .await;
     app.sidebar_mut().show(
         crate::app::sidebar::SidebarContent::Chooser,
         crate::app::sidebar::PaneFocus::Main,
     );
-    app.handle_start_side(
+    boxed_future!(app.handle_start_side(
         &mut tui,
         &mut server,
         parent,
         Some("second prompt".into()),
         crate::app_event::SideStartMode::New,
-    )
+    ))
     .await?;
     let narrow = super::side_frame(&mut app, &mut tui, ratatui::layout::Size::new(30, 8))?;
     insta::assert_snapshot!("sidebar_failed_creation", narrow);
@@ -1970,7 +1971,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
     insta::assert_snapshot!(hints.join("\n"), @"The side conversation could not be
 prepared.
 ←/→ resize · Enter/Esc done");
-    Box::pin(press(
+    boxed_future!(press(
         &mut app,
         &mut tui,
         &mut server,
@@ -1978,7 +1979,7 @@ prepared.
     ))
     .await?;
     assert!(app.sidebar().unwrap().creation.is_some());
-    Box::pin(press(&mut app, &mut tui, &mut server, KeyCode::Esc.into())).await?;
+    boxed_future!(press(&mut app, &mut tui, &mut server, KeyCode::Esc.into())).await?;
     assert!(
         super::side_frame(&mut app, &mut tui, ratatui::layout::Size::new(30, 8))?
             .contains("Open in sidebar")
@@ -2008,14 +2009,14 @@ parent draft!");
         (KeyCode::PageUp, 0),
         (KeyCode::PageUp, 0),
     ] {
-        Box::pin(press(&mut app, &mut tui, &mut server, key.into())).await?;
+        boxed_future!(press(&mut app, &mut tui, &mut server, key.into())).await?;
         assert_eq!(app.sidebar().unwrap().choice, expected);
     }
-    Box::pin(press(&mut app, &mut tui, &mut server, ctrl('c'))).await?;
+    boxed_future!(press(&mut app, &mut tui, &mut server, ctrl('c'))).await?;
     assert_eq!(app.chooser_focus(), None);
     assert_eq!(app.chat_widget.composer_text_with_pending(), draft.text);
     tokio::time::resume();
-    server.shutdown().await?;
+    boxed_future!(server.shutdown()).await?;
     Ok(())
 }
 
