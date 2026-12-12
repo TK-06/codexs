@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "base_sha": "2d42293d1d32079068f1e4ed8aa70fdbf146ec01",
-  "accepted_sha": "b70850b7b7f713f85dea4c856979c666f32802b5",
-  "patch_sha256": "1cc44076c6d27fec4eff98cc21c6dc2c4bd0921686ffc61bc64177e60d529c14",
+  "base_sha": "58a34cdec07973026e933ce8ee6d436df11d22b9",
+  "accepted_sha": "b7096e62a889766a6eb10d99525246c23cc0b1fc",
+  "patch_sha256": "37ea990ba6d16d30c4275c83c3a6f190a0ec2f543a048738b79f3290dd665ed1",
   "paths": [
     "codex-rs/Cargo.lock",
     "codex-rs/cli/src/main.rs",
@@ -76,7 +76,7 @@
     "codex-rs/tui/src/status_line_command_tests.rs",
     "codex-rs/tui/src/update_prompt.rs"
   ],
-  "formatter_sha": "14f08198418da204a1bedf846f725c41df8ab4ef",
+  "formatter_sha": "d564eb31520b7715f10939869ec77db19726f887",
   "required_suites": [
     "feature",
     "full",
