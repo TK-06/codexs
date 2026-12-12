@@ -140,6 +140,7 @@ async fn markdown_shortcut_respects_remapped_find_and_explicit_chords() -> Resul
     let mut tui = crate::tui::test_support::make_test_tui()?;
     tui.set_owned_screen(/*owned*/ true)?;
     let size = Size::new(/*width*/ 80, /*height*/ 16);
+    tui.terminal.set_screen_size_for_test(size);
     tui.terminal.resize(size)?;
 
     for (config, find, prefix) in [
@@ -521,6 +522,7 @@ async fn empty_enter_returns_to_latest_with_contextual_hints() -> Result<()> {
         app.local_settings.tui.keymap = config.clone();
         app.update_chat_keymap(config);
         let size = Size::new(width, /*height*/ 12);
+        tui.terminal.set_screen_size_for_test(size);
         tui.terminal.resize(size)?;
         app.transcript_view = Default::default();
         app.transcript_view
@@ -804,6 +806,7 @@ async fn escape_returns_to_latest_without_changing_the_composer_draft() -> Resul
             "visible after resize".into(),
         ])));
     let large = Size::new(/*width*/ 80, /*height*/ 24);
+    tui.terminal.set_screen_size_for_test(large);
     tui.terminal.resize(large)?;
     app.render_owned_transcript(&mut tui, large)?;
     let resized = screen(&tui);

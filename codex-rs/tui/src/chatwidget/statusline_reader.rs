@@ -90,6 +90,7 @@ impl ChatWidget {
         if !self.app_event_tx.view_focused()
             || self.statusline_disconnected
             || self.read_only_history
+            || self.local_settings.status_line_command.config.is_some()
             || self
                 .app_event_tx
                 .voice_only

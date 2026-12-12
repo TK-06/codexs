@@ -1,5 +1,205 @@
 use super::*;
+use crate::app::backend_sessions::InitialBackendSessions;
+use crate::chatwidget::status_line_command_integration_tests::Started;
+use crate::chatwidget::status_line_command_integration_tests::command;
+use crate::chatwidget::status_line_command_integration_tests::install_controlled_runner;
+use crate::chatwidget::status_line_command_integration_tests::settle;
+use codex_app_server_protocol::ThreadItemPayload;
+use futures::StreamExt;
+use futures::stream::FuturesUnordered;
 use pretty_assertions::assert_eq;
+use tokio::sync::oneshot;
+
+const SYNTHETIC_MOUSE_CAPTURE_ERROR: &str = "synthetic mouse capture failure";
+
+#[derive(Clone, Copy)]
+enum FooterExit {
+    OfflineShutdown,
+    MouseCaptureError,
+}
+
+async fn start_exit_footer(chat: &mut ChatWidget) -> Started {
+    let mut starts = install_controlled_runner(chat);
+    chat.local_settings.tui.status_line = Some(vec!["model-name".into()]);
+    chat.set_status_line_command_config(command(0));
+    let width = 100;
+    let area = Rect::new(0, 0, width, chat.desired_height(width).max(1));
+    chat.render(area, &mut Buffer::empty(area));
+    chat.pre_draw_tick();
+    starts.recv().await.expect("exit fixture footer must start")
+}
+
+async fn start_exit_background_footer(
+    app: &App,
+    tui: &mut tui::Tui,
+    key: ThreadKey,
+) -> (ChatWidget, Started) {
+    let init = app.chatwidget_init_for_forked_or_resumed_thread(tui, app.config.clone(), None);
+    let mut chat = ChatWidget::new_with_app_event(init);
+    chat.handle_thread_session_quiet(test_thread_session(
+        key.thread_id,
+        app.config.cwd.to_path_buf(),
+    ));
+    let started = start_exit_footer(&mut chat).await;
+    (chat, started)
+}
+
+async fn arm_exit_footers(
+    app: &mut App,
+    tui: &mut tui::Tui,
+    exit: FooterExit,
+    ready: oneshot::Sender<[(&'static str, Started); 3]>,
+) {
+    // Startup in the overview has no pending thread/start that could change the displayed footer.
+    assert!(!app.pending_startup_thread_start);
+    app.chat_widget
+        .dismiss_provider_view(crate::app::agents_overview::AGENTS_OVERVIEW_VIEW_ID);
+    let displayed = start_exit_footer(&mut app.chat_widget).await;
+    let backend_id = app.thread_views.selected_backend_id();
+    let resident_key = backend_id.thread(ThreadId::new());
+    let (resident, resident_started) = start_exit_background_footer(app, tui, resident_key).await;
+    app.thread_views.insert(resident_key, ThreadView::new(resident));
+    let voice_key = backend_id.thread(ThreadId::new());
+    let (mut voice, voice_started) = start_exit_background_footer(app, tui, voice_key).await;
+    voice.park_view(voice_key);
+    app.background_voice = Some(voice.into());
+    ready
+        .send([
+            ("displayed", displayed),
+            ("resident", resident_started),
+            ("voice", voice_started),
+        ])
+        .expect("App::run footer starts remain observed");
+
+    if matches!(exit, FooterExit::OfflineShutdown) {
+        app.reconnect.offline = true;
+        app.app_event_tx.send(AppEvent::Exit(ExitMode::ShutdownFirst));
+    }
+}
+
+async fn expect_exit_awaits_footer_cleanup(exit: FooterExit) -> Result<AppExitInfo> {
+    let home = tempdir()?;
+    let cwd = home.path().join("workspace");
+    std::fs::create_dir(&cwd)?;
+    let harness_overrides = ConfigOverrides {
+        cwd: Some(cwd.clone()),
+        ..Default::default()
+    };
+    let loader_overrides = LoaderOverrides::without_managed_config_for_tests();
+    let config = ConfigBuilder::default()
+        .codex_home(home.path().to_path_buf())
+        .harness_overrides(harness_overrides.clone())
+        .loader_overrides(loader_overrides.clone())
+        .build()
+        .await?;
+    let local_settings = crate::test_support::client_settings(&config);
+    let preference = backend_selection::BackendPreferenceContext::new(&config, Some(cwd.clone()));
+    let mut server = Box::pin(crate::start_embedded_app_server_for_picker(&config)).await?;
+    let bootstrap = server.bootstrap(&config).await?;
+    let mut tui = crate::tui::test_support::make_test_tui()?;
+    tui.set_alt_screen_enabled(false);
+    tui.pause_events();
+    let (ready, started) = oneshot::channel();
+    let mouse_capture_error = matches!(exit, FooterExit::MouseCaptureError)
+        .then(|| std::io::Error::other(SYNTHETIC_MOUSE_CAPTURE_ERROR));
+    let run = crate::boxed_future!(App::run(
+        &mut tui,
+        InitialBackendSessions::singleton(server),
+        config,
+        local_settings,
+        Default::default(),
+        cwd,
+        preference,
+        Vec::new(),
+        harness_overrides,
+        loader_overrides,
+        CloudConfigBundleLoader::default(),
+        /*initial_prompt*/ None,
+        Vec::new(),
+        SessionSelection::AgentsOverview,
+        /*initial_permission_config*/ None,
+        codex_feedback::CodexFeedback::new(),
+        /*is_first_run*/ false,
+        /*should_prompt_windows_sandbox_nux_at_startup*/ false,
+        AppServerTarget::Embedded,
+        /*state_db*/ None,
+        Arc::new(EnvironmentManager::default_for_tests()),
+        Duration::ZERO,
+        Some(bootstrap),
+        /*startup_hooks_browser*/ None,
+        /*daemon_startup_warning*/ None,
+        /*managed_daemon*/ false,
+        crate::startup_draft::tests::quiet_startup_test_pump(),
+        /*managed_worktree*/ None,
+        /*daemon_cli_executable*/ None,
+    ));
+    let mut run = Box::pin(with_app_run_test_hooks(
+        Box::new(move |app, tui| Box::pin(arm_exit_footers(app, tui, exit, ready))),
+        mouse_capture_error,
+        run,
+    ));
+
+    tokio::time::timeout(Duration::from_secs(/*secs*/ 15), async {
+        let footers = tokio::select! {
+            biased;
+            started = started => started.expect("App::run startup observer must complete"),
+            result = &mut run => panic!("App::run exited before the footer fixtures started: {result:?}"),
+        };
+        let mut cancellations = FuturesUnordered::new();
+        for (
+            label,
+            Started {
+                finish,
+                cancelled,
+                cleanup,
+                ..
+            },
+        ) in footers
+        {
+            cancellations.push(async move {
+                cancelled.await.unwrap_or_else(|_| {
+                    panic!("{label} footer ended before observing cancellation")
+                });
+                (label, finish, cleanup)
+            });
+        }
+        while !cancellations.is_empty() {
+            let (label, _finish, cleanup) = tokio::select! {
+                biased;
+                result = &mut run => panic!("App::run exited before all footer cleanups: {result:?}"),
+                cancelled = cancellations.next() => cancelled.expect("pending footer cancellation"),
+            };
+            tokio::select! {
+                biased;
+                result = &mut run => panic!("App::run exited while {label} footer cleanup was held: {result:?}"),
+                () = settle() => {}
+            }
+            cleanup
+                .send(())
+                .unwrap_or_else(|()| panic!("{label} footer must wait for cleanup release"));
+        }
+        run.await
+    })
+    .await?
+}
+
+#[tokio::test]
+async fn status_line_command_offline_shutdown_waits_for_all_footer_cleanup() -> Result<()> {
+    let result = expect_exit_awaits_footer_cleanup(FooterExit::OfflineShutdown).await?;
+    assert_matches!(result.exit_reason, ExitReason::UserRequested);
+    Ok(())
+}
+
+#[tokio::test]
+async fn status_line_command_post_startup_mouse_error_waits_for_all_footer_cleanup() {
+    let error = expect_exit_awaits_footer_cleanup(FooterExit::MouseCaptureError)
+        .await
+        .expect_err("App::run should return the terminal failure after cleanup");
+    let io_error = error
+        .downcast_ref::<std::io::Error>()
+        .expect("App::run should preserve the terminal I/O error");
+    assert_eq!(io_error.to_string(), SYNTHETIC_MOUSE_CAPTURE_ERROR);
+}
 
 #[tokio::test]
 async fn external_writer_view_quits_with_ctrl_c_or_q() -> Result<()> {
@@ -535,9 +735,14 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
     // the directory also releases it if the test fails before reaching the exit.
     let running = tempdir()?;
     let running_path = running.path().to_string_lossy();
+    // This owned marker distinguishes script entry from stdout readiness on failure.
+    let readiness_script_marker = running.path().join("started");
     let command = if cfg!(windows) {
         format!(
-            "Write-Output 'exit-test-ready'; while (Test-Path -LiteralPath '{}') {{ Start-Sleep -Milliseconds 100 }}",
+            "[System.IO.File]::WriteAllText('{}', 'started'); [Console]::Out.WriteLine('exit-test-ready'); [Console]::Out.Flush(); while (Test-Path -LiteralPath '{}') {{ Start-Sleep -Milliseconds 100 }}",
+            readiness_script_marker
+                .to_string_lossy()
+                .replace('\'', "''"),
             running_path.replace('\'', "''"),
         )
     } else {
@@ -547,7 +752,11 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
         )
     };
     app_server.thread_shell_command(thread_id, command).await?;
-    let turn_id = time::timeout(Duration::from_secs(/*secs*/ 10), async {
+    let mut readiness_events = 0usize;
+    let mut readiness_turn_started = false;
+    let mut readiness_command_started = false;
+    let mut readiness_output_bytes = 0usize;
+    let readiness_result = time::timeout(Duration::from_secs(/*secs*/ 10), async {
         let mut turn_id = None;
         let mut output = String::new();
         loop {
@@ -555,6 +764,7 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                 .next_event()
                 .await
                 .expect("app-server event stream should remain open");
+            readiness_events += 1;
             if let codex_app_server_client::AppServerEvent::ServerNotification(notification) =
                 event.event
             {
@@ -562,12 +772,23 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                     ServerNotification::TurnStarted(notification)
                         if notification.thread_id == thread_id.to_string() =>
                     {
+                        readiness_turn_started = true;
                         turn_id = Some(notification.turn.id.clone());
                     }
                     ServerNotification::CommandExecutionOutputDelta(notification)
                         if notification.thread_id == thread_id.to_string() =>
                     {
+                        readiness_output_bytes += notification.delta.len();
                         output.push_str(&notification.delta);
+                    }
+                    ServerNotification::ItemStarted(notification)
+                        if notification.thread_id == thread_id.to_string()
+                            && matches!(
+                                &notification.item.payload,
+                                ThreadItemPayload::CommandExecution { .. }
+                            ) =>
+                    {
+                        readiness_command_started = true;
                     }
                     ServerNotification::TurnCompleted(notification)
                         if notification.thread_id == thread_id.to_string() =>
@@ -584,8 +805,16 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
             }
         }
     })
-    .await
-    .expect("shell command should be running before interruption");
+    .await;
+    let turn_id = readiness_result.unwrap_or_else(|error| {
+        let script_started = cfg!(windows).then(|| readiness_script_marker.is_file());
+        panic!(
+            "shell command should be running before interruption: {error}; \
+             events={readiness_events} turn_started={readiness_turn_started} \
+             command_started={readiness_command_started} output_bytes={readiness_output_bytes} \
+             script_started={script_started:?}"
+        )
+    });
     app.threads.thread_event_channels.insert(
         thread_id,
         ThreadEventChannel::new_with_session(

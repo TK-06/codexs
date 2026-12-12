@@ -764,6 +764,7 @@ impl App {
                     }
                 };
                 let init = crate::chatwidget::ChatWidgetInit {
+                    client_version: crate::version::CODEX_CLI_VERSION,
                     local_settings: local_settings.clone(),
                     config: config.clone(),
                     frame_requester: tui.frame_requester(),
@@ -921,6 +922,7 @@ impl App {
                     }
                 };
                 let init = crate::chatwidget::ChatWidgetInit {
+                    client_version: crate::version::CODEX_CLI_VERSION,
                     local_settings: local_settings.clone(),
                     config: config.clone(),
                     frame_requester: tui.frame_requester(),
@@ -1033,6 +1035,7 @@ impl App {
                     }
                 }
                 let init = crate::chatwidget::ChatWidgetInit {
+                    client_version: crate::version::CODEX_CLI_VERSION,
                     local_settings: local_settings.clone(),
                     config: config.clone(),
                     frame_requester: tui.frame_requester(),
@@ -1136,6 +1139,7 @@ See the Codex keymap documentation for supported actions and examples."
             statusline_picker: None,
             statusline_metrics,
             provider_writes,
+            client_version: crate::version::CODEX_CLI_VERSION,
             feature_write_lock: Arc::default(),
             voice_settings_pending: false,
             config_notification_test_generation: 0,
@@ -1467,6 +1471,9 @@ See the Codex keymap documentation for supported actions and examples."
         }
         backends.settings = backend_settings;
 
+        #[cfg(test)]
+        super::tests::observe_app_run_startup(&mut app, tui).await;
+
         let mut parked_side_completions = HashMap::<_, Vec<AppEvent>>::new();
         let mut previous_view = app.chat_widget.view_id().clone();
         let exit_reason_result = if let Some(exit_reason) = pre_loop_exit_reason {
@@ -1522,10 +1529,14 @@ See the Codex keymap documentation for supported actions and examples."
                 if app.overlay.is_none() {
                     if !tui.is_owned_screen() && tui.is_alt_screen_active() {
                         app.close_transcript_overlay(tui);
-                    } else if let Err(err) =
-                        tui.set_mouse_capture(app.chat_widget.mouse_capture(tui.is_owned_screen()))
-                    {
-                        break Err(err.into());
+                    } else {
+                        let capture = tui
+                            .set_mouse_capture(app.chat_widget.mouse_capture(tui.is_owned_screen()));
+                        #[cfg(test)]
+                        let capture = super::tests::app_run_mouse_capture_result(capture);
+                        if let Err(err) = capture {
+                            break Err(err.into());
+                        }
                     }
                 }
                 if app.reconnect.cloud_resume.as_ref().is_some_and(|resume| {
