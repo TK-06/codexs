@@ -5358,10 +5358,10 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +}
 diff --git a/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..1efe52cfbaacfc9144a5d9563df45198ac1ddfb6
+index 0000000000000000000000000000000000000000..ddeddfc5f818e33601c3fb9f335904ddfd49ab6a
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
-@@ -0,0 +1,2164 @@
+@@ -0,0 +1,2163 @@
 +//! Actual-widget behavioral contract. The initial inert glue must fail these
 +//! assertions before implementation; the existing scheduler is the only scheduler.
 +
@@ -7510,8 +7510,7 @@ index 0000000000000000000000000000000000000000..1efe52cfbaacfc9144a5d9563df45198
 +        "compactions",
 +    ] {
 +        assert_eq!(
-+            fresh.request.payload["codex"][field],
-+            before["codex"][field],
++            fresh.request.payload["codex"][field], before["codex"][field],
 +            "refocusing must preserve {field}"
 +        );
 +    }
