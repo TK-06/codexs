@@ -1069,8 +1069,9 @@ public class SmokeBoundaryProbe {
     string startupRecord = Environment.GetEnvironmentVariable("CODEXS_TEST_STARTUP_RECORD");
     if (!String.IsNullOrEmpty(startupRecord)) {
       var probe = Directory.GetParent(home);
+      string runnerRoot = Path.GetFullPath(Environment.GetEnvironmentVariable("RUNNER_TEMP"));
       bool scopedHome = Path.IsPathRooted(home) &&
-        probe.Parent.FullName == Environment.GetEnvironmentVariable("RUNNER_TEMP") &&
+        probe.Parent.FullName == runnerRoot &&
         probe.Name.StartsWith("codexs-smoke-gate-", StringComparison.Ordinal) &&
         Environment.GetEnvironmentVariable("HOME") == home &&
         Environment.GetEnvironmentVariable("USERPROFILE") == home;
@@ -1121,7 +1122,6 @@ public class SmokeBoundaryProbe {
 
 test('built CLI smoke gate scopes child startup and rejects alias writes', async t => {
   await withSmokeGateFixture(async ({ gate, directory, run }) => {
-    const startupRecord = path.join(directory, 'startup');
     const log = path.join(directory, 'smoke-failures.jsonl');
     const parent = {
       TEMP: directory, TMP: directory, CODEX_HOME: directory, HOME: directory, USERPROFILE: directory,
@@ -1143,8 +1143,9 @@ finally {
       ...parent, CODEXS_TEST_SMOKE_MODE: mode, CODEXS_TEST_ARGS: path.join(directory, 'args'), ...extra,
     });
 
-    await t.test('each child receives isolated temp, home and synthetic credentials', () => {
-      const result = probe('good', { CODEXS_TEST_STARTUP_RECORD: startupRecord });
+    const checkStartup = (ownedRoot, runnerTemp) => {
+      const startupRecord = path.join(ownedRoot, 'startup');
+      const result = probe('good', { RUNNER_TEMP: runnerTemp, CODEXS_TEST_STARTUP_RECORD: startupRecord });
       assert.equal(result.status, 0, result.stderr);
       const observed = fs.readFileSync(startupRecord, 'utf8').trim().split('\n').map(line => line.split('|'));
       assert.equal(observed.length, 4);
@@ -1152,14 +1153,24 @@ finally {
         'child TEMP and TMP must point to the owned probe root');
       assert.deepEqual(observed.map(facts => facts.slice(2)), Array.from({ length: 4 }, () => ['True', 'True', 'True', 'True']),
         'child must receive scoped home, synthetic credentials and a cleared dotenv tripwire');
-      const roots = fs.readdirSync(directory).filter(name => name.startsWith('codexs-smoke-gate-'));
+      const roots = fs.readdirSync(ownedRoot).filter(name => name.startsWith('codexs-smoke-gate-'));
       assert.equal(roots.length, 1);
-      const home = path.join(directory, roots[0], 'malformed synthetic home');
+      const home = path.join(ownedRoot, roots[0], 'malformed synthetic home');
       assert.deepEqual(fs.readdirSync(home).sort(), ['.env', 'auth.json', 'config.toml']);
       assert.equal(fs.readFileSync(path.join(home, '.env'), 'utf8'), 'CODEXS_SMOKE_DOTENV_TRIPWIRE=loaded');
       assert.equal(fs.readFileSync(path.join(home, 'auth.json'), 'utf8'), '{malformed');
       assert.equal(fs.readFileSync(path.join(home, 'config.toml'), 'utf8'), 'malformed = [');
       assert.equal(fs.existsSync(log), false);
+    };
+
+    await t.test('each child receives isolated temp, home and synthetic credentials', () => {
+      checkStartup(directory, directory);
+    });
+
+    await t.test('each child retains the same isolation with an equivalent runner temp path', () => {
+      const ownedRoot = path.join(directory, 'equivalent-runner');
+      fs.mkdirSync(ownedRoot);
+      checkStartup(ownedRoot, ownedRoot + path.sep + '.');
     });
 
     await t.test('rejects a child that creates the normal alias namespace', () => {
