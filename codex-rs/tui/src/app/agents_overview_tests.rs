@@ -9,11 +9,20 @@ use super::super::agents_overview_view::AgentsOverviewGroup;
 use super::super::agents_overview_view::AgentsOverviewGrouping;
 use super::*;
 use crate::app::owned_transcript::tests::attach_thread;
+use crate::app::owned_transcript::tests::mouse;
 use crate::app::tests::make_test_app_with_channels;
 use crate::app_server_session::ThreadParamsMode;
 use crate::backend_id::BackendId;
+use crate::chatwidget::status_line_command_integration_tests::Started;
+use crate::chatwidget::status_line_command_integration_tests::command;
+use crate::chatwidget::status_line_command_integration_tests::install_controlled_runner;
+use crate::chatwidget::status_line_command_integration_tests::settle;
 use crate::chatwidget::tests::helpers::normalize_agent_center_snapshot;
+use crate::status_line_command::StatusLineCommandDisplay;
 use codex_config::types::AgentsOverviewGrouping as PersistedAgentsOverviewGrouping;
+use crossterm::event::MouseButton;
+use crossterm::event::MouseEventKind;
+use tokio::sync::mpsc;
 
 async fn make_test_app_with_chat() -> Box<App> {
     let mut app = make_test_app().await;
@@ -788,6 +797,61 @@ async fn overview_hides_show_more_when_only_paginated_backend_disconnects() {
     assert!(!app.agents_overview.view_state.lock().unwrap().has_more);
     app.show_more_agents_overview(&session);
     assert!(app.agents_overview.active_refresh.is_none());
+}
+
+std::thread_local! {
+    static SNAPSHOT_RENDER_REFERENCE: std::cell::Cell<Option<chrono::DateTime<chrono::Utc>>> =
+        const { std::cell::Cell::new(None) };
+}
+
+pub(in crate::app) fn snapshot_render_reference() -> Option<chrono::DateTime<chrono::Utc>> {
+    SNAPSHOT_RENDER_REFERENCE.with(std::cell::Cell::get)
+}
+
+fn with_snapshot_render_reference<T>(
+    reference: chrono::DateTime<chrono::Utc>,
+    render: impl FnOnce() -> T,
+) -> T {
+    struct RestoreReference(Option<chrono::DateTime<chrono::Utc>>);
+
+    impl Drop for RestoreReference {
+        fn drop(&mut self) {
+            SNAPSHOT_RENDER_REFERENCE.with(|value| value.set(self.0));
+        }
+    }
+
+    let previous = SNAPSHOT_RENDER_REFERENCE.with(|value| value.replace(Some(reference)));
+    let _restore_reference = RestoreReference(previous);
+    render()
+}
+
+#[tokio::test]
+async fn overview_snapshot_clock_is_scoped_to_each_render() {
+    let mut app = make_test_app_with_chat().await;
+    let mut thread = overview_thread(
+        ThreadId::new(),
+        /*parent_thread_id*/ None,
+        "Synthetic clock fixture",
+        ThreadStatus::Idle,
+    );
+    thread.updated_at = 1_700_000_000;
+    let view = app.agents_overview_view(vec![thread], /*selected_thread_id*/ None);
+    app.chat_widget.show_bottom_pane_view(Box::new(view));
+    let reference =
+        chrono::DateTime::from_timestamp(1_700_000_120, 0).expect("synthetic reference time");
+    let later =
+        chrono::DateTime::from_timestamp(1_700_000_180, 0).expect("later synthetic reference time");
+
+    let width = 160;
+    assert_eq!(snapshot_render_reference(), None);
+    with_snapshot_render_reference(reference, || {
+        assert!(render_bottom_popup(&app.chat_widget, width).contains("2m ago"));
+        with_snapshot_render_reference(later, || {
+            assert!(render_bottom_popup(&app.chat_widget, width).contains("3m ago"));
+        });
+        assert!(render_bottom_popup(&app.chat_widget, width).contains("2m ago"));
+    });
+    assert_eq!(snapshot_render_reference(), None);
 }
 
 #[tokio::test]
@@ -1980,6 +2044,8 @@ async fn agents_overview_reasoning_uses_existing_events_and_expires_with_attachm
 async fn worktrees_overview_groups_by_project_or_directory() {
     let (mut app, mut events, _ops) = make_test_app_with_channels().await;
     attach_thread(&mut app, ThreadId::new());
+    let reference =
+        chrono::DateTime::from_timestamp(1_700_000_120, 0).expect("synthetic reference time");
     let root = tempfile::tempdir().unwrap();
     let primary = root.path().join("primary");
     let linked = root.path().join("linked");
@@ -2025,6 +2091,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
             ThreadStatus::Idle,
         );
         thread.cwd = AbsolutePathBuf::from_absolute_path(cwd).unwrap().into();
+        thread.created_at = 1_700_000_000;
+        thread.updated_at = 1_700_000_000;
+        thread.recency_at = Some(1_700_000_000);
         thread
     })
     .collect::<Vec<_>>();
@@ -2054,7 +2123,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
             .insert(row.thread_id, Some(row.thread.clone()));
     }
     app.chat_widget.show_bottom_pane_view(Box::new(view));
-    let initial = render_bottom_popup(&app.chat_widget, width);
+    let initial = with_snapshot_render_reference(reference, || {
+        render_bottom_popup(&app.chat_widget, width)
+    });
     for (heading, _) in &directory_headings[..2] {
         assert!(initial.contains(&format!("{heading}  2")), "{initial}");
     }
@@ -2084,7 +2155,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
                 AppEvent::AgentsOverviewGroupsUpdated
             ) {
                 app.repaint_agents_overview();
-                project_popup = render_bottom_popup(&app.chat_widget, width);
+                project_popup = with_snapshot_render_reference(reference, || {
+                    render_bottom_popup(&app.chat_widget, width)
+                });
             }
         }
     })
@@ -2101,7 +2174,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
     }
     let project_grouping = project_grouping.replace('\\', "/");
     app.agents_overview.view_state.lock().unwrap().grouping = AgentsOverviewGrouping::Directory;
-    let directory_popup = render_bottom_popup(&app.chat_widget, width);
+    let directory_popup = with_snapshot_render_reference(reference, || {
+        render_bottom_popup(&app.chat_widget, width)
+    });
     for (heading, _) in &directory_headings[..2] {
         assert!(
             directory_popup.contains(&format!("{heading}  2")),
@@ -2564,10 +2639,8 @@ async fn root_switch_preserves_vim_line_yank() -> Result<()> {
     Ok(())
 }
 
-#[tokio::test]
-async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> Result<()> {
-    let mut app = Box::pin(make_test_app()).await;
-    trust_fixture_folders(&mut app);
+async fn open_test_dock(app: &mut App) -> Result<(tui::Tui, AppServerSession, ThreadId)> {
+    trust_fixture_folders(app);
     app.local_settings.tui.animations = false;
     std::fs::write(
         &app.local_settings.user_config_path,
@@ -2596,6 +2669,13 @@ async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> R
         .insert(previous_id, Some(previous_row));
     app.open_agents_overview(&server);
     app.focus_workspace_composer(&mut tui);
+    Ok((tui, server, previous_id))
+}
+
+#[tokio::test]
+async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> Result<()> {
+    let mut app = Box::pin(make_test_app()).await;
+    let (mut tui, mut server, previous_id) = Box::pin(open_test_dock(&mut app)).await?;
     assert_eq!(app.overview_selected_thread_id(), Some(previous_id));
 
     tui.pause_events();
@@ -2647,6 +2727,286 @@ async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> R
         assert_eq!(server.focused_conversation, visible);
     }
     server.shutdown().await?;
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+enum DockFocusInput {
+    Keyboard,
+    Mouse,
+}
+
+const TEST_FOCUS_DOCK: KeyCode = KeyCode::F(21);
+const TEST_FOCUS_COMPOSER: KeyCode = KeyCode::F(22);
+
+struct DockFooterFixture {
+    app: Box<App>,
+    tui: tui::Tui,
+    server: AppServerSession,
+    events: mpsc::UnboundedReceiver<AppEvent>,
+    starts: mpsc::UnboundedReceiver<Started>,
+    thread_id: ThreadId,
+    view_id: crate::backend_id::ThreadViewId,
+}
+
+impl DockFooterFixture {
+    async fn new() -> Result<Self> {
+        let (mut app, events, _ops) = Box::pin(make_test_app_with_channels()).await;
+        let (mut tui, server, thread_id) = Box::pin(open_test_dock(&mut app)).await?;
+        let size = Size::new(100, 24);
+        app.keymap.app.focus_pane_left = vec![crate::key_hint::plain(TEST_FOCUS_DOCK)];
+        app.keymap.app.focus_pane_right = vec![crate::key_hint::plain(TEST_FOCUS_COMPOSER)];
+        let view_id = app.chat_widget.view_id().clone();
+        let starts = install_controlled_runner(&mut app.chat_widget);
+        app.chat_widget.local_settings.tui.status_line = Some(vec!["model-name".into()]);
+        let resolution = command(1);
+        app.local_settings.status_line_command = resolution.clone();
+        app.chat_widget.set_status_line_command_config(resolution);
+        tui.pause_events();
+        tokio::time::pause();
+        app.render_chat_widget_frame(&mut tui, size)?;
+        app.chat_widget.pre_draw_tick();
+        let fixture = Self {
+            app,
+            tui,
+            server,
+            events,
+            starts,
+            thread_id,
+            view_id,
+        };
+        fixture.assert_focus(/*dock_has_input*/ false);
+        Ok(fixture)
+    }
+
+    fn assert_focus(&self, dock_has_input: bool) {
+        assert!(self.app.agents_overview.workspace.is_open());
+        assert_eq!(self.app.workspace_center_owns_input(), dock_has_input);
+        assert_eq!(self.app.current_displayed_thread_id(), Some(self.thread_id));
+        assert_eq!(self.app.chat_widget.thread_id(), Some(self.thread_id));
+        assert_eq!(self.app.chat_widget.view_id(), &self.view_id);
+        assert_eq!(self.app.chat_widget.view_id().parked_key(), None);
+    }
+
+    async fn focus(&mut self, input: DockFocusInput, dock_has_input: bool) -> Result<()> {
+        let event = match input {
+            DockFocusInput::Keyboard => {
+                let key = if dock_has_input {
+                    TEST_FOCUS_DOCK
+                } else {
+                    TEST_FOCUS_COMPOSER
+                };
+                TuiEvent::Key(KeyEvent::new(key, KeyModifiers::NONE))
+            }
+            DockFocusInput::Mouse => {
+                let (dock, conversation) = self
+                    .app
+                    .workspace_areas(self.tui.terminal.last_known_screen_size.into());
+                let pane = if dock_has_input { dock } else { conversation };
+                let pane = pane.expect("the wide test viewport has both dock and composer");
+                mouse(MouseEventKind::Down(MouseButton::Left), pane.x + 2, pane.y)
+            }
+        };
+        Box::pin(
+            self.app
+                .handle_tui_event(&mut self.tui, &mut self.server, event),
+        )
+        .await?;
+        self.assert_focus(dock_has_input);
+        Ok(())
+    }
+
+    async fn start(&mut self) -> Started {
+        settle().await;
+        self.starts
+            .try_recv()
+            .expect("the displayed composer must start the configured footer command")
+    }
+
+    async fn advance_and_assert_quiet(&mut self) {
+        tokio::time::advance(Duration::from_secs(3)).await;
+        settle().await;
+        assert!(matches!(
+            self.starts.try_recv(),
+            Err(mpsc::error::TryRecvError::Empty)
+        ));
+        while let Ok(event) = self.events.try_recv() {
+            if let AppEvent::StatusLineCommandOutput { effect, .. } = dock_footer_event(&event) {
+                assert!(
+                    effect.warning.is_none(),
+                    "focus must not emit a footer warning"
+                );
+                assert!(!matches!(
+                    effect.display.as_ref(),
+                    Some(StatusLineCommandDisplay::Command(_))
+                ));
+            }
+            assert!(!matches!(
+                dock_footer_event(&event),
+                AppEvent::StatusLineCommandTick { .. }
+            ));
+        }
+        assert_eq!(
+            self.app.chat_widget.status_line_text().as_deref(),
+            Some("retained footer")
+        );
+    }
+
+    async fn queued_output(&mut self, start: Started, output: &'static str) -> AppEvent {
+        start
+            .finish
+            .send(Ok(Line::from(output)))
+            .expect("owned runner awaits completion");
+        settle().await;
+        while let Ok(event) = self.events.try_recv() {
+            if matches!(
+                dock_footer_event(&event),
+                AppEvent::StatusLineCommandOutput { effect, .. }
+                    if matches!(effect.display.as_ref(), Some(StatusLineCommandDisplay::Command(_)))
+            ) {
+                return event;
+            }
+        }
+        panic!("the real actor did not enqueue the footer completion");
+    }
+
+    async fn deliver(&mut self, event: AppEvent) -> Result<()> {
+        self.app
+            .handle_event(&mut self.tui, &mut self.server, event)
+            .await?;
+        Ok(())
+    }
+
+    async fn paint_retained_footer(&mut self) -> Result<()> {
+        let first = self.start().await;
+        let output = self.queued_output(first, "retained footer").await;
+        self.deliver(output).await?;
+        assert_eq!(
+            self.app.chat_widget.status_line_text().as_deref(),
+            Some("retained footer")
+        );
+        Ok(())
+    }
+
+    async fn request_next(&mut self) -> Started {
+        self.app.chat_widget.refresh_status_line();
+        tokio::time::advance(Duration::from_millis(300)).await;
+        self.start().await
+    }
+
+    async fn assert_fresh_output(&mut self) -> Result<()> {
+        let start = self.request_next().await;
+        let current = self.queued_output(start, "current footer").await;
+        self.deliver(current).await?;
+        assert_eq!(
+            self.app.chat_widget.status_line_text().as_deref(),
+            Some("current footer")
+        );
+        Ok(())
+    }
+}
+
+fn dock_footer_event(event: &AppEvent) -> &AppEvent {
+    match event {
+        AppEvent::ThreadViewEvent { event, .. } | AppEvent::BackendCompletion { event, .. } => {
+            dock_footer_event(event)
+        }
+        _ => event,
+    }
+}
+
+#[tokio::test]
+async fn status_line_command_keyboard_dock_focus_cancels_footer() -> Result<()> {
+    Box::pin(check_dock_focus_cancellation(DockFocusInput::Keyboard)).await
+}
+
+#[tokio::test]
+async fn status_line_command_mouse_dock_focus_cancels_footer() -> Result<()> {
+    Box::pin(check_dock_focus_cancellation(DockFocusInput::Mouse)).await
+}
+
+async fn check_dock_focus_cancellation(input: DockFocusInput) -> Result<()> {
+    let mut fixture = Box::pin(DockFooterFixture::new()).await?;
+    fixture.paint_retained_footer().await?;
+    let mut active = fixture.request_next().await;
+
+    fixture.focus(input, /*dock_has_input*/ true).await?;
+    // Exercise a normal footer refresh while the input owner is still the dock.
+    fixture.app.chat_widget.refresh_status_line();
+    settle().await;
+    assert_eq!(
+        active.cancelled.try_recv(),
+        Ok(()),
+        "the dock must cancel the footer of the still-selected conversation"
+    );
+    fixture.advance_and_assert_quiet().await;
+    active.cleanup.send(()).expect("actor awaits owned cleanup");
+    fixture.advance_and_assert_quiet().await;
+    fixture.focus(input, /*dock_has_input*/ false).await?;
+    fixture.assert_fresh_output().await?;
+    tokio::time::resume();
+    fixture.server.shutdown().await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn status_line_command_keyboard_dock_return_rejects_queued_footer() -> Result<()> {
+    Box::pin(check_dock_focus_queued_output(
+        DockFocusInput::Keyboard,
+        /*select_task*/ false,
+    ))
+    .await
+}
+
+#[tokio::test]
+async fn status_line_command_mouse_dock_return_rejects_queued_footer() -> Result<()> {
+    Box::pin(check_dock_focus_queued_output(
+        DockFocusInput::Mouse,
+        /*select_task*/ false,
+    ))
+    .await
+}
+
+#[tokio::test]
+async fn status_line_command_dock_task_selection_rejects_queued_footer() -> Result<()> {
+    Box::pin(check_dock_focus_queued_output(
+        DockFocusInput::Keyboard,
+        /*select_task*/ true,
+    ))
+    .await
+}
+
+async fn check_dock_focus_queued_output(input: DockFocusInput, select_task: bool) -> Result<()> {
+    let mut fixture = Box::pin(DockFooterFixture::new()).await?;
+    fixture.paint_retained_footer().await?;
+    let next = fixture.request_next().await;
+    let stale = fixture.queued_output(next, "obsolete dock footer").await;
+    let mut active = fixture.request_next().await;
+
+    // Dispatch the original AppEvent immediately on return. The actor cannot finish cancellation
+    // or publish a replacement runtime before this delivery, even if an App handler yields.
+    fixture.focus(input, /*dock_has_input*/ true).await?;
+    if select_task {
+        let thread_id = fixture.thread_id;
+        fixture
+            .deliver(AppEvent::SelectAgentsOverviewThread { thread_id })
+            .await?;
+        fixture.assert_focus(/*dock_has_input*/ false);
+    } else {
+        fixture.focus(input, /*dock_has_input*/ false).await?;
+    }
+    fixture.deliver(stale).await?;
+    assert_eq!(
+        fixture.app.chat_widget.status_line_text().as_deref(),
+        Some("retained footer"),
+        "a completion queued before the dock took focus cannot paint after returning"
+    );
+    fixture.advance_and_assert_quiet().await;
+    assert_eq!(active.cancelled.try_recv(), Ok(()));
+    active.cleanup.send(()).expect("actor awaits owned cleanup");
+    fixture.assert_fresh_output().await?;
+    tokio::time::resume();
+    fixture.server.shutdown().await?;
     Ok(())
 }
 
