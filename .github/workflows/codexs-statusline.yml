@@ -1477,7 +1477,7 @@ jobs:
             param([Parameter(Mandatory=$true)][string]$Binary)
             $node = (Get-Command node.exe -ErrorAction Stop).Source
             if (-not [IO.Path]::IsPathRooted($node) -or -not (Test-Path -LiteralPath $node -PathType Leaf)) { throw 'SMOKE_NODE_REQUIRED' }
-            $probeRoot = Join-Path $env:RUNNER_TEMP ('codexs-smoke-gate-' + [guid]::NewGuid().ToString('N'))
+            $probeRoot = [IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP ('codexs-smoke-gate-' + [guid]::NewGuid().ToString('N'))))
             $smokeHome = Join-Path $probeRoot 'malformed synthetic home'
             [void][IO.Directory]::CreateDirectory($smokeHome)
             $utf8 = New-Object Text.UTF8Encoding($false)
@@ -1562,6 +1562,11 @@ jobs:
                   $process.StartInfo.CreateNoWindow = $true
                   $process.StartInfo.RedirectStandardOutput = $true
                   $process.StartInfo.RedirectStandardError = $true
+                  # Under this temp root, normal release arg0 would emit the alias warning.
+                  $process.StartInfo.EnvironmentVariables['TEMP'] = $probeRoot
+                  $process.StartInfo.EnvironmentVariables['TMP'] = $probeRoot
+                  $process.StartInfo.EnvironmentVariables['OSC7577_TOKEN'] = 'synthetic-codexs-smoke-current'
+                  $process.StartInfo.EnvironmentVariables['PROGRAM_RESUME_TOKEN'] = 'synthetic-codexs-smoke-legacy'
                   $outStream = [IO.File]::Open($stdout,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
                   $errStream = [IO.File]::Open($stderr,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
                   $started = $process.Start()
@@ -1595,8 +1600,9 @@ jobs:
                   foreach ($name in $sentinels.Keys) {
                     if ([IO.File]::ReadAllText((Join-Path $smokeHome $name)) -cne $sentinels[$name]) { throw 'SMOKE_SENTINEL_CHANGED' }
                   }
+                  if (Test-Path -LiteralPath (Join-Path $smokeHome 'tmp\arg0-windows')) { throw 'SMOKE_ALIAS_CREATED' }
                 } catch {
-                  if ($_.Exception.Message -cin @('SMOKE_DIAGNOSTIC_LIMIT','SMOKE_DIAGNOSTIC_TIMEOUT','SMOKE_DIAGNOSTIC_INVALID','SMOKE_FAILURE_INVALID','SMOKE_SENTINEL_CHANGED')) { $failure = $_ }
+                  if ($_.Exception.Message -cin @('SMOKE_DIAGNOSTIC_LIMIT','SMOKE_DIAGNOSTIC_TIMEOUT','SMOKE_DIAGNOSTIC_INVALID','SMOKE_FAILURE_INVALID','SMOKE_SENTINEL_CHANGED','SMOKE_ALIAS_CREATED')) { $failure = $_ }
                   else { $failure = [Exception]::new('SMOKE_PROCESS_FAILURE') }
                 } finally {
                   $cleanupClock = [Diagnostics.Stopwatch]::StartNew()
@@ -1633,7 +1639,8 @@ jobs:
                       $outBytes = if (Test-Path -LiteralPath $stdout -PathType Leaf) { (Get-Item -LiteralPath $stdout).Length } else { 0 }
                       $errBytes = if (Test-Path -LiteralPath $stderr -PathType Leaf) { (Get-Item -LiteralPath $stderr).Length } else { 0 }
                       $code = 'UNKNOWN'
-                      if ($errBytes -gt 0 -and $errBytes -le 4096) {
+                      if ($failure.ToString() -ceq 'SMOKE_ALIAS_CREATED') { $code = 'SMOKE_ALIAS_CREATED' }
+                      elseif ($errBytes -gt 0 -and $errBytes -le 4096) {
                         $diagnostic = [IO.File]::ReadAllText($stderr)
                         if ($diagnostic -cmatch '\A(?:Error: )?(?<code>SMOKE_[A-Z_]+)(?:\r?\n)?\z' -and $allowedSmokeCodes -ccontains $Matches['code']) { $code = $Matches['code'] }
                       }

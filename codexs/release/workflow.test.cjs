@@ -1043,7 +1043,7 @@ function rustup { [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'formatter
   }
 });
 
-test('built CLI smoke gate rejects bad diagnostics and preserves isolated sentinels', async t => {
+async function withSmokeGateFixture(check) {
   const runner = step('Run guarded native Cargo operation').body.match(/^\$runnerSource = @'\n(?<body>.*?)^'@/ms)?.groups.body;
   const gate = runner?.match(/(?<body>^function Invoke-CodexsSmokeGate \{.*?)(?=^# End codexs smoke gate)/ms)?.groups.body;
   assert.ok(gate, 'missing executable CLI smoke gate');
@@ -1065,6 +1065,24 @@ public class SmokeBoundaryProbe {
   public static int Main(string[] args) {
     string mode = Environment.GetEnvironmentVariable("CODEXS_TEST_SMOKE_MODE");
     File.AppendAllText(Environment.GetEnvironmentVariable("CODEXS_TEST_ARGS"), string.Join("|", args) + "\n");
+    string home = Environment.GetEnvironmentVariable("CODEX_HOME");
+    string startupRecord = Environment.GetEnvironmentVariable("CODEXS_TEST_STARTUP_RECORD");
+    if (!String.IsNullOrEmpty(startupRecord)) {
+      var probe = Directory.GetParent(home);
+      bool scopedHome = Path.IsPathRooted(home) &&
+        probe.Parent.FullName == Environment.GetEnvironmentVariable("RUNNER_TEMP") &&
+        probe.Name.StartsWith("codexs-smoke-gate-", StringComparison.Ordinal) &&
+        Environment.GetEnvironmentVariable("HOME") == home &&
+        Environment.GetEnvironmentVariable("USERPROFILE") == home;
+      File.AppendAllText(startupRecord, String.Join("|", new[] {
+        (Environment.GetEnvironmentVariable("TEMP") == probe.FullName).ToString(),
+        (Environment.GetEnvironmentVariable("TMP") == probe.FullName).ToString(),
+        scopedHome.ToString(),
+        (Environment.GetEnvironmentVariable("OSC7577_TOKEN") == "synthetic-codexs-smoke-current").ToString(),
+        (Environment.GetEnvironmentVariable("PROGRAM_RESUME_TOKEN") == "synthetic-codexs-smoke-legacy").ToString(),
+        (Environment.GetEnvironmentVariable("CODEXS_SMOKE_DOTENV_TRIPWIRE") == null).ToString()
+      }) + "\n");
+    }
     if (mode == "timeout") System.Threading.Thread.Sleep(30000);
     if (mode == "code") { Console.Error.WriteLine(Environment.GetEnvironmentVariable("CODEXS_TEST_CODE")); return 17; }
     if (mode == "stderr-cap") { Console.Error.Write(new string('x', 5000)); return 17; }
@@ -1083,6 +1101,7 @@ public class SmokeBoundaryProbe {
       return mode == "failure-zero" ? 0 : 1;
     }
     if (mode == "sentinel-write") File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"), "auth.json"), "changed");
+    if (mode == "alias-write") Directory.CreateDirectory(Path.Combine(home, "tmp", "arg0-windows"));
     string output = "{\"schema\":1,\"runner\":\"ok\",\"formatter\":\"ok\",\"cleanup\":\"ok\"}";
     if (mode == "malformed") output = "{";
     if (mode == "wrong-json") output = "{\"schema\":1,\"runner\":\"ok\",\"formatter\":\"ok\",\"cleanup\":\"failed\"}";
@@ -1093,6 +1112,73 @@ public class SmokeBoundaryProbe {
 }
 '@`);
     assert.equal(compile.status, 0, compile.stderr);
+    await check({ gate, directory, run });
+  } finally {
+    if (path.dirname(directory) !== path.resolve(os.tmpdir()) || !path.basename(directory).startsWith('codexs-workflow-test-')) throw Error('Unsafe smoke test cleanup');
+    fs.rmSync(directory, { recursive: true });
+  }
+}
+
+test('built CLI smoke gate scopes child startup and rejects alias writes', async t => {
+  await withSmokeGateFixture(async ({ gate, directory, run }) => {
+    const startupRecord = path.join(directory, 'startup');
+    const log = path.join(directory, 'smoke-failures.jsonl');
+    const parent = {
+      TEMP: directory, TMP: directory, CODEX_HOME: directory, HOME: directory, USERPROFILE: directory,
+      OSC7577_TOKEN: 'synthetic-parent-current', PROGRAM_RESUME_TOKEN: 'synthetic-parent-legacy',
+      CODEXS_SMOKE_DOTENV_TRIPWIRE: 'synthetic-parent-dotenv',
+    };
+    const script = "$ErrorActionPreference='Stop'\n" + gate + String.raw`
+$keys = @('TEMP','TMP','CODEX_HOME','HOME','USERPROFILE','OSC7577_TOKEN','PROGRAM_RESUME_TOKEN','CODEXS_SMOKE_DOTENV_TRIPWIRE')
+$before = @{}
+foreach ($key in $keys) { $before[$key] = [Environment]::GetEnvironmentVariable($key,'Process') }
+try { Invoke-CodexsSmokeGate $env:CODEXS_TEST_BINARY }
+finally {
+  foreach ($key in $keys) {
+    if ([Environment]::GetEnvironmentVariable($key,'Process') -cne $before[$key]) { throw 'SMOKE_TEST_PARENT_ENV_CHANGED' }
+  }
+}
+`;
+    const probe = (mode, extra = {}) => run(script, {
+      ...parent, CODEXS_TEST_SMOKE_MODE: mode, CODEXS_TEST_ARGS: path.join(directory, 'args'), ...extra,
+    });
+
+    await t.test('each child receives isolated temp, home and synthetic credentials', () => {
+      const result = probe('good', { CODEXS_TEST_STARTUP_RECORD: startupRecord });
+      assert.equal(result.status, 0, result.stderr);
+      const observed = fs.readFileSync(startupRecord, 'utf8').trim().split('\n').map(line => line.split('|'));
+      assert.equal(observed.length, 4);
+      assert.deepEqual(observed.map(facts => facts.slice(0, 2)), Array.from({ length: 4 }, () => ['True', 'True']),
+        'child TEMP and TMP must point to the owned probe root');
+      assert.deepEqual(observed.map(facts => facts.slice(2)), Array.from({ length: 4 }, () => ['True', 'True', 'True', 'True']),
+        'child must receive scoped home, synthetic credentials and a cleared dotenv tripwire');
+      const roots = fs.readdirSync(directory).filter(name => name.startsWith('codexs-smoke-gate-'));
+      assert.equal(roots.length, 1);
+      const home = path.join(directory, roots[0], 'malformed synthetic home');
+      assert.deepEqual(fs.readdirSync(home).sort(), ['.env', 'auth.json', 'config.toml']);
+      assert.equal(fs.readFileSync(path.join(home, '.env'), 'utf8'), 'CODEXS_SMOKE_DOTENV_TRIPWIRE=loaded');
+      assert.equal(fs.readFileSync(path.join(home, 'auth.json'), 'utf8'), '{malformed');
+      assert.equal(fs.readFileSync(path.join(home, 'config.toml'), 'utf8'), 'malformed = [');
+      assert.equal(fs.existsSync(log), false);
+    });
+
+    await t.test('rejects a child that creates the normal alias namespace', () => {
+      const result = probe('alias-write');
+      assert.equal(result.error, undefined);
+      assert.notEqual(result.status, 0, 'gate accepted the alias write');
+      assert.match(result.stderr, /SMOKE_ALIAS_CREATED/);
+      const row = JSON.parse(fs.readFileSync(log, 'utf8'));
+      assert.deepEqual(Object.keys(row).sort(), ['case', 'elapsed_ms', 'error_code', 'exit_code', 'stderr_bytes', 'stdout_bytes']);
+      assert.equal(row.case, 'success');
+      assert.equal(row.exit_code, 0);
+      assert.equal(row.stderr_bytes, 0);
+      assert.equal(row.error_code, 'SMOKE_ALIAS_CREATED');
+    });
+  });
+});
+
+test('built CLI smoke gate rejects bad diagnostics and preserves isolated sentinels', async t => {
+  await withSmokeGateFixture(async ({ gate, directory, run }) => {
     for (const mode of ['good', 'fast-exit', 'extra', 'malformed', 'wrong-json', 'nonzero', 'missing-zero', 'unknown-zero', 'failure-zero', 'private-error', 'malformed-failure', 'sentinel-write', 'private-success', 'stdout-cap', 'stderr-cap', 'timeout', 'cleanup-failure', 'cleanup-and-primary', 'start-failure', 'log-failure']) {
       await t.test(mode, () => {
         const record = path.join(directory, `${mode}.args`);
@@ -1186,10 +1272,7 @@ function New-Object {
         assert.equal(row.error_code, smokeCodes.includes(code) ? code : code === 'Error: SMOKE_ENV' ? 'SMOKE_ENV' : 'UNKNOWN');
       });
     }
-  } finally {
-    if (path.dirname(directory) !== path.resolve(os.tmpdir()) || !path.basename(directory).startsWith('codexs-workflow-test-')) throw Error('Unsafe smoke test cleanup');
-    fs.rmSync(directory, { recursive: true });
-  }
+  });
 });
 
 test('actual quick gates discover launcher suites and propagate every PowerShell suite failure',()=>{

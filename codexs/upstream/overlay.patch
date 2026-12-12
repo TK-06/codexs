@@ -1679,10 +1679,10 @@ index 82678afa53d15deb19a49b0460df5529a1b23bdb..c278fbf2415dbd6a7b26d032c36bab48
              /*repo_root*/ None,
          )
 diff --git a/codex-rs/config/src/project_trust_tests.rs b/codex-rs/config/src/project_trust_tests.rs
-index f935b0e6dd4d4098b20fdf3a76ec54ba17a1216f..156934a52f85d15112d792f8a1287ca4a69ef2d5 100644
+index f935b0e6dd4d4098b20fdf3a76ec54ba17a1216f..3feaddf8cf25960665521e65ba1173a700696374 100644
 --- a/codex-rs/config/src/project_trust_tests.rs
 +++ b/codex-rs/config/src/project_trust_tests.rs
-@@ -89,3 +89,53 @@ fn windows_prefers_exact_normalized_key_then_sorted_aliases() {
+@@ -89,3 +89,138 @@ fn windows_prefers_exact_normalized_key_then_sorted_aliases() {
          ],
      );
  }
@@ -1720,6 +1720,91 @@ index f935b0e6dd4d4098b20fdf3a76ec54ba17a1216f..156934a52f85d15112d792f8a1287ca4
 +        config.get_active_project(&cwd, Some(&root)),
 +        Some(ProjectConfig { trust_level: None }),
 +    );
++}
++
++#[cfg(windows)]
++#[test]
++fn native_project_lookup_finds_verbatim_only_key_from_ordinary_cwd() {
++    let directory = tempfile::tempdir().expect("temporary synthetic project");
++    let (cwd, canonical) = native_project_spellings(directory.path());
++    let config = config_with_projects(&[(&canonical, Some(TrustLevel::Untrusted))]);
++
++    assert_eq!(
++        config.get_active_project(&cwd, None),
++        Some(ProjectConfig {
++            trust_level: Some(TrustLevel::Untrusted),
++        }),
++    );
++}
++
++#[cfg(windows)]
++#[test]
++fn native_project_lookup_prefers_verbatim_untrusted_over_simplified_trusted() {
++    let directory = tempfile::tempdir().expect("temporary synthetic project");
++    let (cwd, canonical) = native_project_spellings(directory.path());
++    let simplified = cwd.to_string_lossy();
++    let config = config_with_projects(&[
++        (&canonical, Some(TrustLevel::Untrusted)),
++        (&simplified, Some(TrustLevel::Trusted)),
++    ]);
++
++    assert_eq!(
++        config.get_active_project(&cwd, None),
++        Some(ProjectConfig {
++            trust_level: Some(TrustLevel::Untrusted),
++        }),
++    );
++}
++
++#[cfg(windows)]
++#[test]
++fn native_project_lookup_prefers_verbatim_explicit_none_over_trusted_alias_and_repo() {
++    let directory = tempfile::tempdir().expect("temporary synthetic repository");
++    let (root, _) = native_project_spellings(directory.path());
++    let root_key = crate::loader::project_trust_key(&root);
++    let child = root.join("project");
++    std::fs::create_dir(&child).expect("synthetic child project");
++    let (cwd, canonical) = native_project_spellings(&child);
++    let simplified = cwd.to_string_lossy();
++    let mut config = config_with_projects(&[
++        (&canonical, None),
++        (&simplified, Some(TrustLevel::Trusted)),
++        (&root_key, Some(TrustLevel::Trusted)),
++    ]);
++    let expected = Some(ProjectConfig { trust_level: None });
++
++    assert_eq!(config.get_active_project(&cwd, Some(&root)), expected);
++    config
++        .projects
++        .as_mut()
++        .expect("fixture projects")
++        .remove(&*simplified);
++    assert_eq!(config.get_active_project(&cwd, Some(&root)), expected);
++    config
++        .projects
++        .as_mut()
++        .expect("fixture projects")
++        .remove(&canonical);
++    assert_eq!(
++        config.get_active_project(&cwd, Some(&root)),
++        Some(ProjectConfig {
++            trust_level: Some(TrustLevel::Trusted),
++        }),
++    );
++}
++
++#[cfg(windows)]
++fn native_project_spellings(path: &Path) -> (std::path::PathBuf, String) {
++    let canonical = std::fs::canonicalize(path).expect("verbatim synthetic project path");
++    let ordinary = dunce::simplified(&canonical);
++    assert!(
++        ordinary != canonical.as_path(),
++        "fixture requires distinct ordinary and verbatim Windows spellings"
++    );
++    (
++        ordinary.to_path_buf(),
++        canonical.to_string_lossy().into_owned(),
++    )
 +}
 +
 +#[cfg(windows)]
@@ -1793,10 +1878,31 @@ index caa82028bf6f78628ec43dfb629f4799d6a85355..4e45bc18c3e4ab6864f2fc7af845c543
              HistorySort::Created
          } else {
 diff --git a/codex-rs/tui/src/app/agents_overview_tests.rs b/codex-rs/tui/src/app/agents_overview_tests.rs
-index 37fc44911490b31829b92dcf80a9f2773f64e0c6..a61efb48d008d537246bf400065d46e27d66fc32 100644
+index 37fc44911490b31829b92dcf80a9f2773f64e0c6..42f69ec81ca98aaf788e5e438a739ab7c923490e 100644
 --- a/codex-rs/tui/src/app/agents_overview_tests.rs
 +++ b/codex-rs/tui/src/app/agents_overview_tests.rs
-@@ -790,6 +790,61 @@ async fn overview_hides_show_more_when_only_paginated_backend_disconnects() {
+@@ -9,11 +9,20 @@ use super::super::agents_overview_view::AgentsOverviewGroup;
+ use super::super::agents_overview_view::AgentsOverviewGrouping;
+ use super::*;
+ use crate::app::owned_transcript::tests::attach_thread;
++use crate::app::owned_transcript::tests::mouse;
+ use crate::app::tests::make_test_app_with_channels;
+ use crate::app_server_session::ThreadParamsMode;
+ use crate::backend_id::BackendId;
++use crate::chatwidget::status_line_command_integration_tests::Started;
++use crate::chatwidget::status_line_command_integration_tests::command;
++use crate::chatwidget::status_line_command_integration_tests::install_controlled_runner;
++use crate::chatwidget::status_line_command_integration_tests::settle;
+ use crate::chatwidget::tests::helpers::normalize_agent_center_snapshot;
++use crate::status_line_command::StatusLineCommandDisplay;
+ use codex_config::types::AgentsOverviewGrouping as PersistedAgentsOverviewGrouping;
++use crossterm::event::MouseButton;
++use crossterm::event::MouseEventKind;
++use tokio::sync::mpsc;
+ 
+ async fn make_test_app_with_chat() -> Box<App> {
+     let mut app = make_test_app().await;
+@@ -790,6 +799,61 @@ async fn overview_hides_show_more_when_only_paginated_backend_disconnects() {
      assert!(app.agents_overview.active_refresh.is_none());
  }
  
@@ -1858,7 +1964,7 @@ index 37fc44911490b31829b92dcf80a9f2773f64e0c6..a61efb48d008d537246bf400065d46e2
  #[tokio::test]
  async fn overview_right_opens_current_or_highlighted_task() {
      let mut app = make_test_app().await;
-@@ -1980,6 +2035,8 @@ async fn agents_overview_reasoning_uses_existing_events_and_expires_with_attachm
+@@ -1980,6 +2044,8 @@ async fn agents_overview_reasoning_uses_existing_events_and_expires_with_attachm
  async fn worktrees_overview_groups_by_project_or_directory() {
      let (mut app, mut events, _ops) = make_test_app_with_channels().await;
      attach_thread(&mut app, ThreadId::new());
@@ -1867,7 +1973,7 @@ index 37fc44911490b31829b92dcf80a9f2773f64e0c6..a61efb48d008d537246bf400065d46e2
      let root = tempfile::tempdir().unwrap();
      let primary = root.path().join("primary");
      let linked = root.path().join("linked");
-@@ -2025,6 +2082,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
+@@ -2025,6 +2091,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
              ThreadStatus::Idle,
          );
          thread.cwd = AbsolutePathBuf::from_absolute_path(cwd).unwrap().into();
@@ -1877,7 +1983,7 @@ index 37fc44911490b31829b92dcf80a9f2773f64e0c6..a61efb48d008d537246bf400065d46e2
          thread
      })
      .collect::<Vec<_>>();
-@@ -2054,7 +2114,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
+@@ -2054,7 +2123,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
              .insert(row.thread_id, Some(row.thread.clone()));
      }
      app.chat_widget.show_bottom_pane_view(Box::new(view));
@@ -1888,7 +1994,7 @@ index 37fc44911490b31829b92dcf80a9f2773f64e0c6..a61efb48d008d537246bf400065d46e2
      for (heading, _) in &directory_headings[..2] {
          assert!(initial.contains(&format!("{heading}  2")), "{initial}");
      }
-@@ -2084,7 +2146,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
+@@ -2084,7 +2155,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
                  AppEvent::AgentsOverviewGroupsUpdated
              ) {
                  app.repaint_agents_overview();
@@ -1899,7 +2005,7 @@ index 37fc44911490b31829b92dcf80a9f2773f64e0c6..a61efb48d008d537246bf400065d46e2
              }
          }
      })
-@@ -2101,7 +2165,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
+@@ -2101,7 +2174,9 @@ async fn worktrees_overview_groups_by_project_or_directory() {
      }
      let project_grouping = project_grouping.replace('\\', "/");
      app.agents_overview.view_state.lock().unwrap().grouping = AgentsOverviewGrouping::Directory;
@@ -1910,6 +2016,320 @@ index 37fc44911490b31829b92dcf80a9f2773f64e0c6..a61efb48d008d537246bf400065d46e2
      for (heading, _) in &directory_headings[..2] {
          assert!(
              directory_popup.contains(&format!("{heading}  2")),
+@@ -2564,10 +2639,8 @@ async fn root_switch_preserves_vim_line_yank() -> Result<()> {
+     Ok(())
+ }
+ 
+-#[tokio::test]
+-async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> Result<()> {
+-    let mut app = Box::pin(make_test_app()).await;
+-    trust_fixture_folders(&mut app);
++async fn open_test_dock(app: &mut App) -> Result<(tui::Tui, AppServerSession, ThreadId)> {
++    trust_fixture_folders(app);
+     app.local_settings.tui.animations = false;
+     std::fs::write(
+         &app.local_settings.user_config_path,
+@@ -2596,6 +2669,13 @@ async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> R
+         .insert(previous_id, Some(previous_row));
+     app.open_agents_overview(&server);
+     app.focus_workspace_composer(&mut tui);
++    Ok((tui, server, previous_id))
++}
++
++#[tokio::test]
++async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> Result<()> {
++    let mut app = Box::pin(make_test_app()).await;
++    let (mut tui, mut server, previous_id) = Box::pin(open_test_dock(&mut app)).await?;
+     assert_eq!(app.overview_selected_thread_id(), Some(previous_id));
+ 
+     tui.pause_events();
+@@ -2650,6 +2730,286 @@ async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> R
+     Ok(())
+ }
+ 
++#[derive(Clone, Copy)]
++enum DockFocusInput {
++    Keyboard,
++    Mouse,
++}
++
++const TEST_FOCUS_DOCK: KeyCode = KeyCode::F(21);
++const TEST_FOCUS_COMPOSER: KeyCode = KeyCode::F(22);
++
++struct DockFooterFixture {
++    app: Box<App>,
++    tui: tui::Tui,
++    server: AppServerSession,
++    events: mpsc::UnboundedReceiver<AppEvent>,
++    starts: mpsc::UnboundedReceiver<Started>,
++    thread_id: ThreadId,
++    view_id: crate::backend_id::ThreadViewId,
++}
++
++impl DockFooterFixture {
++    async fn new() -> Result<Self> {
++        let (mut app, events, _ops) = Box::pin(make_test_app_with_channels()).await;
++        let (mut tui, server, thread_id) = Box::pin(open_test_dock(&mut app)).await?;
++        let size = Size::new(100, 24);
++        app.keymap.app.focus_pane_left = vec![crate::key_hint::plain(TEST_FOCUS_DOCK)];
++        app.keymap.app.focus_pane_right = vec![crate::key_hint::plain(TEST_FOCUS_COMPOSER)];
++        let view_id = app.chat_widget.view_id().clone();
++        let starts = install_controlled_runner(&mut app.chat_widget);
++        app.chat_widget.local_settings.tui.status_line = Some(vec!["model-name".into()]);
++        let resolution = command(1);
++        app.local_settings.status_line_command = resolution.clone();
++        app.chat_widget.set_status_line_command_config(resolution);
++        tui.pause_events();
++        tokio::time::pause();
++        app.render_chat_widget_frame(&mut tui, size)?;
++        app.chat_widget.pre_draw_tick();
++        let fixture = Self {
++            app,
++            tui,
++            server,
++            events,
++            starts,
++            thread_id,
++            view_id,
++        };
++        fixture.assert_focus(/*dock_has_input*/ false);
++        Ok(fixture)
++    }
++
++    fn assert_focus(&self, dock_has_input: bool) {
++        assert!(self.app.agents_overview.workspace.is_open());
++        assert_eq!(self.app.workspace_center_owns_input(), dock_has_input);
++        assert_eq!(self.app.current_displayed_thread_id(), Some(self.thread_id));
++        assert_eq!(self.app.chat_widget.thread_id(), Some(self.thread_id));
++        assert_eq!(self.app.chat_widget.view_id(), &self.view_id);
++        assert_eq!(self.app.chat_widget.view_id().parked_key(), None);
++    }
++
++    async fn focus(&mut self, input: DockFocusInput, dock_has_input: bool) -> Result<()> {
++        let event = match input {
++            DockFocusInput::Keyboard => {
++                let key = if dock_has_input {
++                    TEST_FOCUS_DOCK
++                } else {
++                    TEST_FOCUS_COMPOSER
++                };
++                TuiEvent::Key(KeyEvent::new(key, KeyModifiers::NONE))
++            }
++            DockFocusInput::Mouse => {
++                let (dock, conversation) = self
++                    .app
++                    .workspace_areas(self.tui.terminal.last_known_screen_size.into());
++                let pane = if dock_has_input { dock } else { conversation };
++                let pane = pane.expect("the wide test viewport has both dock and composer");
++                mouse(MouseEventKind::Down(MouseButton::Left), pane.x + 2, pane.y)
++            }
++        };
++        Box::pin(
++            self.app
++                .handle_tui_event(&mut self.tui, &mut self.server, event),
++        )
++        .await?;
++        self.assert_focus(dock_has_input);
++        Ok(())
++    }
++
++    async fn start(&mut self) -> Started {
++        settle().await;
++        self.starts
++            .try_recv()
++            .expect("the displayed composer must start the configured footer command")
++    }
++
++    async fn advance_and_assert_quiet(&mut self) {
++        tokio::time::advance(Duration::from_secs(3)).await;
++        settle().await;
++        assert!(matches!(
++            self.starts.try_recv(),
++            Err(mpsc::error::TryRecvError::Empty)
++        ));
++        while let Ok(event) = self.events.try_recv() {
++            if let AppEvent::StatusLineCommandOutput { effect, .. } = dock_footer_event(&event) {
++                assert!(
++                    effect.warning.is_none(),
++                    "focus must not emit a footer warning"
++                );
++                assert!(!matches!(
++                    effect.display.as_ref(),
++                    Some(StatusLineCommandDisplay::Command(_))
++                ));
++            }
++            assert!(!matches!(
++                dock_footer_event(&event),
++                AppEvent::StatusLineCommandTick { .. }
++            ));
++        }
++        assert_eq!(
++            self.app.chat_widget.status_line_text().as_deref(),
++            Some("retained footer")
++        );
++    }
++
++    async fn queued_output(&mut self, start: Started, output: &'static str) -> AppEvent {
++        start
++            .finish
++            .send(Ok(Line::from(output)))
++            .expect("owned runner awaits completion");
++        settle().await;
++        while let Ok(event) = self.events.try_recv() {
++            if matches!(
++                dock_footer_event(&event),
++                AppEvent::StatusLineCommandOutput { effect, .. }
++                    if matches!(effect.display.as_ref(), Some(StatusLineCommandDisplay::Command(_)))
++            ) {
++                return event;
++            }
++        }
++        panic!("the real actor did not enqueue the footer completion");
++    }
++
++    async fn deliver(&mut self, event: AppEvent) -> Result<()> {
++        self.app
++            .handle_event(&mut self.tui, &mut self.server, event)
++            .await?;
++        Ok(())
++    }
++
++    async fn paint_retained_footer(&mut self) -> Result<()> {
++        let first = self.start().await;
++        let output = self.queued_output(first, "retained footer").await;
++        self.deliver(output).await?;
++        assert_eq!(
++            self.app.chat_widget.status_line_text().as_deref(),
++            Some("retained footer")
++        );
++        Ok(())
++    }
++
++    async fn request_next(&mut self) -> Started {
++        self.app.chat_widget.refresh_status_line();
++        tokio::time::advance(Duration::from_millis(300)).await;
++        self.start().await
++    }
++
++    async fn assert_fresh_output(&mut self) -> Result<()> {
++        let start = self.request_next().await;
++        let current = self.queued_output(start, "current footer").await;
++        self.deliver(current).await?;
++        assert_eq!(
++            self.app.chat_widget.status_line_text().as_deref(),
++            Some("current footer")
++        );
++        Ok(())
++    }
++}
++
++fn dock_footer_event(event: &AppEvent) -> &AppEvent {
++    match event {
++        AppEvent::ThreadViewEvent { event, .. } | AppEvent::BackendCompletion { event, .. } => {
++            dock_footer_event(event)
++        }
++        _ => event,
++    }
++}
++
++#[tokio::test]
++async fn status_line_command_keyboard_dock_focus_cancels_footer() -> Result<()> {
++    Box::pin(check_dock_focus_cancellation(DockFocusInput::Keyboard)).await
++}
++
++#[tokio::test]
++async fn status_line_command_mouse_dock_focus_cancels_footer() -> Result<()> {
++    Box::pin(check_dock_focus_cancellation(DockFocusInput::Mouse)).await
++}
++
++async fn check_dock_focus_cancellation(input: DockFocusInput) -> Result<()> {
++    let mut fixture = Box::pin(DockFooterFixture::new()).await?;
++    fixture.paint_retained_footer().await?;
++    let mut active = fixture.request_next().await;
++
++    fixture.focus(input, /*dock_has_input*/ true).await?;
++    // Exercise a normal footer refresh while the input owner is still the dock.
++    fixture.app.chat_widget.refresh_status_line();
++    settle().await;
++    assert_eq!(
++        active.cancelled.try_recv(),
++        Ok(()),
++        "the dock must cancel the footer of the still-selected conversation"
++    );
++    fixture.advance_and_assert_quiet().await;
++    active.cleanup.send(()).expect("actor awaits owned cleanup");
++    fixture.advance_and_assert_quiet().await;
++    fixture.focus(input, /*dock_has_input*/ false).await?;
++    fixture.assert_fresh_output().await?;
++    tokio::time::resume();
++    fixture.server.shutdown().await?;
++    Ok(())
++}
++
++#[tokio::test]
++async fn status_line_command_keyboard_dock_return_rejects_queued_footer() -> Result<()> {
++    Box::pin(check_dock_focus_queued_output(
++        DockFocusInput::Keyboard,
++        /*select_task*/ false,
++    ))
++    .await
++}
++
++#[tokio::test]
++async fn status_line_command_mouse_dock_return_rejects_queued_footer() -> Result<()> {
++    Box::pin(check_dock_focus_queued_output(
++        DockFocusInput::Mouse,
++        /*select_task*/ false,
++    ))
++    .await
++}
++
++#[tokio::test]
++async fn status_line_command_dock_task_selection_rejects_queued_footer() -> Result<()> {
++    Box::pin(check_dock_focus_queued_output(
++        DockFocusInput::Keyboard,
++        /*select_task*/ true,
++    ))
++    .await
++}
++
++async fn check_dock_focus_queued_output(input: DockFocusInput, select_task: bool) -> Result<()> {
++    let mut fixture = Box::pin(DockFooterFixture::new()).await?;
++    fixture.paint_retained_footer().await?;
++    let next = fixture.request_next().await;
++    let stale = fixture.queued_output(next, "obsolete dock footer").await;
++    let mut active = fixture.request_next().await;
++
++    // Dispatch the original AppEvent immediately on return. The actor cannot finish cancellation
++    // or publish a replacement runtime before this delivery, even if an App handler yields.
++    fixture.focus(input, /*dock_has_input*/ true).await?;
++    if select_task {
++        let thread_id = fixture.thread_id;
++        fixture
++            .deliver(AppEvent::SelectAgentsOverviewThread { thread_id })
++            .await?;
++        fixture.assert_focus(/*dock_has_input*/ false);
++    } else {
++        fixture.focus(input, /*dock_has_input*/ false).await?;
++    }
++    fixture.deliver(stale).await?;
++    assert_eq!(
++        fixture.app.chat_widget.status_line_text().as_deref(),
++        Some("retained footer"),
++        "a completion queued before the dock took focus cannot paint after returning"
++    );
++    fixture.advance_and_assert_quiet().await;
++    assert_eq!(active.cancelled.try_recv(), Ok(()));
++    active.cleanup.send(()).expect("actor awaits owned cleanup");
++    fixture.assert_fresh_output().await?;
++    tokio::time::resume();
++    fixture.server.shutdown().await?;
++    Ok(())
++}
++
+ #[tokio::test]
+ async fn root_switch_loads_local_preferences_from_disk() -> Result<()> {
+     // Keep the large setup and root-switch futures off the test thread's stack.
 diff --git a/codex-rs/tui/src/app/composer_hints_tests.rs b/codex-rs/tui/src/app/composer_hints_tests.rs
 index cf1387d19a751021066d5ffefd7d5234db7d8153..93d65f50b71e219351141f13a88b661d25d4c211 100644
 --- a/codex-rs/tui/src/app/composer_hints_tests.rs
@@ -2277,7 +2697,7 @@ index ea007f5eec8badd1a3d38e5d97941a0900ecb344..d61d0cdd36471764af958c7492f86030
      app.transcript_cells = vec![Arc::new(crate::history_cell::PlainHistoryCell::new(vec![
          "History stays visible".into(),
 diff --git a/codex-rs/tui/src/app/startup.rs b/codex-rs/tui/src/app/startup.rs
-index 6a67d3872e50cc803256bc47ffb3149ed1e5f671..cc7b6a1934a02bd9f15c05a467d5fee13350b45e 100644
+index 6a67d3872e50cc803256bc47ffb3149ed1e5f671..26b443ebfcb934fb52dd7f5839e02a52e635b609 100644
 --- a/codex-rs/tui/src/app/startup.rs
 +++ b/codex-rs/tui/src/app/startup.rs
 @@ -764,6 +764,7 @@ impl App {
@@ -2312,6 +2732,35 @@ index 6a67d3872e50cc803256bc47ffb3149ed1e5f671..cc7b6a1934a02bd9f15c05a467d5fee1
              feature_write_lock: Arc::default(),
              voice_settings_pending: false,
              config_notification_test_generation: 0,
+@@ -1467,6 +1471,9 @@ See the Codex keymap documentation for supported actions and examples."
+         }
+         backends.settings = backend_settings;
+ 
++        #[cfg(test)]
++        super::tests::observe_app_run_startup(&mut app, tui).await;
++
+         let mut parked_side_completions = HashMap::<_, Vec<AppEvent>>::new();
+         let mut previous_view = app.chat_widget.view_id().clone();
+         let exit_reason_result = if let Some(exit_reason) = pre_loop_exit_reason {
+@@ -1522,10 +1529,14 @@ See the Codex keymap documentation for supported actions and examples."
+                 if app.overlay.is_none() {
+                     if !tui.is_owned_screen() && tui.is_alt_screen_active() {
+                         app.close_transcript_overlay(tui);
+-                    } else if let Err(err) =
+-                        tui.set_mouse_capture(app.chat_widget.mouse_capture(tui.is_owned_screen()))
+-                    {
+-                        break Err(err.into());
++                    } else {
++                        let capture = tui
++                            .set_mouse_capture(app.chat_widget.mouse_capture(tui.is_owned_screen()));
++                        #[cfg(test)]
++                        let capture = super::tests::app_run_mouse_capture_result(capture);
++                        if let Err(err) = capture {
++                            break Err(err.into());
++                        }
+                     }
+                 }
+                 if app.reconnect.cloud_resume.as_ref().is_some_and(|resume| {
 diff --git a/codex-rs/tui/src/app/test_support.rs b/codex-rs/tui/src/app/test_support.rs
 index 1f69d32a07f0cbe26c67ee5bd633a5305f8725f1..b23d0ca81faa8318b9e524d4e756c23668e05d8f 100644
 --- a/codex-rs/tui/src/app/test_support.rs
@@ -2325,7 +2774,7 @@ index 1f69d32a07f0cbe26c67ee5bd633a5305f8725f1..b23d0ca81faa8318b9e524d4e756c236
          voice_settings_pending: false,
          config_notification_test_generation: 0,
 diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
-index 5906694e17237262627ef2ed4936d0aade712acb..a514b038a9ebc50861a359fe0fcd3f99f8a6917a 100644
+index 5906694e17237262627ef2ed4936d0aade712acb..c1de687794a1480acd848ecbc72f0d18ec595479 100644
 --- a/codex-rs/tui/src/app/tests.rs
 +++ b/codex-rs/tui/src/app/tests.rs
 @@ -903,6 +903,7 @@ fn set_test_initial_prompt(app: &mut App, initial_prompt: String) {
@@ -2782,10 +3231,58 @@ index 5906694e17237262627ef2ed4936d0aade712acb..a514b038a9ebc50861a359fe0fcd3f99
          requires_openai_auth: true,
          local_settings: app.local_settings.clone(),
          config: app.config.clone(),
-@@ -13366,3 +13412,26 @@ mod navigation_reconnect;
+@@ -13366,3 +13412,74 @@ mod navigation_reconnect;
  
  #[path = "tests/backend_event_tests.rs"]
  mod backend_event_tests;
++
++type AppStartupObserver = Box<
++    dyn for<'a> FnOnce(&'a mut App, &'a mut tui::Tui) -> futures::future::LocalBoxFuture<'a, ()>,
++>;
++
++struct AppRunTestHooks {
++    startup_observer: std::cell::RefCell<Option<AppStartupObserver>>,
++    mouse_capture_error: std::cell::RefCell<Option<std::io::Error>>,
++}
++
++tokio::task_local! {
++    static APP_RUN_TEST_HOOKS: AppRunTestHooks;
++}
++
++async fn with_app_run_test_hooks<T>(
++    startup_observer: AppStartupObserver,
++    mouse_capture_error: Option<std::io::Error>,
++    run: impl std::future::Future<Output = T>,
++) -> T {
++    APP_RUN_TEST_HOOKS
++        .scope(
++            AppRunTestHooks {
++                startup_observer: std::cell::RefCell::new(Some(startup_observer)),
++                mouse_capture_error: std::cell::RefCell::new(mouse_capture_error),
++            },
++            run,
++        )
++        .await
++}
++
++pub(super) async fn observe_app_run_startup(app: &mut App, tui: &mut tui::Tui) {
++    let observer = APP_RUN_TEST_HOOKS
++        .try_with(|hooks| hooks.startup_observer.borrow_mut().take())
++        .ok()
++        .flatten();
++    if let Some(observer) = observer {
++        observer(app, tui).await;
++    }
++}
++
++pub(super) fn app_run_mouse_capture_result(result: std::io::Result<()>) -> std::io::Result<()> {
++    result?;
++    APP_RUN_TEST_HOOKS
++        .try_with(|hooks| hooks.mouse_capture_error.borrow_mut().take())
++        .ok()
++        .flatten()
++        .map_or(Ok(()), Err)
++}
 +
 +#[tokio::test]
 +async fn status_line_command_production_metadata_survives_widget_replacement() {
@@ -2839,16 +3336,216 @@ index 1e04add7d5c0f3bb2bd0d8480785e80a58174f28..4a55741f5728c6cf30bbe818bb18b1b2
              app.handle_tui_event(
                  &mut tui,
 diff --git a/codex-rs/tui/src/app/tests/background_exit_tests.rs b/codex-rs/tui/src/app/tests/background_exit_tests.rs
-index 9ff77b3cd05b9e2709ae3cb52c89ab43e7b5cc06..47d5d365c4335052bbda656e6f66e214e52df6b9 100644
+index 9ff77b3cd05b9e2709ae3cb52c89ab43e7b5cc06..6b31514b4ec00d9ebe2e3de621ea4da6b1771963 100644
 --- a/codex-rs/tui/src/app/tests/background_exit_tests.rs
 +++ b/codex-rs/tui/src/app/tests/background_exit_tests.rs
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,205 @@
  use super::*;
++use crate::app::backend_sessions::InitialBackendSessions;
++use crate::chatwidget::status_line_command_integration_tests::Started;
++use crate::chatwidget::status_line_command_integration_tests::command;
++use crate::chatwidget::status_line_command_integration_tests::install_controlled_runner;
++use crate::chatwidget::status_line_command_integration_tests::settle;
 +use codex_app_server_protocol::ThreadItemPayload;
++use futures::StreamExt;
++use futures::stream::FuturesUnordered;
  use pretty_assertions::assert_eq;
++use tokio::sync::oneshot;
++
++const SYNTHETIC_MOUSE_CAPTURE_ERROR: &str = "synthetic mouse capture failure";
++
++#[derive(Clone, Copy)]
++enum FooterExit {
++    OfflineShutdown,
++    MouseCaptureError,
++}
++
++async fn start_exit_footer(chat: &mut ChatWidget) -> Started {
++    let mut starts = install_controlled_runner(chat);
++    chat.local_settings.tui.status_line = Some(vec!["model-name".into()]);
++    chat.set_status_line_command_config(command(0));
++    let width = 100;
++    let area = Rect::new(0, 0, width, chat.desired_height(width).max(1));
++    chat.render(area, &mut Buffer::empty(area));
++    chat.pre_draw_tick();
++    starts.recv().await.expect("exit fixture footer must start")
++}
++
++async fn start_exit_background_footer(
++    app: &App,
++    tui: &mut tui::Tui,
++    key: ThreadKey,
++) -> (ChatWidget, Started) {
++    let init = app.chatwidget_init_for_forked_or_resumed_thread(tui, app.config.clone(), None);
++    let mut chat = ChatWidget::new_with_app_event(init);
++    chat.handle_thread_session_quiet(test_thread_session(
++        key.thread_id,
++        app.config.cwd.to_path_buf(),
++    ));
++    let started = start_exit_footer(&mut chat).await;
++    (chat, started)
++}
++
++async fn arm_exit_footers(
++    app: &mut App,
++    tui: &mut tui::Tui,
++    exit: FooterExit,
++    ready: oneshot::Sender<[(&'static str, Started); 3]>,
++) {
++    // Startup in the overview has no pending thread/start that could change the displayed footer.
++    assert!(!app.pending_startup_thread_start);
++    app.chat_widget
++        .dismiss_provider_view(crate::app::agents_overview::AGENTS_OVERVIEW_VIEW_ID);
++    let displayed = start_exit_footer(&mut app.chat_widget).await;
++    let backend_id = app.thread_views.selected_backend_id();
++    let resident_key = backend_id.thread(ThreadId::new());
++    let (resident, resident_started) = start_exit_background_footer(app, tui, resident_key).await;
++    app.thread_views.insert(resident_key, ThreadView::new(resident));
++    let voice_key = backend_id.thread(ThreadId::new());
++    let (mut voice, voice_started) = start_exit_background_footer(app, tui, voice_key).await;
++    voice.park_view(voice_key);
++    app.background_voice = Some(voice.into());
++    ready
++        .send([
++            ("displayed", displayed),
++            ("resident", resident_started),
++            ("voice", voice_started),
++        ])
++        .expect("App::run footer starts remain observed");
++
++    if matches!(exit, FooterExit::OfflineShutdown) {
++        app.reconnect.offline = true;
++        app.app_event_tx.send(AppEvent::Exit(ExitMode::ShutdownFirst));
++    }
++}
++
++async fn expect_exit_awaits_footer_cleanup(exit: FooterExit) -> Result<AppExitInfo> {
++    let home = tempdir()?;
++    let cwd = home.path().join("workspace");
++    std::fs::create_dir(&cwd)?;
++    let harness_overrides = ConfigOverrides {
++        cwd: Some(cwd.clone()),
++        ..Default::default()
++    };
++    let loader_overrides = LoaderOverrides::without_managed_config_for_tests();
++    let config = ConfigBuilder::default()
++        .codex_home(home.path().to_path_buf())
++        .harness_overrides(harness_overrides.clone())
++        .loader_overrides(loader_overrides.clone())
++        .build()
++        .await?;
++    let local_settings = crate::test_support::client_settings(&config);
++    let preference = backend_selection::BackendPreferenceContext::new(&config, Some(cwd.clone()));
++    let mut server = Box::pin(crate::start_embedded_app_server_for_picker(&config)).await?;
++    let bootstrap = server.bootstrap(&config).await?;
++    let mut tui = crate::tui::test_support::make_test_tui()?;
++    tui.set_alt_screen_enabled(false);
++    tui.pause_events();
++    let (ready, started) = oneshot::channel();
++    let mouse_capture_error = matches!(exit, FooterExit::MouseCaptureError)
++        .then(|| std::io::Error::other(SYNTHETIC_MOUSE_CAPTURE_ERROR));
++    let run = crate::boxed_future!(App::run(
++        &mut tui,
++        InitialBackendSessions::singleton(server),
++        config,
++        local_settings,
++        Default::default(),
++        cwd,
++        preference,
++        Vec::new(),
++        harness_overrides,
++        loader_overrides,
++        CloudConfigBundleLoader::default(),
++        /*initial_prompt*/ None,
++        Vec::new(),
++        SessionSelection::AgentsOverview,
++        /*initial_permission_config*/ None,
++        codex_feedback::CodexFeedback::new(),
++        /*is_first_run*/ false,
++        /*should_prompt_windows_sandbox_nux_at_startup*/ false,
++        AppServerTarget::Embedded,
++        /*state_db*/ None,
++        Arc::new(EnvironmentManager::default_for_tests()),
++        Duration::ZERO,
++        Some(bootstrap),
++        /*startup_hooks_browser*/ None,
++        /*daemon_startup_warning*/ None,
++        /*managed_daemon*/ false,
++        crate::startup_draft::tests::quiet_startup_test_pump(),
++        /*managed_worktree*/ None,
++        /*daemon_cli_executable*/ None,
++    ));
++    let mut run = Box::pin(with_app_run_test_hooks(
++        Box::new(move |app, tui| Box::pin(arm_exit_footers(app, tui, exit, ready))),
++        mouse_capture_error,
++        run,
++    ));
++
++    tokio::time::timeout(Duration::from_secs(/*secs*/ 15), async {
++        let footers = tokio::select! {
++            biased;
++            started = started => started.expect("App::run startup observer must complete"),
++            result = &mut run => panic!("App::run exited before the footer fixtures started: {result:?}"),
++        };
++        let mut cancellations = FuturesUnordered::new();
++        for (
++            label,
++            Started {
++                finish,
++                cancelled,
++                cleanup,
++                ..
++            },
++        ) in footers
++        {
++            cancellations.push(async move {
++                cancelled.await.unwrap_or_else(|_| {
++                    panic!("{label} footer ended before observing cancellation")
++                });
++                (label, finish, cleanup)
++            });
++        }
++        while !cancellations.is_empty() {
++            let (label, _finish, cleanup) = tokio::select! {
++                biased;
++                result = &mut run => panic!("App::run exited before all footer cleanups: {result:?}"),
++                cancelled = cancellations.next() => cancelled.expect("pending footer cancellation"),
++            };
++            tokio::select! {
++                biased;
++                result = &mut run => panic!("App::run exited while {label} footer cleanup was held: {result:?}"),
++                () = settle() => {}
++            }
++            cleanup
++                .send(())
++                .unwrap_or_else(|()| panic!("{label} footer must wait for cleanup release"));
++        }
++        run.await
++    })
++    .await?
++}
++
++#[tokio::test]
++async fn status_line_command_offline_shutdown_waits_for_all_footer_cleanup() -> Result<()> {
++    let result = expect_exit_awaits_footer_cleanup(FooterExit::OfflineShutdown).await?;
++    assert_matches!(result.exit_reason, ExitReason::UserRequested);
++    Ok(())
++}
++
++#[tokio::test]
++async fn status_line_command_post_startup_mouse_error_waits_for_all_footer_cleanup() {
++    let error = expect_exit_awaits_footer_cleanup(FooterExit::MouseCaptureError)
++        .await
++        .expect_err("App::run should return the terminal failure after cleanup");
++    let io_error = error
++        .downcast_ref::<std::io::Error>()
++        .expect("App::run should preserve the terminal I/O error");
++    assert_eq!(io_error.to_string(), SYNTHETIC_MOUSE_CAPTURE_ERROR);
++}
  
  #[tokio::test]
-@@ -535,9 +536,14 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+ async fn external_writer_view_quits_with_ctrl_c_or_q() -> Result<()> {
+@@ -535,9 +735,14 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
      // the directory also releases it if the test fails before reaching the exit.
      let running = tempdir()?;
      let running_path = running.path().to_string_lossy();
@@ -2864,7 +3561,7 @@ index 9ff77b3cd05b9e2709ae3cb52c89ab43e7b5cc06..47d5d365c4335052bbda656e6f66e214
              running_path.replace('\'', "''"),
          )
      } else {
-@@ -547,7 +553,11 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -547,7 +752,11 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
          )
      };
      app_server.thread_shell_command(thread_id, command).await?;
@@ -2877,7 +3574,7 @@ index 9ff77b3cd05b9e2709ae3cb52c89ab43e7b5cc06..47d5d365c4335052bbda656e6f66e214
          let mut turn_id = None;
          let mut output = String::new();
          loop {
-@@ -555,6 +565,7 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -555,6 +764,7 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                  .next_event()
                  .await
                  .expect("app-server event stream should remain open");
@@ -2885,7 +3582,7 @@ index 9ff77b3cd05b9e2709ae3cb52c89ab43e7b5cc06..47d5d365c4335052bbda656e6f66e214
              if let codex_app_server_client::AppServerEvent::ServerNotification(notification) =
                  event.event
              {
-@@ -562,13 +573,24 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -562,13 +772,24 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                      ServerNotification::TurnStarted(notification)
                          if notification.thread_id == thread_id.to_string() =>
                      {
@@ -2910,7 +3607,7 @@ index 9ff77b3cd05b9e2709ae3cb52c89ab43e7b5cc06..47d5d365c4335052bbda656e6f66e214
                      ServerNotification::TurnCompleted(notification)
                          if notification.thread_id == thread_id.to_string() =>
                      {
-@@ -584,8 +606,16 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -584,8 +805,16 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
              }
          }
      })
@@ -3805,7 +4502,7 @@ index 76109b748a55a6261a859ab61a422f461b0162d8..2a9c94e72016ebc2bccc9fcf4bb4ee07
                  let wrapped = wrapped_rows(native, area.as_size());
                  let rows = wrapped
 diff --git a/codex-rs/tui/src/chatwidget.rs b/codex-rs/tui/src/chatwidget.rs
-index f3fb239f590e58e8531229140f510fc03532bb75..0c8048814171dd2133fdbb0d5ae70c5de80adbca 100644
+index f3fb239f590e58e8531229140f510fc03532bb75..e2904982604282980db764cc5f61b5d83137c52e 100644
 --- a/codex-rs/tui/src/chatwidget.rs
 +++ b/codex-rs/tui/src/chatwidget.rs
 @@ -344,6 +344,10 @@ pub(crate) use self::permissions_menu::auto_review_available;
@@ -3815,7 +4512,7 @@ index f3fb239f590e58e8531229140f510fc03532bb75..0c8048814171dd2133fdbb0d5ae70c5d
 +mod status_line_command_glue;
 +pub(crate) use status_line_command_glue::StatusLineCommandIdentity;
 +#[cfg(test)]
-+mod status_line_command_integration_tests;
++pub(crate) mod status_line_command_integration_tests;
  mod luna_reserve_model;
  mod luna_reserve_return;
  mod security_setup;
@@ -4661,10 +5358,10 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +}
 diff --git a/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a65e4afc36
+index 0000000000000000000000000000000000000000..1efe52cfbaacfc9144a5d9563df45198ac1ddfb6
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/status_line_command_integration_tests.rs
-@@ -0,0 +1,1985 @@
+@@ -0,0 +1,2164 @@
 +//! Actual-widget behavioral contract. The initial inert glue must fail these
 +//! assertions before implementation; the existing scheduler is the only scheduler.
 +
@@ -4688,12 +5385,12 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +const SPACING: Duration = Duration::from_millis(300);
 +
 +#[derive(Debug)]
-+struct Started {
++pub(crate) struct Started {
 +    request: StatusLineCommandRequest,
 +    at: tokio::time::Instant,
-+    finish: oneshot::Sender<Result<Line<'static>, StatusLineCommandError>>,
-+    cancelled: oneshot::Receiver<()>,
-+    cleanup: oneshot::Sender<()>,
++    pub(crate) finish: oneshot::Sender<Result<Line<'static>, StatusLineCommandError>>,
++    pub(crate) cancelled: oneshot::Receiver<()>,
++    pub(crate) cleanup: oneshot::Sender<()>,
 +}
 +
 +struct Harness {
@@ -4705,13 +5402,13 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +    last_output: Option<(StatusLineCommandIdentity, StatusLineCommandRuntimeId, u64)>,
 +}
 +
-+async fn settle() {
++pub(crate) async fn settle() {
 +    for _ in 0..128 {
 +        tokio::task::yield_now().await;
 +    }
 +}
 +
-+fn command(interval: u64) -> StatusLineCommandResolution {
++pub(crate) fn command(interval: u64) -> StatusLineCommandResolution {
 +    StatusLineCommandResolution {
 +        config: Some(StatusLineCommandConfig {
 +            command: "synthetic-status-command".into(),
@@ -4820,6 +5517,35 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +    maximum
 +}
 +
++pub(crate) fn install_controlled_runner(chat: &mut ChatWidget) -> mpsc::UnboundedReceiver<Started> {
++    let (tx, starts) = mpsc::unbounded_channel();
++    let runner: StatusLineCommandRunFn = Arc::new(move |request, mut cancellation| {
++        let (finish, finished) = oneshot::channel();
++        let (cancelled, cancellation_seen) = oneshot::channel();
++        let (cleanup, cleanup_allowed) = oneshot::channel();
++        tx.send(Started {
++            request,
++            at: tokio::time::Instant::now(),
++            finish,
++            cancelled: cancellation_seen,
++            cleanup,
++        })
++        .expect("widget runner remains observed");
++        Box::pin(async move {
++            tokio::select! {
++                result = finished => result.unwrap_or(Err(StatusLineCommandError::Cancelled)),
++                _ = &mut cancellation => {
++                    let _ = cancelled.send(());
++                    let _ = cleanup_allowed.await;
++                    Err(StatusLineCommandError::Cancelled)
++                }
++            }
++        })
++    });
++    chat.set_status_line_command_runner(runner);
++    starts
++}
++
 +impl Harness {
 +    async fn new() -> Self {
 +        let (mut chat, _sender, events, ops) = make_chatwidget_manual_with_sender().await;
@@ -4829,31 +5555,7 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +        chat.thread_id =
 +            Some(ThreadId::from_string("00000000-0000-0000-0000-000000000007").unwrap());
 +        chat.refresh_status_line();
-+        let (tx, starts) = mpsc::unbounded_channel();
-+        let runner: StatusLineCommandRunFn = Arc::new(move |request, mut cancellation| {
-+            let (finish, finished) = oneshot::channel();
-+            let (cancelled, cancellation_seen) = oneshot::channel();
-+            let (cleanup, cleanup_allowed) = oneshot::channel();
-+            tx.send(Started {
-+                request,
-+                at: tokio::time::Instant::now(),
-+                finish,
-+                cancelled: cancellation_seen,
-+                cleanup,
-+            })
-+            .expect("widget runner remains observed");
-+            Box::pin(async move {
-+                tokio::select! {
-+                    result = finished => result.unwrap_or(Err(StatusLineCommandError::Cancelled)),
-+                    _ = &mut cancellation => {
-+                        let _ = cancelled.send(());
-+                        let _ = cleanup_allowed.await;
-+                        Err(StatusLineCommandError::Cancelled)
-+                    }
-+                }
-+            })
-+        });
-+        chat.set_status_line_command_runner(runner);
++        let starts = install_controlled_runner(&mut chat);
 +        let mut harness = Self {
 +            chat,
 +            events,
@@ -4870,7 +5572,11 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +    fn deliver(&mut self, event: AppEvent) {
 +        match event {
 +            AppEvent::ThreadViewEvent { view_id, event } => {
-+                assert_eq!(&view_id, self.chat.view_id(), "callback belongs to the tested view");
++                assert_eq!(
++                    &view_id,
++                    self.chat.view_id(),
++                    "callback belongs to the tested view"
++                );
 +                self.deliver(*event);
 +            }
 +            AppEvent::StatusLineCommandOutput {
@@ -4911,16 +5617,22 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +    /// Capture a genuine actor event before its widget handler consumes it.
 +    /// Finite yield rounds fail normally under the inert scaffold.
 +    async fn capture(&mut self, want_tick: bool) -> AppEvent {
++        self.capture_matching(|event| {
++            if want_tick {
++                matches!(event, AppEvent::StatusLineCommandTick { .. })
++            } else {
++                matches!(event, AppEvent::StatusLineCommandOutput { effect, .. }
++                    if matches!(effect.display.as_ref(), Some(StatusLineCommandDisplay::Command(_))))
++            }
++        })
++        .await
++    }
++
++    async fn capture_matching(&mut self, wanted: impl Fn(&AppEvent) -> bool) -> AppEvent {
 +        for _ in 0..8 {
 +            settle().await;
 +            while let Ok(event) = self.events.try_recv() {
-+                let wanted = if want_tick {
-+                    matches!(&event, AppEvent::StatusLineCommandTick { .. })
-+                } else {
-+                    matches!(&event, AppEvent::StatusLineCommandOutput { effect, .. }
-+                        if matches!(effect.display.as_ref(), Some(StatusLineCommandDisplay::Command(_))))
-+                };
-+                if wanted {
++                if wanted(&event) {
 +                    return event;
 +                }
 +                self.deliver(event);
@@ -5690,6 +6402,106 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +        budgets[1] < budgets[0],
 +        "real agent suffix must reduce command budget"
 +    );
++}
++
++#[tokio::test(start_paused = true)]
++async fn status_line_command_clears_budget_when_short_pane_loses_footer_row() {
++    let mut h = Harness::new().await;
++    let width = 40;
++    let expected = footer_budget(&mut h.chat, width, Default::default(), "");
++    assert_eq!(expected, 38);
++    h.configure(0);
++    h.redraw(width);
++    let first = h.start().await;
++    assert_eq!(first.request.width, expected);
++    let first_output = "Z".repeat(expected);
++    h.complete(first, Ok(styled(&first_output))).await;
++    let visible = h.redraw(width);
++    assert_eq!(h.chat.bottom_pane.status_line_area().height, 1);
++    assert!(text(&visible).contains(&first_output));
++
++    let short = Rect::new(0, 0, width, 1);
++    let mut clipped = Buffer::empty(short);
++    h.chat
++        .bottom_pane
++        .as_renderable_with_options(Default::default())
++        .render(short, &mut clipped);
++    assert!(h.chat.bottom_pane.status_line_area().is_empty());
++    assert!(!text(&clipped).contains('Z'));
++    assert_eq!(
++        h.chat.bottom_pane.status_line_command_width(),
++        None,
++        "a prior measurement at this width cannot survive losing the allocated footer row"
++    );
++    h.chat.pre_draw_tick();
++    h.chat.refresh_status_line();
++    tokio::time::advance(SPACING).await;
++    h.no_start().await;
++
++    h.redraw(width);
++    let restored = h.start().await;
++    assert_eq!(restored.request.width, expected);
++    let restored_output = "Y".repeat(expected);
++    h.complete(restored, Ok(styled(&restored_output))).await;
++    assert!(text(&h.redraw(width)).contains(&restored_output));
++}
++
++#[tokio::test(start_paused = true)]
++async fn status_line_command_builtin_fallback_only_renders_links_when_focused() {
++    use crate::terminal_hyperlinks::osc8_hyperlink;
++    use crate::terminal_hyperlinks::strip_osc8;
++
++    let mut h = Harness::new().await;
++    h.chat.local_settings.tui.status_line = Some(vec!["pull-request-number".into()]);
++    h.configure(0);
++    let first = h.start().await;
++    h.complete(first, Ok(styled("command output"))).await;
++    assert_eq!(h.line(), "command output");
++    let next = h.next().await;
++    let url = "https://example.com/synthetic/pull/42";
++    h.chat.status_line_git_summary = Some(crate::branch_summary::StatusLineGitSummary {
++        pull_request: Some(crate::branch_summary::StatusLinePullRequest {
++            number: 42,
++            url: url.into(),
++        }),
++        branch_change_stats: None,
++    });
++    h.complete(next, Err(StatusLineCommandError::ExitFailure))
++        .await;
++    assert_eq!(h.line(), "PR #42");
++    assert_eq!(h.warnings(), 1);
++
++    let unfocused_options = crate::bottom_pane::ComposerRenderOptions {
++        unfocused: true,
++        ..Default::default()
++    };
++    let unfocused = draw_options(&h.chat, 40, unfocused_options);
++    let unfocused_area = h.chat.bottom_pane.status_line_area();
++    assert_eq!(unfocused_area.height, 1);
++    let focused = draw_options(&h.chat, 40, Default::default());
++    let focused_area = h.chat.bottom_pane.status_line_area();
++    assert_eq!(focused_area.height, 1);
++
++    let label = ["P", "R", " ", "#", "4", "2"];
++    let label_start = |buffer: &Buffer, area: Rect| {
++        let symbols: Vec<_> = (area.x..area.right())
++            .map(|x| strip_osc8(buffer[(x, area.y)].symbol()))
++            .collect();
++        let offset = symbols
++            .windows(label.len())
++            .position(|cells| cells.iter().map(String::as_str).eq(label))
++            .expect("the allocated status row contains the PR label");
++        area.x + u16::try_from(offset).expect("label offset fits in the status row")
++    };
++    let focused_x = label_start(&focused, focused_area);
++    let unfocused_x = label_start(&unfocused, unfocused_area);
++    for (offset, symbol) in (0..).zip(label) {
++        let focused_cell = focused[(focused_x + offset, focused_area.y)].symbol();
++        let unfocused_cell = unfocused[(unfocused_x + offset, unfocused_area.y)].symbol();
++        assert_eq!(strip_osc8(focused_cell), symbol);
++        assert_eq!(unfocused_cell, symbol);
++        assert_eq!(focused_cell, osc8_hyperlink(url, symbol));
++    }
 +}
 +
 +#[tokio::test(start_paused = true)]
@@ -6568,7 +7380,10 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +    assert_eq!(h.line(), "retained footer");
 +    tokio::time::advance(Duration::from_secs(3)).await;
 +    h.no_start().await;
-+    active.cleanup.send(()).expect("owned cleanup is still awaited");
++    active
++        .cleanup
++        .send(())
++        .expect("owned cleanup is still awaited");
 +    h.pump().await;
 +    tokio::time::advance(Duration::from_secs(3)).await;
 +    h.no_start().await;
@@ -6578,36 +7393,74 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +
 +#[tokio::test(start_paused = true)]
 +async fn status_line_command_park_rejects_queued_output_and_tick() {
-+    for tick in [false, true] {
-+        let mut h = Harness::new().await;
-+        h.configure(1);
-+        let first = h.start().await;
-+        h.complete(first, Ok(styled("retained footer"))).await;
-+        let stale = if tick {
-+            tokio::time::advance(Duration::from_secs(1)).await;
-+            h.capture(true).await
-+        } else {
-+            let next = h.next().await;
-+            h.queued_output(next, "obsolete queued output").await
-+        };
-+        park_status_command_widget(&mut h.chat);
-+        h.pump().await;
-+        h.chat.view_id().set_parked_key(None);
-+        h.deliver(stale);
-+        assert_eq!(h.line(), "retained footer", "pre-park callback tick={tick}");
-+        h.no_start().await;
++    let mut h = Harness::new().await;
++    h.configure(1);
++    let first = h.start().await;
++    h.complete(first, Ok(styled("retained footer"))).await;
++    let next = h.next().await;
++    let stale = h.queued_output(next, "obsolete queued output").await;
++    assert_immediate_refocus_rejects_callback(&mut h, stale).await;
++}
 +
-+        let fresh = h.next().await;
-+        h.complete(fresh, Ok(styled("focused current output"))).await;
-+        assert_eq!(h.line(), "focused current output", "fresh output positive control");
-+        tokio::time::advance(Duration::from_secs(1)).await;
-+        let current_tick = h.capture(true).await;
-+        h.deliver(current_tick);
-+        let refresh = h.start().await;
-+        h.complete(refresh, Ok(styled("fresh tick output"))).await;
-+        assert_eq!(h.line(), "fresh tick output", "fresh tick positive control");
-+        assert_eq!(h.warnings(), 0);
-+    }
++#[tokio::test(start_paused = true)]
++async fn status_line_command_park_rejects_queued_tick_after_immediate_refocus() {
++    let mut h = Harness::new().await;
++    h.configure(1);
++    let first = h.start().await;
++    h.complete(first, Ok(styled("retained footer"))).await;
++    tokio::time::advance(Duration::from_secs(1)).await;
++    let stale = h.capture(true).await;
++    assert_immediate_refocus_rejects_callback(&mut h, stale).await;
++}
++
++#[tokio::test(start_paused = true)]
++async fn status_line_command_park_rejects_queued_failure_after_immediate_refocus() {
++    let mut h = Harness::new().await;
++    h.configure(1);
++    let first = h.start().await;
++    h.complete(first, Ok(styled("retained footer"))).await;
++    let next = h.next().await;
++    next.finish
++        .send(Err(StatusLineCommandError::ExitFailure))
++        .expect("owned runner awaits completion");
++    let stale = h
++        .capture_matching(|event| {
++            matches!(event, AppEvent::StatusLineCommandOutput { effect, .. }
++                if effect.warning.is_some())
++        })
++        .await;
++    assert_immediate_refocus_rejects_callback(&mut h, stale).await;
++}
++
++async fn assert_immediate_refocus_rejects_callback(h: &mut Harness, stale: AppEvent) {
++    // The actor has no opportunity to publish a replacement runtime or timer fence.
++    park_status_command_widget(&mut h.chat);
++    h.chat.view_id().set_parked_key(None);
++    h.deliver(stale);
++    let line_after_callback = h.line();
++    h.no_start().await;
++    assert_eq!(
++        h.warnings(),
++        0,
++        "a pre-park failure cannot surface on return"
++    );
++    assert_eq!(line_after_callback, "retained footer", "pre-park callback");
++
++    let fresh = h.next().await;
++    h.complete(fresh, Ok(styled("focused current output")))
++        .await;
++    assert_eq!(
++        h.line(),
++        "focused current output",
++        "fresh output positive control"
++    );
++    tokio::time::advance(Duration::from_secs(1)).await;
++    let current_tick = h.capture(true).await;
++    h.deliver(current_tick);
++    let refresh = h.start().await;
++    h.complete(refresh, Ok(styled("fresh tick output"))).await;
++    assert_eq!(h.line(), "fresh tick output", "fresh tick positive control");
++    assert_eq!(h.warnings(), 0);
 +}
 +
 +#[tokio::test(start_paused = true)]
@@ -6617,11 +7470,21 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +    assert!(expected_width > 0);
 +    let mut h = Harness::new().await;
 +    tokens(&mut h.chat, 500, 90);
++    begin(&mut h.chat, "live", None);
++    compaction(&mut h.chat, "synthetic-compaction", false, None);
++    compaction(&mut h.chat, "synthetic-compaction", true, None);
++    tokio::time::advance(Duration::from_secs(2)).await;
++    tokens(&mut h.chat, 540, 110);
++    end(&mut h.chat, "live", TurnStatus::Completed, None);
 +    h.configure(0);
 +    let first = h.start().await;
 +    h.complete(first, Ok(styled("retained"))).await;
 +    tokio::time::advance(Duration::from_secs(3)).await;
 +    let before = h.chat.status_line_command_payload();
++    assert_eq!(before["codex"]["tokens"]["total"], 650);
++    assert_eq!(before["codex"]["speed_tokens"]["total"], 60);
++    assert_eq!(before["codex"]["turn_wall_duration_ms"], 2_000);
++    assert_eq!(before["codex"]["compactions"], 1);
 +
 +    park_status_command_widget(&mut h.chat);
 +    h.pump().await;
@@ -6640,9 +7503,22 @@ index 0000000000000000000000000000000000000000..81ba8a64c434cff2f1ae3510c2d187a6
 +        fresh.request.payload["session_id"],
 +        h.chat.thread_id.expect("synthetic thread").to_string()
 +    );
-+    assert_eq!(fresh.request.payload["codex"]["tokens"], before["codex"]["tokens"]);
++    for field in [
++        "tokens",
++        "speed_tokens",
++        "turn_wall_duration_ms",
++        "compactions",
++    ] {
++        assert_eq!(
++            fresh.request.payload["codex"][field],
++            before["codex"][field],
++            "refocusing must preserve {field}"
++        );
++    }
 +    assert!(
-+        fresh.request.payload["cost"]["total_duration_ms"].as_u64().unwrap()
++        fresh.request.payload["cost"]["total_duration_ms"]
++            .as_u64()
++            .unwrap()
 +            >= before["cost"]["total_duration_ms"].as_u64().unwrap(),
 +        "parking must preserve the session clock baseline"
 +    );
@@ -10495,10 +11371,10 @@ index 0000000000000000000000000000000000000000..fb09b167eab722004084fd870258ffd0
 +}
 diff --git a/codex-rs/tui/src/status_line_command_tests.rs b/codex-rs/tui/src/status_line_command_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd58632b36ef3
+index 0000000000000000000000000000000000000000..51cc0b1cca3f5e0b3d86fda6cdabac6532e2c222
 --- /dev/null
 +++ b/codex-rs/tui/src/status_line_command_tests.rs
-@@ -0,0 +1,2931 @@
+@@ -0,0 +1,3070 @@
 +use super::*;
 +use codex_config::ConfigLayerEntry;
 +use codex_config::ConfigLayerSource;
@@ -12890,6 +13766,7 @@ index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd586
 +
 +        #[derive(Clone, Copy, PartialEq, Eq)]
 +        enum Fault {
++            PassThrough,
 +            Create,
 +            Assign,
 +            Resume,
@@ -12983,11 +13860,35 @@ index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd586
 +
 +        #[derive(Default)]
 +        struct Observed {
++            create_attempted: AtomicBool,
 +            process: Mutex<Option<RecordedProcess>>,
++            resume_attempted: AtomicBool,
 +            waited: AtomicBool,
 +        }
 +
 +        impl Observed {
++            fn assert_never_launched(&self) {
++                assert!(
++                    !self.create_attempted.load(Ordering::SeqCst),
++                    "an abandoned request attempted to create a job"
++                );
++                assert!(
++                    self.process
++                        .lock()
++                        .expect("observed process lock")
++                        .is_none(),
++                    "an abandoned request created a process"
++                );
++                self.assert_never_resumed();
++            }
++
++            fn assert_never_resumed(&self) {
++                assert!(
++                    !self.resume_attempted.load(Ordering::SeqCst),
++                    "an abandoned request attempted to resume a process"
++                );
++            }
++
 +            fn assert_reaped(&self) {
 +                assert!(
 +                    self.waited.load(Ordering::SeqCst),
@@ -13005,6 +13906,7 @@ index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd586
 +        struct FaultOps {
 +            fault: Fault,
 +            observed: Arc<Observed>,
++            cancel_after_assign: Mutex<Option<oneshot::Sender<()>>>,
 +        }
 +
 +        impl FaultOps {
@@ -13034,6 +13936,7 @@ index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd586
 +
 +        impl WindowsNativeOps for FaultOps {
 +            fn create_job(&self) -> io::Result<OwnedHandle> {
++                self.observed.create_attempted.store(true, Ordering::SeqCst);
 +                if self.fault == Fault::Create {
 +                    return Err(self.injected("job create"));
 +                }
@@ -13105,10 +14008,19 @@ index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd586
 +                {
 +                    return Err(io::Error::last_os_error());
 +                }
++                if let Some(cancel) = self
++                    .cancel_after_assign
++                    .lock()
++                    .expect("assignment cancellation lock")
++                    .take()
++                {
++                    cancel.send(()).expect("supervisor still owns cancellation");
++                }
 +                Ok(())
 +            }
 +
 +            fn resume(&self, process: RawHandle) -> io::Result<()> {
++                self.observed.resume_attempted.store(true, Ordering::SeqCst);
 +                if self.fault == Fault::Resume {
 +                    return Err(self.injected("resume"));
 +                }
@@ -13164,6 +14076,7 @@ index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd586
 +            let ops = FaultOps {
 +                fault,
 +                observed: Arc::clone(&observed),
++                cancel_after_assign: Mutex::new(None),
 +            };
 +            let task = tokio::spawn(run_status_line_command_with_ops(request, cancelled, ops));
 +            (cancel, task, observed)
@@ -13174,6 +14087,108 @@ index 0000000000000000000000000000000000000000..3539be17eb30e1b341423bf1760dd586
 +                !fixture.path("ran.marker").exists(),
 +                "suspended fixture executed before containment"
 +            );
++        }
++
++        async fn run_launch_fence_fixture(
++            fixture: &Fixture,
++            cancellation: oneshot::Receiver<()>,
++            cancel_after_assign: Option<oneshot::Sender<()>>,
++            sender: &mut oneshot::Sender<Result<Line<'static>, StatusLineCommandError>>,
++        ) -> (Result<Line<'static>, StatusLineCommandError>, Arc<Observed>) {
++            let observed = Arc::new(Observed::default());
++            let ops = FaultOps {
++                fault: Fault::PassThrough,
++                observed: Arc::clone(&observed),
++                cancel_after_assign: Mutex::new(cancel_after_assign),
++            };
++            let result = tokio::time::timeout(
++                WATCHDOG,
++                run_status_line_command_supervised(
++                    fixture.request(json!({}), 20, 15_000),
++                    cancellation,
++                    ops,
++                    tokio::time::Instant::now(),
++                    sender,
++                ),
++            )
++            .await
++            .expect("supervisor watchdog expired");
++            (result, observed)
++        }
++
++        fn launch_fence_fixture() -> Fixture {
++            Fixture::new(
++                "Set-Content -LiteralPath 'ran.marker' -Value ran; [Console]::In.ReadToEnd() | Out-Null; [Console]::Out.Write('ran')",
++            )
++        }
++
++        #[tokio::test]
++        async fn runner_native_cancel_before_first_poll_prevents_launch() {
++            let fixture = launch_fence_fixture();
++            let (cancel, cancellation) = oneshot::channel();
++            let (mut sender, _receiver) = oneshot::channel();
++            cancel
++                .send(())
++                .expect("supervisor cancellation before polling");
++
++            let (result, observed) =
++                run_launch_fence_fixture(&fixture, cancellation, None, &mut sender).await;
++
++            assert!(matches!(result, Err(StatusLineCommandError::Cancelled)));
++            assert_no_marker(&fixture);
++            observed.assert_never_launched();
++        }
++
++        #[tokio::test]
++        async fn runner_native_result_receiver_dropped_before_first_poll_prevents_launch() {
++            let fixture = launch_fence_fixture();
++            let (_cancel, cancellation) = oneshot::channel();
++            let (mut sender, receiver) = oneshot::channel();
++            drop(receiver);
++
++            let (result, observed) =
++                run_launch_fence_fixture(&fixture, cancellation, None, &mut sender).await;
++
++            assert!(matches!(result, Err(StatusLineCommandError::Cancelled)));
++            assert_no_marker(&fixture);
++            observed.assert_never_launched();
++        }
++
++        #[tokio::test]
++        async fn runner_native_cancel_after_assignment_reaps_without_resuming() {
++            let fixture = launch_fence_fixture();
++            let (cancel, cancellation) = oneshot::channel();
++            let (mut sender, _receiver) = oneshot::channel();
++
++            let (result, observed) =
++                run_launch_fence_fixture(&fixture, cancellation, Some(cancel), &mut sender).await;
++
++            assert!(matches!(result, Err(StatusLineCommandError::Cancelled)));
++            observed.assert_reaped();
++            assert_no_marker(&fixture);
++            observed.assert_never_resumed();
++        }
++
++        #[tokio::test]
++        async fn runner_native_launches_with_open_or_dropped_cancellation_sender() {
++            for drop_cancel_sender in [false, true] {
++                let fixture = launch_fence_fixture();
++                let (cancel, cancellation) = oneshot::channel();
++                let (mut sender, _receiver) = oneshot::channel();
++                let mut cancel = Some(cancel);
++                if drop_cancel_sender {
++                    drop(cancel.take());
++                }
++
++                let (result, observed) =
++                    run_launch_fence_fixture(&fixture, cancellation, None, &mut sender).await;
++
++                let line = result.expect("an uncancelled request should finish");
++                assert_eq!(rendered_text(&line), "ran");
++                assert!(fixture.path("ran.marker").is_file());
++                observed.assert_reaped();
++                drop(cancel);
++            }
 +        }
 +
 +        #[tokio::test]
