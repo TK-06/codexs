@@ -1031,11 +1031,27 @@ fn stage_str(stage: Stage) -> &'static str {
 }
 
 fn main() -> anyhow::Result<()> {
+    let mut smoke_args = std::env::args_os();
+    let argv0 = PathBuf::from(smoke_args.next().unwrap_or_default());
+    let helper_alias = matches!(
+        argv0.file_stem().and_then(|name| name.to_str()),
+        Some("apply_patch" | "applypatch" | "codex-linux-sandbox")
+    );
+    let smoke_args = if !helper_alias
+        && smoke_args.next().as_deref() == Some(std::ffi::OsStr::new("codexs-smoke"))
+    {
+        Some(smoke_args.collect::<Vec<_>>())
+    } else {
+        None
+    };
     codex_build_info::initialize!();
     // arg0_dispatch strips the credential before any helpers or threads start.
     let resume_token = std::env::var(codex_arg0::TERMINAL_RESUME_TOKEN_ENV).ok();
     let remote_control_disabled = codex_app_server::take_remote_control_disabled_env();
     arg0_dispatch_or_else(move |arg0_paths: Arg0DispatchPaths| async move {
+        if let Some(args) = smoke_args {
+            return codexs_smoke_main(args).await;
+        }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         if std::env::args_os().nth(1).as_deref()
             == Some(std::ffi::OsStr::new("--codex-run-as-sandbox-launcher"))
@@ -1066,6 +1082,31 @@ fn ssh_stdout() -> anyhow::Result<tokio::fs::File> {
         filedescriptor::StdioDescriptor::Stdout,
     )?;
     Ok(tokio::fs::File::from_std(stdout.as_file()?))
+}
+
+async fn codexs_smoke_main(args: Vec<std::ffi::OsString>) -> anyhow::Result<()> {
+    let mut node = None;
+    let mut formatter = None;
+    let mut args = args.into_iter();
+    while let Some(flag) = args.next() {
+        let value = args.next().map(PathBuf::from);
+        match flag.to_str() {
+            Some("--node") if node.is_none() => node = value,
+            Some("--formatter") if formatter.is_none() => formatter = value,
+            _ => anyhow::bail!("SMOKE_ARGS"),
+        }
+    }
+    let (Some(node), Some(formatter)) = (node, formatter) else {
+        anyhow::bail!("SMOKE_ARGS");
+    };
+    if !node.is_absolute() || !formatter.is_absolute() || !node.is_file() || !formatter.is_file() {
+        anyhow::bail!("SMOKE_ARGS");
+    }
+    codex_tui::run_codexs_smoke(node, formatter)
+        .await
+        .map_err(|error| anyhow::anyhow!("{error}"))?;
+    println!("{{\"schema\":1,\"runner\":\"ok\",\"formatter\":\"ok\",\"cleanup\":\"ok\"}}");
+    Ok(())
 }
 
 async fn dispatch_cli(
