@@ -4558,10 +4558,18 @@ index 41c5e98d92c262aa530de3c3a886d9e062a96491..2032708b55a6de0092e62833a540b836
      pub(super) fn requires_explicit_selection(&self) -> bool {
          matches!(
 diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/mod.rs
-index 33698b6d66e2bdde9b9e91a59f7d7b2ddaa3b899..c8b3c8c6bfa5ef1c188b4ba6558ed51f53ab1ec9 100644
+index 33698b6d66e2bdde9b9e91a59f7d7b2ddaa3b899..9ba799125ba84fc0eae614035a1dd1ffd11c24e9 100644
 --- a/codex-rs/tui/src/bottom_pane/mod.rs
 +++ b/codex-rs/tui/src/bottom_pane/mod.rs
-@@ -2858,6 +2858,18 @@ impl BottomPane {
+@@ -2827,6 +2827,7 @@ impl BottomPane {
+                 && options.warning_count == 0
+                 && options.footer.is_none()
+                 && !options.separate_status_line
++                && !options.unfocused
+                 && !options.is_dialog_backdrop
+                 && options.command_popup_placement == CommandPopupPlacement::AboveComposer
+             {
+@@ -2858,6 +2859,18 @@ impl BottomPane {
          }
      }
  
@@ -4782,21 +4790,22 @@ index f3fb239f590e58e8531229140f510fc03532bb75..e2904982604282980db764cc5f61b5d8
          if let Some(thread_id) = self.reset_realtime_conversation()
              && had_live_peer
 diff --git a/codex-rs/tui/src/chatwidget/constructor.rs b/codex-rs/tui/src/chatwidget/constructor.rs
-index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..20e2686ee2b6d06f99fb3442c213dcd2bdd339b1 100644
+index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..55b2faf0c60aa070f78b23dfdd4586a05c50ab93 100644
 --- a/codex-rs/tui/src/chatwidget/constructor.rs
 +++ b/codex-rs/tui/src/chatwidget/constructor.rs
-@@ -23,8 +23,10 @@ impl ChatWidget {
+@@ -23,8 +23,11 @@ impl ChatWidget {
      }
  
      pub(crate) fn park_view(&mut self, key: crate::backend_id::ThreadKey) {
 +        self.park_status_line_command();
          self.view_id().set_parked_key(Some(key));
          self.statusline_read = None;
-+        self.refresh_status_line();
++        // Suspend the command without replacing the retained pane's native status.
++        self.refresh_status_line_command();
      }
  
      pub(crate) fn leave_focus(&mut self, key: crate::backend_id::ThreadKey) {
-@@ -74,6 +76,7 @@ impl ChatWidget {
+@@ -74,6 +77,7 @@ impl ChatWidget {
          codex_op_target: CodexOpTarget,
      ) -> Self {
          let ChatWidgetInit {
@@ -4804,7 +4813,7 @@ index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..20e2686ee2b6d06f99fb3442c213dcd2
              config,
              local_settings,
              frame_requester,
-@@ -126,7 +129,7 @@ impl ChatWidget {
+@@ -126,7 +130,7 @@ impl ChatWidget {
          };
  
          let empty_state_animation = crate::empty_state_animation::EmptyStateAnimation::default();
@@ -4813,7 +4822,7 @@ index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..20e2686ee2b6d06f99fb3442c213dcd2
          let active_cell = Some(header);
  
          let current_cwd = PathUri::from_abs_path(&config.cwd);
-@@ -162,6 +165,7 @@ impl ChatWidget {
+@@ -162,6 +166,7 @@ impl ChatWidget {
          );
          let config_panel_tui = local_settings.tui.clone();
          let mut widget = Self {
@@ -4821,7 +4830,7 @@ index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..20e2686ee2b6d06f99fb3442c213dcd2
              empty_state_animation: std::cell::RefCell::new(empty_state_animation),
              daybreak_enabled: false,
              app_event_tx: app_event_tx.clone(),
-@@ -363,6 +367,7 @@ impl ChatWidget {
+@@ -363,6 +368,7 @@ impl ChatWidget {
              instruction_source_paths: Vec::new(),
              session_network_proxy: None,
              status_line_invalid_items_warned,
@@ -4929,10 +4938,10 @@ index 6fce03a9efe419ea7745386fd8273c00e539fd5d..363ff6de31460ff51e4cd32d26c89ec2
          self.active_status = Arc::downgrade(&report);
 diff --git a/codex-rs/tui/src/chatwidget/status_line_command_glue.rs b/codex-rs/tui/src/chatwidget/status_line_command_glue.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c7cec2622fc28b5dee383adb11997b8b7ba0ea3c
+index 0000000000000000000000000000000000000000..244d443bcf4ef4832605d15ab2ab7578ce0c7b38
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/status_line_command_glue.rs
-@@ -0,0 +1,633 @@
+@@ -0,0 +1,638 @@
 +//! Widget snapshots and synchronous fences around one owned scheduler actor.
 +
 +use super::ChatWidget;
@@ -5179,7 +5188,7 @@ index 0000000000000000000000000000000000000000..c7cec2622fc28b5dee383adb11997b8b
 +        }
 +        self.status_line_command.conversation_focused = focused;
 +        self.park_status_line_command();
-+        self.refresh_status_line();
++        self.refresh_status_line_command();
 +    }
 +
 +    pub(super) fn reset_status_line_command_session(&mut self, same_thread: bool) {
@@ -5229,6 +5238,11 @@ index 0000000000000000000000000000000000000000..c7cec2622fc28b5dee383adb11997b8b
 +        if self.local_settings.status_line_command.config.is_some()
 +            && self.status_line_command.measured != measured
 +        {
++            // Losing the rendered row must cancel delayed work, even if the
++            // same viewport returns before the actor observes the transition.
++            if measured.is_none() {
++                self.park_status_line_command();
++            }
 +            self.status_line_command.measured = measured;
 +            self.refresh_status_line();
 +        }

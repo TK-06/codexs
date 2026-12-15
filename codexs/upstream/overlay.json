@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "base_sha": "50c90d2e9294930c2a5ee77eb106498f1e2a096e",
-  "accepted_sha": "eb92ac2f0e7764047e297b6add5a1285ae39d553",
-  "patch_sha256": "abdc4b810914740b77412ca6571039a514afc0f99909f0e7d0ba814ea2fabecb",
+  "accepted_sha": "60a68d143d0c90f5c2d9a035c6b2a427b4651b15",
+  "patch_sha256": "0d09a6e29e77505a70fccb129818f8e1d134382896845ce82d4a36e00981be74",
   "paths": [
     "codex-rs/Cargo.lock",
     "codex-rs/arg0/src/lib.rs",
