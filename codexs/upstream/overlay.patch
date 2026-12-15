@@ -1599,11 +1599,79 @@ index abceb939fec275b71c8a2f8f7a9c02b63fea4b90..e1fedfc73bdee5beb3f8cafa0f7c0cd7
  dependencies = [
   "anyhow",
   "assert_cmd",
+diff --git a/codex-rs/arg0/src/lib.rs b/codex-rs/arg0/src/lib.rs
+index 6da9f5a2928166d9b345c69768af13e1ca3b642d..ffc66269e461d68f410bfc5b7bf1517c2569a20a 100644
+--- a/codex-rs/arg0/src/lib.rs
++++ b/codex-rs/arg0/src/lib.rs
+@@ -63,7 +63,7 @@ impl Arg0PathEntryGuard {
+     }
+ }
+ 
+-pub fn arg0_dispatch() -> Option<Arg0PathEntryGuard> {
++fn strip_terminal_credentials() {
+     // Linux procfs retains the initial environment even after remove_var.
+     let keys = [TERMINAL_RESUME_TOKEN_ENV, LEGACY_RESUME_TOKEN_ENV];
+     #[cfg(target_os = "linux")]
+@@ -77,6 +77,10 @@ pub fn arg0_dispatch() -> Option<Arg0PathEntryGuard> {
+         // SAFETY: single-threaded startup, before even the Linux spawn helper.
+         unsafe { std::env::remove_var(key) };
+     }
++}
++
++pub fn arg0_dispatch() -> Option<Arg0PathEntryGuard> {
++    strip_terminal_credentials();
+ 
+     #[cfg(target_os = "linux")]
+     codex_utils_pty::init_spawn_helper(std::env::args_os());
+@@ -233,8 +237,29 @@ where
+     // would be nice to avoid leaving temporary directories behind, if possible.
+     let path_entry_guard = arg0_dispatch();
+     let current_exe = std::env::current_exe().ok();
++    run_on_runtime(move || run_main_with_arg0_guard(path_entry_guard, current_exe, main_fn))?
++}
+ 
+-    // Regular invocation. Run the async entry point on a thread with the same
++/// Run the isolated footer probe without reading dotenv or installing helper aliases.
++///
++/// # Safety
++/// Call during single-threaded startup, before any other thread can read the environment.
++pub unsafe fn run_isolated_probe<F, Fut>(main_fn: F) -> anyhow::Result<()>
++where
++    F: FnOnce() -> Fut + Send + 'static,
++    Fut: Future<Output = anyhow::Result<()>>,
++{
++    strip_terminal_credentials();
++    run_on_runtime(main_fn).map_err(|_| anyhow::anyhow!("SMOKE_RUNTIME"))?
++}
++
++fn run_on_runtime<F, Fut, T>(main_fn: F) -> anyhow::Result<T>
++where
++    F: FnOnce() -> Fut + Send + 'static,
++    Fut: Future<Output = T>,
++    T: Send + 'static,
++{
++    // Run the async entry point on a thread with the same
+     // stack budget as Tokio workers; `Runtime::block_on` otherwise runs the
+     // top-level future on the caller's OS stack.
+     let handle = std::thread::Builder::new()
+@@ -242,11 +267,7 @@ where
+         .stack_size(THREAD_STACK_SIZE_BYTES)
+         .spawn(move || {
+             let runtime = build_runtime()?;
+-            runtime.block_on(run_main_with_arg0_guard(
+-                path_entry_guard,
+-                current_exe,
+-                main_fn,
+-            ))
++            Ok(runtime.block_on(main_fn()))
+         })?;
+     match handle.join() {
+         Ok(result) => result,
 diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
-index 9e6de170975d2792cecd0654ba716e67a72435ad..a09f8266553ae4788e4b2922b734bf1e299b84b4 100644
+index 9e6de170975d2792cecd0654ba716e67a72435ad..cee7c9c7685a81808b93650b1f8a2f5172bbc801 100644
 --- a/codex-rs/cli/src/main.rs
 +++ b/codex-rs/cli/src/main.rs
-@@ -1031,11 +1031,27 @@ fn stage_str(stage: Stage) -> &'static str {
+@@ -1031,6 +1031,29 @@ fn stage_str(stage: Stage) -> &'static str {
  }
  
  fn main() -> anyhow::Result<()> {
@@ -1613,25 +1681,27 @@ index 9e6de170975d2792cecd0654ba716e67a72435ad..a09f8266553ae4788e4b2922b734bf1e
 +        argv0.file_stem().and_then(|name| name.to_str()),
 +        Some("apply_patch" | "applypatch" | "codex-linux-sandbox")
 +    );
-+    let smoke_args = if !helper_alias
++    #[cfg(target_os = "linux")]
++    let helper_alias = helper_alias
++        || (argv0.parent() == Some(std::path::Path::new("/proc/self/fd"))
++            && argv0.file_name().is_some_and(|name| {
++                let marker = format!("--inner-exe-fd={}", name.to_str().unwrap_or_default());
++                std::env::args_os()
++                    .skip(1)
++                    .take_while(|arg| arg != "--")
++                    .any(|arg| arg == marker.as_str())
++            }));
++    if !helper_alias
 +        && smoke_args.next().as_deref() == Some(std::ffi::OsStr::new("codexs-smoke"))
 +    {
-+        Some(smoke_args.collect::<Vec<_>>())
-+    } else {
-+        None
-+    };
++        let args = smoke_args.collect();
++        // SAFETY: still in single-threaded startup, before any helper or runtime starts.
++        return unsafe { codex_arg0::run_isolated_probe(move || codexs_smoke_main(args)) };
++    }
      codex_build_info::initialize!();
      // arg0_dispatch strips the credential before any helpers or threads start.
      let resume_token = std::env::var(codex_arg0::TERMINAL_RESUME_TOKEN_ENV).ok();
-     let remote_control_disabled = codex_app_server::take_remote_control_disabled_env();
-     arg0_dispatch_or_else(move |arg0_paths: Arg0DispatchPaths| async move {
-+        if let Some(args) = smoke_args {
-+            return codexs_smoke_main(args).await;
-+        }
-         #[cfg(any(target_os = "linux", target_os = "macos"))]
-         if std::env::args_os().nth(1).as_deref()
-             == Some(std::ffi::OsStr::new("--codex-run-as-sandbox-launcher"))
-@@ -1068,6 +1084,31 @@ fn ssh_stdout() -> anyhow::Result<tokio::fs::File> {
+@@ -1068,6 +1091,31 @@ fn ssh_stdout() -> anyhow::Result<tokio::fs::File> {
      Ok(tokio::fs::File::from_std(stdout.as_file()?))
  }
  
@@ -1902,6 +1972,19 @@ index caa82028bf6f78628ec43dfb629f4799d6a85355..4e45bc18c3e4ab6864f2fc7af845c543
          let sort = if state.searching && state.search_sort == HistorySort::Created {
              HistorySort::Created
          } else {
+diff --git a/codex-rs/tui/src/app/agents_overview.rs b/codex-rs/tui/src/app/agents_overview.rs
+index f6636976d71afe48c48bff81e14fd25b1cf889c8..d4b6a940c2467f31367053a9ac6b90cdf921c62c 100644
+--- a/codex-rs/tui/src/app/agents_overview.rs
++++ b/codex-rs/tui/src/app/agents_overview.rs
+@@ -213,6 +213,8 @@ impl App {
+         if dock {
+             self.agents_overview.workspace.replace_view(view);
+             self.agents_overview.workspace.focus_center();
++            self.chat_widget
++                .set_status_line_command_conversation_focus(false);
+             self.chat_widget.request_redraw();
+         } else {
+             self.chat_widget.show_bottom_pane_view(Box::new(view));
 diff --git a/codex-rs/tui/src/app/agents_overview_tests.rs b/codex-rs/tui/src/app/agents_overview_tests.rs
 index 37fc44911490b31829b92dcf80a9f2773f64e0c6..42f69ec81ca98aaf788e5e438a739ab7c923490e 100644
 --- a/codex-rs/tui/src/app/agents_overview_tests.rs
@@ -2381,6 +2464,28 @@ index 27755e4e1c5c2fcfa614ad67bc70b0664c576f3f..64214383175be5911635ec6e2092c79b
          self.refresh_server_version_overview_notice(CODEX_CLI_VERSION);
          // Copy preferences read directly by the live widget. Other preferences have runtime
          // caches and are adopted when the widget is replaced.
+diff --git a/codex-rs/tui/src/app/conversation_workspace.rs b/codex-rs/tui/src/app/conversation_workspace.rs
+index 26edac6ed5d9ffa9b02024276ebcb6387b9e4868..59d3c7bd55daa3c3aef2da2c6d7872a5a55bb66e 100644
+--- a/codex-rs/tui/src/app/conversation_workspace.rs
++++ b/codex-rs/tui/src/app/conversation_workspace.rs
+@@ -164,6 +164,8 @@ impl App {
+     }
+ 
+     pub(super) fn focus_workspace_composer(&mut self, tui: &mut Tui) {
++        self.chat_widget
++            .set_status_line_command_conversation_focus(true);
+         if self.agents_overview.workspace.is_open() {
+             self.agents_overview.workspace.focus = Some(Pane::Conversation);
+         }
+@@ -304,6 +306,8 @@ impl App {
+         if center.is_some_and(|rect| rect.contains(point)) {
+             if pressed {
+                 self.agents_overview.workspace.focus_center();
++                self.chat_widget
++                    .set_status_line_command_conversation_focus(false);
+                 self.cancel_pending_key_chord();
+                 if mouse.kind == MouseEventKind::Down(MouseButton::Left)
+                     && let Some(view) = &mut self.agents_overview.workspace.view
 diff --git a/codex-rs/tui/src/app/daemon_menu.rs b/codex-rs/tui/src/app/daemon_menu.rs
 index ea8dd1da856281cb7341727092e10a7869da06f0..9144b421e6e422afeb6b6795a24260a2b66bcb97 100644
 --- a/codex-rs/tui/src/app/daemon_menu.rs
@@ -2466,7 +2571,7 @@ index 2ebe0f630618d2208898e6e164b240da10737f2e..b837ee0fa7da728ed4dc3aabd368a628
      app.transcript_cells
          .push(Arc::new(history_cell::StartupWarningsCell::mcp(
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
-index ab5e97ce4781044a868b59bff7550b25738beb82..863fef22027f9ebbde1c02d0d6726e1e114c21c6 100644
+index ab5e97ce4781044a868b59bff7550b25738beb82..d67f95ff2f431ecbd825dcc28b30c7617330b3f8 100644
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
 @@ -124,6 +124,8 @@ impl App {
@@ -2522,11 +2627,12 @@ index ab5e97ce4781044a868b59bff7550b25738beb82..863fef22027f9ebbde1c02d0d6726e1e
              AppEvent::StatusLineBranchUpdated { cwd, branch } => {
                  self.chat_widget.set_status_line_branch(cwd, branch);
                  self.refresh_status_line();
-@@ -4588,12 +4611,22 @@ impl App {
+@@ -4588,12 +4611,23 @@ impl App {
          }
      }
  
-+    async fn shutdown_status_line_commands(&mut self) {
++    pub(super) async fn shutdown_status_line_commands(&mut self) {
++        self.chat_widget.shutdown_status_line_command().await;
 +        for (_, view) in self
 +            .thread_views
 +            .iter_including_voice_mut(&mut self.background_voice)
@@ -2721,8 +2827,21 @@ index ea007f5eec8badd1a3d38e5d97941a0900ecb344..d61d0cdd36471764af958c7492f86030
      tui.terminal.resize(size)?;
      app.transcript_cells = vec![Arc::new(crate::history_cell::PlainHistoryCell::new(vec![
          "History stays visible".into(),
+diff --git a/codex-rs/tui/src/app/side_focus.rs b/codex-rs/tui/src/app/side_focus.rs
+index 54e34f2df344e2cef96613f871ee56d341cc7869..01ff4671cb5e38aefeb55028ed99b81f715455f2 100644
+--- a/codex-rs/tui/src/app/side_focus.rs
++++ b/codex-rs/tui/src/app/side_focus.rs
+@@ -252,6 +252,8 @@ impl App {
+                     self.open_agents_overview(app_server);
+                 } else {
+                     self.agents_overview.workspace.focus_center();
++                    self.chat_widget
++                        .set_status_line_command_conversation_focus(false);
+                 }
+                 let activation = self
+                     .routed_key_activation
 diff --git a/codex-rs/tui/src/app/startup.rs b/codex-rs/tui/src/app/startup.rs
-index 6a67d3872e50cc803256bc47ffb3149ed1e5f671..26b443ebfcb934fb52dd7f5839e02a52e635b609 100644
+index 6a67d3872e50cc803256bc47ffb3149ed1e5f671..574a89261e1b2b583c8cd87f0fdc28cd742a0468 100644
 --- a/codex-rs/tui/src/app/startup.rs
 +++ b/codex-rs/tui/src/app/startup.rs
 @@ -764,6 +764,7 @@ impl App {
@@ -2786,6 +2905,17 @@ index 6a67d3872e50cc803256bc47ffb3149ed1e5f671..26b443ebfcb934fb52dd7f5839e02a52
                      }
                  }
                  if app.reconnect.cloud_resume.as_ref().is_some_and(|resume| {
+@@ -2134,6 +2145,10 @@ See the Codex keymap documentation for supported actions and examples."
+                 }
+             }
+         };
++        // Every exit path must await the displayed and retained footer actors before
++        // their widgets or the backend sessions can be dropped. This also covers
++        // terminal errors that leave the loop without handling an Exit event.
++        app.shutdown_status_line_commands().await;
+         if matches!(
+             exit_reason_result,
+             Ok(ExitReason::UserRequested | ExitReason::TurnInterrupted)
 diff --git a/codex-rs/tui/src/app/test_support.rs b/codex-rs/tui/src/app/test_support.rs
 index 1f69d32a07f0cbe26c67ee5bd633a5305f8725f1..b23d0ca81faa8318b9e524d4e756c23668e05d8f 100644
 --- a/codex-rs/tui/src/app/test_support.rs
@@ -3821,6 +3951,21 @@ index 75310a4f9f11db3ec4c0667c71c2e0977d8c8f19..98bcf6d64c2b965317a8d122ffa0f44e
      Ok(())
  }
  
+diff --git a/codex-rs/tui/src/app/tests/new_session_tests.rs b/codex-rs/tui/src/app/tests/new_session_tests.rs
+index cd635183b2143fcfa45875e487b1b0d8474fc267..f4a34691a27bd808fafcfdb15925d5e4b3a28a8b 100644
+--- a/codex-rs/tui/src/app/tests/new_session_tests.rs
++++ b/codex-rs/tui/src/app/tests/new_session_tests.rs
+@@ -1762,7 +1762,9 @@ async fn check_resumed_backend_handoff(running: bool) -> Result<()> {
+         .lines()
+         .find_map(|row| row.split_once("◌ Opening…"))
+         .expect("opening task row");
+-    insta::assert_snapshot!(opening_task.trim(), @"› ○ Untitled task");
++    insta::allow_duplicates! {
++        insta::assert_snapshot!(opening_task.trim(), @"› ○ Untitled task");
++    }
+     let source_approval =
+         exec_approval_request(current, "running", "command", /*approval_id*/ None);
+     let mut resolved_approval =
 diff --git a/codex-rs/tui/src/app/tests/safety_buffering.rs b/codex-rs/tui/src/app/tests/safety_buffering.rs
 index 5e6b83c52c78e11399dce83135efdb6d5b65f87c..6e33ae1526599024a8868ff4e46296bc423c0535 100644
 --- a/codex-rs/tui/src/app/tests/safety_buffering.rs
@@ -4090,7 +4235,7 @@ index d2082dfe4804ff2f832f43257a1e27146fb3a3cc..ce6bc3193fd07cfa583c33150559c8e6
      StatusLineBranchUpdated {
          cwd: PathBuf,
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bottom_pane/chat_composer.rs
-index ca166c3e891c33ce90410604bad125c5aa080d18..283edb9a7ca886754e1a06d9db5bb5bed46b1769 100644
+index ca166c3e891c33ce90410604bad125c5aa080d18..23550410e003ae7d503736501aaa362904e268be 100644
 --- a/codex-rs/tui/src/bottom_pane/chat_composer.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer.rs
 @@ -395,6 +395,7 @@ use super::footer::footer_height;
@@ -4160,7 +4305,7 @@ index ca166c3e891c33ce90410604bad125c5aa080d18..283edb9a7ca886754e1a06d9db5bb5be
      /// Records the effective reasoning tier, captures the outgoing status
      /// line, and queues the one-shot effects for a genuine Max/Ultra change
      /// after the initial baseline.
-@@ -4769,6 +4808,13 @@ impl ChatComposer {
+@@ -4769,6 +4808,16 @@ impl ChatComposer {
              popup: popup_rect,
              footer: footer_rect,
          } = self.layout_with_options(area, options);
@@ -4171,10 +4316,13 @@ index ca166c3e891c33ce90410604bad125c5aa080d18..283edb9a7ca886754e1a06d9db5bb5be
 +        } else {
 +            status
 +        };
++        if self.command_width_enabled && status.is_empty() {
++            self.command_width.set(None);
++        }
          self.render_status_surface(status, buf, options);
          if self.popups.active.is_above_composer()
              && options.command_popup_placement != CommandPopupPlacement::Hidden
-@@ -4897,6 +4943,27 @@ impl ChatComposer {
+@@ -4897,6 +4946,27 @@ impl ChatComposer {
                              Some(self.right_footer_line_with_context())
                          };
                      let right_width = right_line.as_ref().map(|l| l.width() as u16).unwrap_or(0);
@@ -4244,7 +4392,7 @@ index f35bdb2d073c8c0a5bb347ce251545818c980378..affb575bf307dfd8a209653da5a59ff2
  
  #[test]
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs b/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs
-index 1f11189a9f1c2e0f2aa183d42e2908a7d6277929..b0297d35e6a3f8f510e7955a1c5c87bf4de7e722 100644
+index 1f11189a9f1c2e0f2aa183d42e2908a7d6277929..53fcfa9b1d63a59800c3feb1a4e2265161deeef3 100644
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/status_surface.rs
 @@ -3,7 +3,9 @@
@@ -4279,7 +4427,7 @@ index 1f11189a9f1c2e0f2aa183d42e2908a7d6277929..b0297d35e6a3f8f510e7955a1c5c87bf
          let focus = options.status_line_focus();
          self.with_status_surface_content(focus, |status| {
              if focus == StatusLineFocus::Focused
-@@ -154,6 +164,81 @@ impl ChatComposer {
+@@ -154,6 +164,82 @@ impl ChatComposer {
              }
          });
      }
@@ -4336,17 +4484,18 @@ index 1f11189a9f1c2e0f2aa183d42e2908a7d6277929..b0297d35e6a3f8f510e7955a1c5c87bf
 +            .effort_status_line_transition
 +            .as_ref()
 +            .filter(|transition| !transition.is_finished());
-+        let line = if let Some(transition) = transition {
-+            transition.render_line(line, width)
-+        } else {
-+            line
-+        };
-+        if let Some(line) = line {
-+            render_footer_line(
-+                area,
-+                buf,
-+                truncate_line_with_ellipsis_if_overflow(line.line, usize::from(width)),
-+            );
++        if let Some(transition) = transition {
++            if let Some(line) = transition.render_line(line, width) {
++                render_footer_line(
++                    area,
++                    buf,
++                    truncate_line_with_ellipsis_if_overflow(line.line, usize::from(width)),
++                );
++            }
++        } else if let Some(line) = line {
++            let mut content = inset_footer_hint_area(area);
++            content.width = content.width.min(width);
++            StatusLine::from(line).render(content, buf, options.status_line_focus());
 +        }
 +        if let Some(right) = right {
 +            render_context_right(area, buf, &right);
@@ -4633,10 +4782,21 @@ index f3fb239f590e58e8531229140f510fc03532bb75..e2904982604282980db764cc5f61b5d8
          if let Some(thread_id) = self.reset_realtime_conversation()
              && had_live_peer
 diff --git a/codex-rs/tui/src/chatwidget/constructor.rs b/codex-rs/tui/src/chatwidget/constructor.rs
-index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..54feacf810f256a2ebac287c26e6568f0933d85e 100644
+index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..20e2686ee2b6d06f99fb3442c213dcd2bdd339b1 100644
 --- a/codex-rs/tui/src/chatwidget/constructor.rs
 +++ b/codex-rs/tui/src/chatwidget/constructor.rs
-@@ -74,6 +74,7 @@ impl ChatWidget {
+@@ -23,8 +23,10 @@ impl ChatWidget {
+     }
+ 
+     pub(crate) fn park_view(&mut self, key: crate::backend_id::ThreadKey) {
++        self.park_status_line_command();
+         self.view_id().set_parked_key(Some(key));
+         self.statusline_read = None;
++        self.refresh_status_line();
+     }
+ 
+     pub(crate) fn leave_focus(&mut self, key: crate::backend_id::ThreadKey) {
+@@ -74,6 +76,7 @@ impl ChatWidget {
          codex_op_target: CodexOpTarget,
      ) -> Self {
          let ChatWidgetInit {
@@ -4644,7 +4804,7 @@ index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..54feacf810f256a2ebac287c26e6568f
              config,
              local_settings,
              frame_requester,
-@@ -126,7 +127,7 @@ impl ChatWidget {
+@@ -126,7 +129,7 @@ impl ChatWidget {
          };
  
          let empty_state_animation = crate::empty_state_animation::EmptyStateAnimation::default();
@@ -4653,7 +4813,7 @@ index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..54feacf810f256a2ebac287c26e6568f
          let active_cell = Some(header);
  
          let current_cwd = PathUri::from_abs_path(&config.cwd);
-@@ -162,6 +163,7 @@ impl ChatWidget {
+@@ -162,6 +165,7 @@ impl ChatWidget {
          );
          let config_panel_tui = local_settings.tui.clone();
          let mut widget = Self {
@@ -4661,7 +4821,7 @@ index 2f80cfd093e2070bca389c2237c0eb13f8bc93b5..54feacf810f256a2ebac287c26e6568f
              empty_state_animation: std::cell::RefCell::new(empty_state_animation),
              daybreak_enabled: false,
              app_event_tx: app_event_tx.clone(),
-@@ -363,6 +365,7 @@ impl ChatWidget {
+@@ -363,6 +367,7 @@ impl ChatWidget {
              instruction_source_paths: Vec::new(),
              session_network_proxy: None,
              status_line_invalid_items_warned,
@@ -4769,10 +4929,10 @@ index 6fce03a9efe419ea7745386fd8273c00e539fd5d..363ff6de31460ff51e4cd32d26c89ec2
          self.active_status = Arc::downgrade(&report);
 diff --git a/codex-rs/tui/src/chatwidget/status_line_command_glue.rs b/codex-rs/tui/src/chatwidget/status_line_command_glue.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8d8237e3a
+index 0000000000000000000000000000000000000000..c7cec2622fc28b5dee383adb11997b8b7ba0ea3c
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/status_line_command_glue.rs
-@@ -0,0 +1,609 @@
+@@ -0,0 +1,633 @@
 +//! Widget snapshots and synchronous fences around one owned scheduler actor.
 +
 +use super::ChatWidget;
@@ -4817,6 +4977,7 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +    identity: StatusLineCommandIdentity,
 +    actor: Option<Actor>,
 +    closed: bool,
++    conversation_focused: bool,
 +    resolution: StatusLineCommandResolution,
 +    line: Option<Line<'static>>,
 +    accepted: Option<(StatusLineCommandRuntimeId, u64)>,
@@ -4845,6 +5006,7 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +            },
 +            actor: None,
 +            closed: false,
++            conversation_focused: true,
 +            resolution: Default::default(),
 +            line: None,
 +            accepted: None,
@@ -4994,15 +5156,30 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +    }
 +
 +    fn invalidate_status_line_command(&mut self) {
++        self.park_status_line_command();
++        self.status_line_command.line = None;
++    }
++
++    /// Reject callbacks already queued for this view while keeping its last
++    /// rendered line available when the conversation returns to focus.
++    pub(super) fn park_status_line_command(&mut self) {
 +        let state = &mut self.status_line_command;
 +        state.identity.revision = state
 +            .identity
 +            .revision
 +            .checked_add(1)
 +            .expect("command revision overflow");
-+        state.line = None;
 +        state.accepted = None;
 +        state.measured = None;
++    }
++
++    pub(crate) fn set_status_line_command_conversation_focus(&mut self, focused: bool) {
++        if self.status_line_command.conversation_focused == focused {
++            return;
++        }
++        self.status_line_command.conversation_focused = focused;
++        self.park_status_line_command();
++        self.refresh_status_line();
 +    }
 +
 +    pub(super) fn reset_status_line_command_session(&mut self, same_thread: bool) {
@@ -5093,12 +5270,17 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +            && self.status_line_command_width().is_none()
 +            && self.last_rendered_width.get() != Some(0)
 +            && !invalidation_pending
++            && self.app_event_tx.view_focused()
++            && self.status_line_command.conversation_focused
 +        {
 +            return;
 +        }
 +        let width = self.status_line_command_width().unwrap_or(0);
-+        let enabled = resolution.config.is_some() && width > 0;
-+        if width == 0 {
++        let enabled = resolution.config.is_some()
++            && width > 0
++            && self.app_event_tx.view_focused()
++            && self.status_line_command.conversation_focused;
++        if width == 0 && self.app_event_tx.view_focused() {
 +            self.status_line_command.line = None;
 +        }
 +        if self.status_line_command.actor.is_none() {
@@ -5154,6 +5336,8 @@ index 0000000000000000000000000000000000000000..6737b44d7b8b4fb3db4b05693096efe8
 +        runtime: StatusLineCommandRuntimeId,
 +    ) -> bool {
 +        !self.status_line_command.closed
++            && self.app_event_tx.view_focused()
++            && self.status_line_command.conversation_focused
 +            && identity == self.status_line_command.identity
 +            && self.local_settings.status_line_command.config.is_some()
 +            && self
@@ -8411,10 +8595,10 @@ index 4ba419cd637b352e14eaabf04587f1e0ab6b018e..6a253c69564144982e9d3a9011beca7e
 +}
 diff --git a/codex-rs/tui/src/status_line_command.rs b/codex-rs/tui/src/status_line_command.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..efefedfa195a3b148cf652d01d43f67cf999eaed
+index 0000000000000000000000000000000000000000..219222d080265c553a2b42e9af7ebee2dd85b613
 --- /dev/null
 +++ b/codex-rs/tui/src/status_line_command.rs
-@@ -0,0 +1,2076 @@
+@@ -0,0 +1,2105 @@
 +//! Trusted TUI-only command configuration.
 +
 +use std::iter::Peekable;
@@ -9904,6 +10088,7 @@ index 0000000000000000000000000000000000000000..efefedfa195a3b148cf652d01d43f67c
 +    fn launch(
 +        &mut self,
 +        command: &mut tokio::process::Command,
++        mut cancelled: impl FnMut() -> bool,
 +    ) -> Result<(), StatusLineCommandError> {
 +        let child = self
 +            .ops
@@ -9919,6 +10104,9 @@ index 0000000000000000000000000000000000000000..efefedfa195a3b148cf652d01d43f67c
 +            .assign(self.job.as_ref().expect("job exists before spawn"), process)
 +            .map_err(|_| StatusLineCommandError::JobAssign)?;
 +        self.assigned = true;
++        if cancelled() {
++            return Err(StatusLineCommandError::Cancelled);
++        }
 +        self.ops
 +            .resume(process)
 +            .map_err(|_| StatusLineCommandError::Resume)
@@ -10279,6 +10467,29 @@ index 0000000000000000000000000000000000000000..efefedfa195a3b148cf652d01d43f67c
 +    if request.config.command.trim().is_empty() {
 +        return Err(StatusLineCommandError::InvalidCommand);
 +    }
++    let mut cancellation_open = true;
++    let mut cancelled = || {
++        use tokio::sync::oneshot::error::TryRecvError;
++
++        if sender.is_closed() {
++            return true;
++        }
++        if !cancellation_open {
++            return false;
++        }
++        match cancellation.try_recv() {
++            Ok(()) => true,
++            Err(TryRecvError::Empty) => false,
++            Err(TryRecvError::Closed) => {
++                // A dropped sender permits launch. Never poll the completed receiver again.
++                cancellation_open = false;
++                false
++            }
++        }
++    };
++    if cancelled() {
++        return Err(StatusLineCommandError::Cancelled);
++    }
 +    let deadline = started + std::time::Duration::from_millis(request.config.timeout_ms);
 +    if tokio::time::Instant::now() >= deadline {
 +        return Err(StatusLineCommandError::Timeout);
@@ -10306,6 +10517,9 @@ index 0000000000000000000000000000000000000000..efefedfa195a3b148cf652d01d43f67c
 +        .creation_flags(CREATE_SUSPENDED | CREATE_NO_WINDOW)
 +        .kill_on_drop(true);
 +
++    if cancelled() {
++        return Err(StatusLineCommandError::Cancelled);
++    }
 +    let job = ops
 +        .create_job()
 +        .map_err(|_| StatusLineCommandError::JobCreate)?;
@@ -10316,7 +10530,7 @@ index 0000000000000000000000000000000000000000..efefedfa195a3b148cf652d01d43f67c
 +            Ok(()) => unreachable!("expired request must remain a timeout"),
 +        };
 +    }
-+    if let Err(primary) = owner.launch(&mut command) {
++    if let Err(primary) = owner.launch(&mut command, cancelled) {
 +        return match owner.finish(Some(primary)).await {
 +            Err(error) => Err(error),
 +            Ok(()) => unreachable!("a launch failure must remain a failure"),
@@ -10344,7 +10558,6 @@ index 0000000000000000000000000000000000000000..efefedfa195a3b148cf652d01d43f67c
 +    let mut output = None;
 +    let mut status = None;
 +    let mut primary = None;
-+    let mut cancellation_open = true;
 +
 +    while primary.is_none() && (!write_done || !read_done || status.is_none()) {
 +        tokio::select! {
