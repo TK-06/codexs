@@ -252,6 +252,8 @@ impl App {
                     self.open_agents_overview(app_server);
                 } else {
                     self.agents_overview.workspace.focus_center();
+                    self.chat_widget
+                        .set_status_line_command_conversation_focus(false);
                 }
                 let activation = self
                     .routed_key_activation

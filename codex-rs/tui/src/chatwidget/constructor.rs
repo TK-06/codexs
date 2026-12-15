@@ -23,8 +23,11 @@ impl ChatWidget {
     }
 
     pub(crate) fn park_view(&mut self, key: crate::backend_id::ThreadKey) {
+        self.park_status_line_command();
         self.view_id().set_parked_key(Some(key));
         self.statusline_read = None;
+        // Suspend the command without replacing the retained pane's native status.
+        self.refresh_status_line_command();
     }
 
     pub(crate) fn leave_focus(&mut self, key: crate::backend_id::ThreadKey) {
@@ -74,6 +77,7 @@ impl ChatWidget {
         codex_op_target: CodexOpTarget,
     ) -> Self {
         let ChatWidgetInit {
+            client_version,
             config,
             local_settings,
             frame_requester,
@@ -126,7 +130,7 @@ impl ChatWidget {
         };
 
         let empty_state_animation = crate::empty_state_animation::EmptyStateAnimation::default();
-        let header = Self::placeholder_session_header_cell(&config);
+        let header = Self::placeholder_session_header_cell_with_version(&config, client_version);
         let active_cell = Some(header);
 
         let current_cwd = PathUri::from_abs_path(&config.cwd);
@@ -162,6 +166,7 @@ impl ChatWidget {
         );
         let config_panel_tui = local_settings.tui.clone();
         let mut widget = Self {
+            client_version,
             empty_state_animation: std::cell::RefCell::new(empty_state_animation),
             daybreak_enabled: false,
             app_event_tx: app_event_tx.clone(),
@@ -363,6 +368,7 @@ impl ChatWidget {
             instruction_source_paths: Vec::new(),
             session_network_proxy: None,
             status_line_invalid_items_warned,
+            status_line_command: Default::default(),
             terminal_title_invalid_items_warned,
             last_terminal_title: None,
             last_terminal_title_requires_action: false,

@@ -540,6 +540,9 @@ impl App {
             .await?;
         self.apply_runtime_policy_overrides(&mut config, RuntimePolicyOverrideScope::All)?;
         self.local_settings = self.local_settings.reloaded(&config.config_layer_stack)?;
+        let status_line_command = self.local_settings.status_line_command.clone();
+        self.chat_widget
+            .set_status_line_command_config(status_line_command);
         self.refresh_server_version_overview_notice(CODEX_CLI_VERSION);
         // Copy preferences read directly by the live widget. Other preferences have runtime
         // caches and are adopted when the widget is replaced.

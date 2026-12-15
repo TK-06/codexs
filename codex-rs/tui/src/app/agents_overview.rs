@@ -213,6 +213,8 @@ impl App {
         if dock {
             self.agents_overview.workspace.replace_view(view);
             self.agents_overview.workspace.focus_center();
+            self.chat_widget
+                .set_status_line_command_conversation_focus(false);
             self.chat_widget.request_redraw();
         } else {
             self.chat_widget.show_bottom_pane_view(Box::new(view));
