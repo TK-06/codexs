@@ -63,7 +63,7 @@ impl Arg0PathEntryGuard {
     }
 }
 
-pub fn arg0_dispatch() -> Option<Arg0PathEntryGuard> {
+fn strip_terminal_credentials() {
     // Linux procfs retains the initial environment even after remove_var.
     let keys = [TERMINAL_RESUME_TOKEN_ENV, LEGACY_RESUME_TOKEN_ENV];
     #[cfg(target_os = "linux")]
@@ -77,6 +77,10 @@ pub fn arg0_dispatch() -> Option<Arg0PathEntryGuard> {
         // SAFETY: single-threaded startup, before even the Linux spawn helper.
         unsafe { std::env::remove_var(key) };
     }
+}
+
+pub fn arg0_dispatch() -> Option<Arg0PathEntryGuard> {
+    strip_terminal_credentials();
 
     #[cfg(target_os = "linux")]
     codex_utils_pty::init_spawn_helper(std::env::args_os());
@@ -233,8 +237,29 @@ where
     // would be nice to avoid leaving temporary directories behind, if possible.
     let path_entry_guard = arg0_dispatch();
     let current_exe = std::env::current_exe().ok();
+    run_on_runtime(move || run_main_with_arg0_guard(path_entry_guard, current_exe, main_fn))?
+}
 
-    // Regular invocation. Run the async entry point on a thread with the same
+/// Run the isolated footer probe without reading dotenv or installing helper aliases.
+///
+/// # Safety
+/// Call during single-threaded startup, before any other thread can read the environment.
+pub unsafe fn run_isolated_probe<F, Fut>(main_fn: F) -> anyhow::Result<()>
+where
+    F: FnOnce() -> Fut + Send + 'static,
+    Fut: Future<Output = anyhow::Result<()>>,
+{
+    strip_terminal_credentials();
+    run_on_runtime(main_fn).map_err(|_| anyhow::anyhow!("SMOKE_RUNTIME"))?
+}
+
+fn run_on_runtime<F, Fut, T>(main_fn: F) -> anyhow::Result<T>
+where
+    F: FnOnce() -> Fut + Send + 'static,
+    Fut: Future<Output = T>,
+    T: Send + 'static,
+{
+    // Run the async entry point on a thread with the same
     // stack budget as Tokio workers; `Runtime::block_on` otherwise runs the
     // top-level future on the caller's OS stack.
     let handle = std::thread::Builder::new()
@@ -242,11 +267,7 @@ where
         .stack_size(THREAD_STACK_SIZE_BYTES)
         .spawn(move || {
             let runtime = build_runtime()?;
-            runtime.block_on(run_main_with_arg0_guard(
-                path_entry_guard,
-                current_exe,
-                main_fn,
-            ))
+            Ok(runtime.block_on(main_fn()))
         })?;
     match handle.join() {
         Ok(result) => result,
