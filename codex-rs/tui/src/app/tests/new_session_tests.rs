@@ -1940,7 +1940,9 @@ async fn check_resumed_backend_handoff(running: bool) -> Result<()> {
         .lines()
         .find_map(|row| row.split_once("◌ Opening…"))
         .expect("opening task row");
-    insta::assert_snapshot!(opening_task.trim(), @"› ○ Untitled task");
+    insta::allow_duplicates! {
+        insta::assert_snapshot!(opening_task.trim(), @"› ○ Untitled task");
+    }
     let source_approval =
         exec_approval_request(current, "running", "command", /*approval_id*/ None);
     let mut resolved_approval =

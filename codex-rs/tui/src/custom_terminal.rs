@@ -274,6 +274,7 @@ where
         terminal
     }
 
+    /// Set the sampled screen size independently of an applied resize event.
     #[cfg(test)]
     pub(crate) fn set_screen_size_for_test(&mut self, size: Size) {
         self.screen_size_override = Some(size);

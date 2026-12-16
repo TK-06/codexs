@@ -275,6 +275,7 @@ impl ChatWidget {
             reasoning_effort_override,
             agents_summary,
             quota_request.is_some(),
+            self.client_version,
         ));
         self.dismiss_status_view();
         self.active_status = Arc::downgrade(&report);

@@ -236,6 +236,8 @@ impl App {
     }
 
     pub(super) fn focus_workspace_composer(&mut self, tui: &mut Tui) {
+        self.chat_widget
+            .set_status_line_command_conversation_focus(true);
         if self.agents_overview.workspace.is_open() {
             self.agents_overview.workspace.focus = Some(Pane::Conversation);
         }
@@ -376,6 +378,8 @@ impl App {
         if center.is_some_and(|rect| rect.contains(point)) {
             if pressed {
                 self.agents_overview.workspace.focus_center();
+                self.chat_widget
+                    .set_status_line_command_conversation_focus(false);
                 self.cancel_pending_key_chord();
                 if mouse.kind == MouseEventKind::Down(MouseButton::Left)
                     && let Some(view) = &mut self.agents_overview.workspace.view
