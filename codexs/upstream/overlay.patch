@@ -3510,10 +3510,10 @@ index 78095d958b39cff85195ea92f4d2f6de75f3a89d..0928b94300e5d75793304be360284c13
              app.handle_tui_event(
                  &mut tui,
 diff --git a/codex-rs/tui/src/app/tests/background_exit_tests.rs b/codex-rs/tui/src/app/tests/background_exit_tests.rs
-index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286536c87c5 100644
+index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..9ed93b048792da1c0fc2b3ea6502a7dbca56ccad 100644
 --- a/codex-rs/tui/src/app/tests/background_exit_tests.rs
 +++ b/codex-rs/tui/src/app/tests/background_exit_tests.rs
-@@ -1,5 +1,205 @@
+@@ -1,5 +1,207 @@
  use super::*;
 +use crate::app::backend_sessions::InitialBackendSessions;
 +use crate::chatwidget::status_line_command_integration_tests::Started;
@@ -3618,6 +3618,7 @@ index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286
 +    let (ready, started) = oneshot::channel();
 +    let mouse_capture_error = matches!(exit, FooterExit::MouseCaptureError)
 +        .then(|| std::io::Error::other(SYNTHETIC_MOUSE_CAPTURE_ERROR));
++    let mut daemon_update_task = None;
 +    let run = crate::boxed_future!(App::run(
 +        &mut tui,
 +        InitialBackendSessions::singleton(server),
@@ -3645,6 +3646,7 @@ index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286
 +        /*startup_hooks_browser*/ None,
 +        /*daemon_startup_warning*/ None,
 +        /*managed_daemon*/ false,
++        &mut daemon_update_task,
 +        crate::startup_draft::tests::quiet_startup_test_pump(),
 +        /*managed_worktree*/ None,
 +        /*daemon_cli_executable*/ None,
@@ -3719,7 +3721,7 @@ index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286
  
  #[tokio::test]
  async fn external_writer_view_quits_with_ctrl_c_or_q() -> Result<()> {
-@@ -571,9 +771,14 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -571,9 +773,14 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
      // the directory also releases it if the test fails before reaching the exit.
      let running = tempdir()?;
      let running_path = running.path().to_string_lossy();
@@ -3735,7 +3737,7 @@ index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286
              running_path.replace('\'', "''"),
          )
      } else {
-@@ -583,7 +788,11 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -583,7 +790,11 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
          )
      };
      app_server.thread_shell_command(thread_id, command).await?;
@@ -3748,7 +3750,7 @@ index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286
          let mut turn_id = None;
          let mut output = String::new();
          loop {
-@@ -591,6 +800,7 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -591,6 +802,7 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                  .next_event()
                  .await
                  .expect("app-server event stream should remain open");
@@ -3756,7 +3758,7 @@ index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286
              if let codex_app_server_client::AppServerEvent::ServerNotification(notification) =
                  event.event
              {
-@@ -598,13 +808,24 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -598,13 +810,24 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
                      ServerNotification::TurnStarted(notification)
                          if notification.thread_id == thread_id.to_string() =>
                      {
@@ -3781,7 +3783,7 @@ index 045c5c3aa75ca646bdf00a7fe8c1e163b770f2e0..0e1e0d930b2e1f427d0639b9e096d286
                      ServerNotification::TurnCompleted(notification)
                          if notification.thread_id == thread_id.to_string() =>
                      {
-@@ -620,8 +841,16 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
+@@ -620,8 +843,16 @@ async fn exit_interrupts_before_requesting_shutdown() -> Result<()> {
              }
          }
      })
@@ -11641,10 +11643,10 @@ index 0000000000000000000000000000000000000000..fb09b167eab722004084fd870258ffd0
 +}
 diff --git a/codex-rs/tui/src/status_line_command_tests.rs b/codex-rs/tui/src/status_line_command_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..51cc0b1cca3f5e0b3d86fda6cdabac6532e2c222
+index 0000000000000000000000000000000000000000..c58885867d0de7c1b443dbbe069bb41ef1033c76
 --- /dev/null
 +++ b/codex-rs/tui/src/status_line_command_tests.rs
-@@ -0,0 +1,3070 @@
+@@ -0,0 +1,3071 @@
 +use super::*;
 +use codex_config::ConfigLayerEntry;
 +use codex_config::ConfigLayerSource;
@@ -13092,6 +13094,7 @@ index 0000000000000000000000000000000000000000..51cc0b1cca3f5e0b3d86fda6cdabac65
 +    let local = crate::local_settings::LocalSettings::from_bootstrap(
 +        &bootstrap,
 +        AbsolutePathBuf::from_absolute_path(&home)?,
++        crate::system_motion::mode(),
 +    )?;
 +    assert_eq!(
 +        local
