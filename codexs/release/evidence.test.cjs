@@ -106,6 +106,50 @@ for(const scope of ['feature','full','config'])test('native evidence rejects an 
   await assert.rejects(collectEvidence(f.input,f.github),{code:'EVIDENCE_OUTCOME'});
 });
 
+const upstream178 = '1009efd55b938f3e7c7e04d2ca19e4e54b2d389d';
+
+function manualExportFixture(version, upstreamSha) {
+  const f = evidenceFixture({ version, upstreamSha });
+  f.replaceFiles('full', files => {
+    files['cargo.log'] = files['cargo.log'].replace(
+      'history_cell::tests::session_info_availability_nux_tooltip_snapshot',
+      'ui_tree::visual_fixture_tests::export_react_inputs',
+    );
+  });
+  return f;
+}
+
+const upstream179 = 'def35dcf1e9d26e96d542cbe87d9db15d088cb6b';
+
+for (const [version, upstreamSha] of [['0.178.0', upstream178], ['0.179.0', upstream179]]) {
+  test(`${version} accepts the upstream manual export in both evidence stages`, async () => {
+    const f = manualExportFixture(version, upstreamSha);
+    const runs = f.input.runs.filter(ref => ref.scope !== 'bundle');
+    const pre = await collectPreBundleEvidence({ ...f.input, runs }, f.github);
+    const complete = await collectEvidence(f.input, f.github);
+    assert.deepEqual(pre.suites.full, { passed: 6004, failed: 0, ignored: 8, exit: 0 });
+    assert.deepEqual(complete.suites.full, pre.suites.full);
+  });
+
+  test(`${version} rejects substituting the old tooltip skip for the manual export`, async () => {
+    const f = evidenceFixture({ version, upstreamSha });
+    await assert.rejects(collectEvidence(f.input, f.github), { code: 'EVIDENCE_OUTCOME' });
+  });
+}
+
+for (const [version, sha] of [
+  ['0.178.0', 'a'.repeat(40)],
+  ['0.177.4', upstream178],
+  ['0.178.0', upstream179],
+  ['0.179.0', upstream178],
+  ['0.179.0', 'b'.repeat(40)],
+]) {
+  test('manual export skip requires both upstream pins (' + version + ', ' + sha.slice(0, 8) + ')', async () => {
+    const f = manualExportFixture(version, sha);
+    await assert.rejects(collectEvidence(f.input, f.github), { code: 'EVIDENCE_OUTCOME' });
+  });
+}
+
 test('native evidence rejects substituting an unapproved ignore without changing the approved total',async()=>{
   const f=evidenceFixture();
   f.replaceFiles('full',files=>{files['cargo.log']=files['cargo.log'].replace(/test [^\n]+ \.\.\. ignored[^\n]*/, 'test synthetic::replacement_case ... ignored, synthetic reason');});

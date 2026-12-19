@@ -139,13 +139,19 @@ function nativeOutcome(files, ref, candidate) {
     if(!integer(cargoPassed)||!integer(cargoIgnored))fail('EVIDENCE_OUTCOME');
   }
   if(cargoPassed!==Number(passed)||cargoIgnored!==Number(ignored))fail('EVIDENCE_OUTCOME');
-  // These are the eight Windows/manual cases in the accepted full baseline.
-  // Match identities as well as totals so swapping an ignore cannot hide a test.
+  // These upstream revisions run the tooltip snapshot and skip a manual browser export.
+  // Keep the two skip identities mutually exclusive even when the total is unchanged.
+  const manualExport = (candidate.version === '0.178.0'
+    && candidate.upstream_sha === '1009efd55b938f3e7c7e04d2ca19e4e54b2d389d')
+    || (candidate.version === '0.179.0'
+      && candidate.upstream_sha === 'def35dcf1e9d26e96d542cbe87d9db15d088cb6b');
   const approved=scope==='full'?new Set([
     'app::tests::clear_ui_after_long_transcript_snapshots_fresh_header_only',
     'chatwidget::tests::status_and_layout::configured_pet_load_is_deferred_until_after_construction',
     'history_cell::tests::session_header_indicates_yolo_mode',
-    'history_cell::tests::session_info_availability_nux_tooltip_snapshot',
+    manualExport
+      ? 'ui_tree::visual_fixture_tests::export_react_inputs'
+      : 'history_cell::tests::session_info_availability_nux_tooltip_snapshot',
     'suite::resize_reflow::tmux_repeated_resizes_do_not_push_composer_down',
     'suite::resize_reflow::tmux_scrolled_composer_resize_preserves_visible_draft_text',
     'suite::resize_reflow::tmux_split_preserves_fresh_session_composer_row_after_resize_reflow',

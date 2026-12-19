@@ -311,7 +311,8 @@ const readline=require('node:readline');const peer=readline.createInterface({inp
     Check-CoordinatorTest 'host death closes the owned worker job and leaves no stale lock owner' {
         . ([scriptblock]::Create([IO.File]::ReadAllText($CoordinatorScript)))
         Assert-CoordinatorTest ($null -ne (Get-Command Invoke-CodexsWorkerHost -ErrorAction SilentlyContinue))
-        $body='const fs=require(''node:fs''),path=require(''node:path'');fs.writeFileSync(path.resolve(__dirname,''..'',''..'',''..'',''worker-pid''),String(process.pid));setInterval(()=>{},1000);'
+        # Publish the PID only after the writer has closed the file on Windows.
+        $body='const fs=require(''node:fs''),path=require(''node:path'');const pidFile=path.resolve(__dirname,''..'',''..'',''..'',''worker-pid'');fs.writeFileSync(pidFile+''.tmp'',String(process.pid));fs.renameSync(pidFile+''.tmp'',pidFile);setInterval(()=>{},1000);'
         $case=New-WorkerCase $body
         $holder=Start-OwnedWorkerHost $case
         $pidFile=Join-Path $case.root 'worker-pid';$deadline=[DateTime]::UtcNow.AddSeconds(10)
