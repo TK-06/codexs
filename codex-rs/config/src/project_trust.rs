@@ -26,16 +26,25 @@ pub struct ProjectTrustLookup {
 
 impl ProjectTrustLookup {
     pub(crate) fn from_native_path(path: &Path) -> Self {
-        Self::from_paths(
-            PathConvention::native(),
-            ProjectTrustPath {
-                original: path.to_string_lossy().into_owned(),
-                canonical: normalize_for_path_comparison(path)
-                    .ok()
-                    .map(|path| path.to_string_lossy().into_owned()),
-            },
-            /*repo_root*/ None,
-        )
+        let convention = PathConvention::native();
+        let mut keys = Vec::new();
+        if let Ok(canonical) = normalize_for_path_comparison(path) {
+            let canonical_key = normalize_lookup_key(&canonical.to_string_lossy(), convention);
+            keys.push(canonical_key);
+            if convention == PathConvention::Windows {
+                // Persisted project keys can use the simplified canonical spelling.
+                let simplified = dunce::simplified(&canonical);
+                let alias = normalize_lookup_key(&simplified.to_string_lossy(), convention);
+                if !keys.contains(&alias) {
+                    keys.push(alias);
+                }
+            }
+        }
+        let original = normalize_lookup_key(&path.to_string_lossy(), convention);
+        if !keys.contains(&original) {
+            keys.push(original);
+        }
+        Self { convention, keys }
     }
 
     /// Build lookup keys for a cwd and optional repository root.
