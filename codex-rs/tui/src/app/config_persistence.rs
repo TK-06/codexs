@@ -494,6 +494,9 @@ impl App {
     }
 
     pub(super) fn refresh_live_preferences(&mut self) {
+        let status_line_command = self.local_settings.status_line_command.clone();
+        self.chat_widget
+            .set_status_line_command_config(status_line_command);
         self.refresh_server_version_overview_notice(CODEX_CLI_VERSION);
         // Copy preferences read directly by the live widget. Other preferences have runtime
         // caches and are adopted when the widget is replaced.

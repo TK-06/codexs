@@ -129,6 +129,8 @@ impl App {
                 AppEvent::RetryReconnect
                     | AppEvent::ExitFromReconnect
                     | AppEvent::OpenDaemonMenu
+                    | AppEvent::StatusLineCommandOutput { .. }
+                    | AppEvent::StatusLineCommandTick { .. }
                     | AppEvent::OpenWarnings
                     | AppEvent::StatusLineSetup { .. }
                     | AppEvent::OpenStatuslinePicker(_)
@@ -1492,6 +1494,7 @@ impl App {
                 }
             },
             AppEvent::FatalExitRequest(message) => {
+                self.shutdown_status_line_commands().await;
                 return Ok(AppRunControl::Exit(ExitReason::Fatal(message)));
             }
             AppEvent::ImagesPrepared(id) => {
@@ -3780,7 +3783,10 @@ impl App {
                     AppRunControl::Continue => {
                         self.finish_docked_selection(tui, app_server, selection).await;
                     }
-                    AppRunControl::Exit(reason) => return Ok(AppRunControl::Exit(reason)),
+                    AppRunControl::Exit(reason) => {
+                        self.shutdown_status_line_commands().await;
+                        return Ok(AppRunControl::Exit(reason));
+                    }
                 }
             }
             AppEvent::BackfillResumedSubagents { thread_id, backend_id } => {
@@ -4435,6 +4441,23 @@ impl App {
                     }
                 }
             }
+            AppEvent::StatusLineCommandOutput {
+                identity,
+                runtime,
+                generation,
+                effect,
+            } => {
+                self.chat_widget
+                    .handle_status_line_command_output(identity, runtime, generation, effect);
+            }
+            AppEvent::StatusLineCommandTick {
+                identity,
+                runtime,
+                epoch,
+            } => {
+                self.chat_widget
+                    .handle_status_line_command_tick(identity, runtime, epoch);
+            }
             AppEvent::StatusLineBranchUpdated { cwd, branch } => {
                 self.chat_widget.set_status_line_branch(cwd, branch);
                 self.refresh_status_line();
@@ -4885,6 +4908,16 @@ impl App {
         }
     }
 
+    pub(super) async fn shutdown_status_line_commands(&mut self) {
+        self.chat_widget.shutdown_status_line_command().await;
+        for (_, view) in self
+            .thread_views
+            .iter_including_voice_mut(&mut self.background_voice)
+        {
+            view.chat_widget.shutdown_status_line_command().await;
+        }
+    }
+
     pub(super) async fn handle_exit_mode(
         &mut self,
         app_server: &mut AppServerSession,
@@ -4892,6 +4925,7 @@ impl App {
     ) -> AppRunControl {
         self.reconnect.cloud_resume = None;
         self.agents_overview.cloud_rows.reset();
+        self.shutdown_status_line_commands().await;
         for (_, task) in std::mem::take(&mut self.threads.dynamic_tool_tasks) {
             let response = crate::dynamic_tools::failure_response(
                 "TUI disconnected while handling a dynamic tool call",

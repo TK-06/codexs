@@ -2905,6 +2905,7 @@ impl BottomPane {
                 && options.warning_count == 0
                 && options.footer.is_none()
                 && !options.separate_status_line
+                && !options.unfocused
                 && !options.is_dialog_backdrop
                 && options.command_popup_placement == CommandPopupPlacement::AboveComposer
             {
@@ -2934,6 +2935,18 @@ impl BottomPane {
         if self.composer.set_status_line(status_line) {
             self.request_redraw();
         }
+    }
+
+    /// Observe command columns from the composer's actual inline or persistent layout.
+    pub(crate) fn observe_status_line_command_width(&mut self, enabled: bool) {
+        if self.composer.observe_status_line_command_width(enabled) {
+            self.request_redraw();
+        }
+    }
+
+    /// The viewport must still match before the caller uses this measured budget.
+    pub(crate) fn status_line_command_width(&self) -> Option<(u16, usize)> {
+        self.composer.status_line_command_width()
     }
 
     pub(crate) fn set_luna_reserve_active(&mut self, active: bool) {

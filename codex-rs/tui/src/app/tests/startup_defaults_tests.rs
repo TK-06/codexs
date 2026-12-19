@@ -324,7 +324,8 @@ async fn run_until_startup_request(
             }
         }
     })
-    .await??;
+    .await
+    .wrap_err("startup test timed out before observing thread/start")??;
     Ok(())
 }
 
@@ -1264,6 +1265,7 @@ async fn startup_with_server_defaults() -> Result<()> {
         });
     bootstrap.available_models = vec![model];
     bootstrap.catalog_provider = Some(config.model_provider_id.clone());
+    let retained_client = server.request_view();
     run_until_thread_start(server, config, bootstrap, &requests).await?;
     let start = &recorded_params(&requests, "thread/start")[0];
     assert_eq!(start["config"]["features.goals"], serde_json::json!(false));
@@ -1289,7 +1291,9 @@ async fn startup_with_server_defaults() -> Result<()> {
         ),
         (&serde_json::Value::Null, &serde_json::Value::Null),
     );
+    // Recorder cleanup must not depend on all request views being dropped.
     stop_interrupted_startup_recorder(proxy).await?;
+    drop(retained_client);
     Ok(())
 }
 
